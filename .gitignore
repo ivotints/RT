@@ -1,3 +1,8 @@
+.vscode-portable
+vscode-extensions
+# !vscode-extensions/extensions.json
+build
+
 # Prerequisites
 *.d
 

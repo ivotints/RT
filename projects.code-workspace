@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{	// корень с .vscode и другими файлами
+			"name": "root",
+			"path": "."
+		},
+		{
+			"name": "RT",
+			"path": "./RT"
+		}
+	],
+	"settings": {}
+}
