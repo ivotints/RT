@@ -1,6 +1,7 @@
 #include <cstdlib>
 #include <iostream>
 #include "rt.hpp"
+#include "object.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -10,6 +11,26 @@ int main(int argc, char* argv[])
         return EXIT_FAILURE;
     }
  
-    std::cout << "Grocessing: " << argv[1] << '...\n';
+    Vertex v1(1.111f, 2.222f, 3.333f);
+    Vertex v2(2.222f, 1.111f, 3.333f);
+    Vertex v3(3.333f, 2.222f, 1.111f);
+    VertexTexture vt1(1.999f, 2.888f, 3.777f);
+    VertexTexture vt2(vt1);
+    VertexTexture vt3;
+    vt3 = vt2;
+    VectorNormal vn1(1, 2, 3);
+    VectorNormal vn2, vn3(vn1);
+    vn2 = vn3;
+
+    // Face f1(&v1, &vt1, &vn1, &v2, &vt2, &vn2, &v3, &vt3, &vn3);
+    // Face f1(&v1, &v2, &v3);
+    Face f1;
+
+    std::cout << "Face: " << f1;
+    std::cout << "Vertex: " << v1 << ";" << std::endl;
+    std::cout << "VertexTexture: " << vt2 << ";" << std::endl;
+    std::cout << "VectorNormal: " << vn2 << ";" << std::endl;
+
+    std::cout << "Processing: " << argv[1] << " ..." << std::endl;
     return EXIT_SUCCESS;
 }

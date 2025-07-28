@@ -121,9 +121,17 @@ GRAPHICS_DIR = graphics
 # 			bvh_memory.c
 # BVH = $(addprefix $(BVH_DIR), $(BVH_FN))
 
+OBJECT_DIR = object
+OBJECT_FN =	vertex.cpp \
+			vertex_texture.cpp \
+			vector_normal.cpp \
+			face.cpp
+OBJECT = $(addprefix $(OBJECT_DIR)/, $(OBJECT_FN))
+
 # All sources
 SRC_DIR = ./src
-SRC = 	$(MAIN)
+SRC = 	$(MAIN) \
+		$(OBJECT)
 # 		$(UTILS) \
 # 		$(PP_STRUCT) \
 # 		$(VECTOR_MATH) \
@@ -131,7 +139,6 @@ SRC = 	$(MAIN)
 # 		$(3D) \
 # 		$(BASIS) \
 # 		$(BOXES) \
-# 		$(OBJECT) \
 # 		$(OBJ_FILE) \
 # 		$(CAMERA) \
 # 		$(SPHERE) \
@@ -187,15 +194,15 @@ CC = c++
 # CCFLAGS = -g -Wall -Wextra -Werror -std=c++98 -Wshadow
 CCFLAGS = -g -Wall -Wextra -Werror -Wshadow
 
-DIRS =	$(PARSER_DIR) \
-		$(GRAPHICS_DIR)
-# 		$(UTILS_DIR) \
+DIRS =	$(OBJECT_DIR)
+# 		$(PARSER_DIR) \
+		$(GRAPHICS_DIR) \
+ 		$(UTILS_DIR) \
 		$(PP_STRUCT_DIR) \
 		$(VECTOR_MATH_DIR) \
 		$(MATRIX_MATH_DIR) \
 		$(BASIS_DIR) \
 		$(3D_DIR) \
-		$(OBJECT_DIR) \
 		$(OBJ_FILE_DIR) \
 		$(CAMERA_DIR) \
 		$(SPHERE_DIR) \
@@ -218,7 +225,7 @@ $(OBJ_DIR):
 	@echo "Creating dir structure ..."
 	mkdir -p $(OBJ_DIR)
 	for DIR in $(DIRS) ; do \
-        mkdir -p $(OBJ_DIR)$$DIR ; \
+        mkdir -p $(OBJ_DIR)/$$DIR ; \
     done
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
