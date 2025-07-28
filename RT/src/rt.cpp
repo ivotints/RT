@@ -1,7 +1,6 @@
-#pragma once
-
 #include <cstdlib>
 #include <iostream>
+#include "rt.hpp"
 
 int main(int argc, char* argv[])
 {

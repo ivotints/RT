@@ -184,7 +184,8 @@ INCLUDE_DIRS =	$(DIR_INCLUDE) \
 
 NAME = rt
 CC = c++
-CCFLAGS = -g -Wall -Wextra -Werror -std=c++98 -Wshadow
+# CCFLAGS = -g -Wall -Wextra -Werror -std=c++98 -Wshadow
+CCFLAGS = -g -Wall -Wextra -Werror -Wshadow
 
 DIRS =	$(PARSER_DIR) \
 		$(GRAPHICS_DIR)
@@ -220,7 +221,7 @@ $(OBJ_DIR):
         mkdir -p $(OBJ_DIR)$$DIR ; \
     done
 
-$(OBJ_DIR)%.o: $(SRC_DIR)%.c
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	$(CC) $(CCFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
 
 build-sdl2:
