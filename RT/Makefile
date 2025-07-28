@@ -10,7 +10,7 @@ MAIN = rt.cpp
 # BASIS_FN =	basis.cpp
 # BASIS = $(addprefix $(BASIS_DIR), $(BASIS_FN))
 
-GRAPHICS_DIR = graphics/
+GRAPHICS_DIR = graphics
 
 # UTILS_DIR = $(GRAPHICS_DIR)utils/
 # UTILS_FN =	utils.cpp
@@ -122,37 +122,36 @@ GRAPHICS_DIR = graphics/
 # BVH = $(addprefix $(BVH_DIR), $(BVH_FN))
 
 # All sources
-SRC_DIR = ./src/
-SRC = 	$(UTILS) \
-		$(PP_STRUCT) \
-		$(VECTOR_MATH) \
-		$(MATRIX_MATH) \
-		$(3D) \
-		$(BASIS) \
-		$(BOXES) \
-		$(OBJECT) \
-		$(OBJ_FILE) \
-		$(CAMERA) \
-		$(SPHERE) \
-		$(CYLINDER) \
-		$(CONE) \
-		$(SHAPES) \
-		$(GRAPHICS) \
-		$(KYES) \
-		$(TRIANGLE) \
-		$(LIGHT) \
-		$(PLANE) \
-		$(WORLD) \
-		$(RAY) \
-		$(BVH) \
-		$(PARSER) \
-		$(MAIN) \
-		gc.c
-SRCS =	$(addprefix $(SRC_DIR), $(SRC))
+SRC_DIR = ./src
+SRC = 	$(MAIN)
+# 		$(UTILS) \
+# 		$(PP_STRUCT) \
+# 		$(VECTOR_MATH) \
+# 		$(MATRIX_MATH) \
+# 		$(3D) \
+# 		$(BASIS) \
+# 		$(BOXES) \
+# 		$(OBJECT) \
+# 		$(OBJ_FILE) \
+# 		$(CAMERA) \
+# 		$(SPHERE) \
+# 		$(CYLINDER) \
+# 		$(CONE) \
+# 		$(SHAPES) \
+# 		$(GRAPHICS) \
+# 		$(KYES) \
+# 		$(TRIANGLE) \
+# 		$(LIGHT) \
+# 		$(PLANE) \
+# 		$(WORLD) \
+# 		$(RAY) \
+# 		$(BVH) \
+# 		$(PARSER)
+SRCS =	$(addprefix $(SRC_DIR)/, $(SRC))
 
 # All .o files
-OBJ_DIR = ./build/
-OBJS = $(addprefix $(OBJ_DIR), $(SRC:.cpp=.o))
+OBJ_DIR = ./build
+OBJS = $(addprefix $(OBJ_DIR)/, $(SRC:.cpp=.o))
 
 # # The MinilibX
 # MINILIBX_DIR = ./lib/minilibx/
@@ -170,16 +169,16 @@ OBJS = $(addprefix $(OBJ_DIR), $(SRC:.cpp=.o))
 # The SDL2
 SDL2_DIR = ./external/SDL2
 SDL2_BUILD_DIR = $(SDL2_DIR)/build
-SDL2_INCLUDE = $(SDL2_DIR)/include/SDL3
-SDL2_NAME = libmlx42.a
-SDL2 = $(SDL2_BUILD_DIR)$(SDL2_NAME)
+SDL2_INCLUDE = $(SDL2_DIR)/include
+SDL2_NAME = libSDL2.a
+SDL2 = $(SDL2_BUILD_DIR)/$(SDL2_NAME)
 
 # All libraries
-LIB_DIRS =	$(MLX42_DIR)
-LIBS =	$(MLX42_NAME)
+LIB_DIRS =	$(SDL2_BUILD_DIR)
+LIBS =	$(SDL2_NAME)
 
 # Include pathes
-DIR_INCLUDE = ./include/
+DIR_INCLUDE = ./include
 INCLUDE_DIRS =	$(DIR_INCLUDE) \
 				$(SDL2_INCLUDE)
 
@@ -187,7 +186,8 @@ NAME = rt
 CC = c++
 CCFLAGS = -g -Wall -Wextra -Werror -std=c++98 -Wshadow
 
-DIRS =	$(PARSER_DIR)
+DIRS =	$(PARSER_DIR) \
+		$(GRAPHICS_DIR)
 # 		$(UTILS_DIR) \
 		$(PP_STRUCT_DIR) \
 		$(VECTOR_MATH_DIR) \
@@ -214,20 +214,18 @@ $(NAME): build-sdl2 $(OBJ_DIR) $(OBJS)
 	$(CC) $(CCFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS:lib%.a=-l%) -lm -ldl -lglfw -o $(NAME)
 
 $(OBJ_DIR):
+	@echo "Creating dir structure ..."
 	mkdir -p $(OBJ_DIR)
 	for DIR in $(DIRS) ; do \
         mkdir -p $(OBJ_DIR)$$DIR ; \
     done
-
-$(OBJ_DIR)$(OBJ_DIR_BONUS)%.o: $(SRC_DIR)%.c
-	$(CC) $(CCFLAGS) $(INCLUDE_DIRS:%=-I%) -D BONUS -c $< -o $@
 
 $(OBJ_DIR)%.o: $(SRC_DIR)%.c
 	$(CC) $(CCFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
 
 build-sdl2:
 	@echo "Building SDL2 ..."
-	mkdir -p (SDL2_BUILD_DIR) \
+	mkdir -p $(SDL2_BUILD_DIR) \
 	&& cd $(SDL2_BUILD_DIR) \
 	&& cmake .. \
 	&& make
