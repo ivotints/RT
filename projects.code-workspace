@@ -9,5 +9,10 @@
 			"path": "./RT"
 		}
 	],
-	"settings": {}
+	"settings": {
+		"files.associations": {
+			"iostream": "cpp",
+			"cmath": "cpp"
+		}
+	}
 }

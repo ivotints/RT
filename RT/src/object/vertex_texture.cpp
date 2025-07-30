@@ -28,12 +28,12 @@ VertexTexture &VertexTexture::operator=(VertexTexture &other) {
     return *this;
 }
 
-VertexTexture &VertexTexture::operator=(const VertexTexture &other) {
-    if (this == &other)
-        return *this;
-    this->setCoordinate(other.u, other.v, other.w);
-    return *this;
-}
+// VertexTexture &VertexTexture::operator=(const VertexTexture &other) {
+//     if (this == &other)
+//         return *this;
+//     this->setCoordinate(other.u, other.v, other.w);
+//     return *this;
+// }
 
 VertexTexture::~VertexTexture()
 {}

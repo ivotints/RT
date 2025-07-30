@@ -15,7 +15,7 @@ public:
     VectorNormal(VectorNormal &);
     VectorNormal(const VectorNormal &);
     VectorNormal &operator=(VectorNormal &);
-    VectorNormal &operator=(const VectorNormal &);
+    // VectorNormal &operator=(const VectorNormal &);
     virtual ~VectorNormal();
 
     void setCoordinate(float, float, float);

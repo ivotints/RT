@@ -128,6 +128,11 @@ OBJECT_FN =	vertex.cpp \
 			face.cpp
 OBJECT = $(addprefix $(OBJECT_DIR)/, $(OBJECT_FN))
 
+OBJECT_DIR = math
+OBJECT_FN =	vector3.cpp \
+			vector4.cpp
+OBJECT = $(addprefix $(OBJECT_DIR)/, $(OBJECT_FN))
+
 # All sources
 SRC_DIR = ./src
 SRC = 	$(MAIN) \
