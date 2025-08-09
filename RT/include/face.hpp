@@ -23,6 +23,8 @@ public:
     void setVertexTexture(VertexTexture **);
     void setVectorNormal(VectorNormal *, VectorNormal *, VectorNormal *);
     void setVectorNormal(VectorNormal **);
+
+    bool checkIntersection();
 };
 
 std::ostream &operator<<(std::ostream &, const Face &);
