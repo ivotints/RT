@@ -16,19 +16,7 @@ VectorNormal::VectorNormal(VectorNormal &other)
     this->setCoordinate(other.i, other.j, other.k);
 }
 
-VectorNormal::VectorNormal(const VectorNormal &other)
-{
-    this->setCoordinate(other.i, other.j, other.k);
-}
-
 VectorNormal &VectorNormal::operator=(VectorNormal &other) {
-    if (this == &other)
-        return *this;
-    this->setCoordinate(other.i, other.j, other.k);
-    return *this;
-}
-
-VectorNormal &VectorNormal::operator=(const VectorNormal &other) {
     if (this == &other)
         return *this;
     this->setCoordinate(other.i, other.j, other.k);

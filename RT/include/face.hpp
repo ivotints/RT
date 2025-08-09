@@ -11,18 +11,10 @@ public:
     VertexTexture *vt[3] = {NULL, NULL, NULL};
     VectorNormal *vn[3] = {NULL, NULL, NULL};
     Face();
-    Face(Vertex *, Vertex *, Vertex *);
-    Face(Vertex *[3]);
-    Face(Vertex *, VertexTexture *, Vertex *, VertexTexture *, Vertex *, VertexTexture *);
-    Face(Vertex *[3], VertexTexture *[3]);
-    Face(Vertex *, VectorNormal *, Vertex *, VectorNormal *, Vertex *, VectorNormal *);
-    Face(Vertex *[3], VectorNormal *[3]);
-    Face(Vertex *, VertexTexture *, VectorNormal *, Vertex *, VertexTexture *, VectorNormal *, Vertex *, VertexTexture *, VectorNormal *);
-    Face(Vertex *[3], VertexTexture *[3], VectorNormal *[3]);
+    Face(Vertex *, Vertex *, Vertex *, VectorNormal *, VectorNormal *, VectorNormal *, VertexTexture *, VertexTexture *, VertexTexture *);
+    Face(Vertex *[3], VectorNormal *[3], VertexTexture *[3]);
     Face(Face &);
-    Face(const Face &);
     Face &operator=(Face &);
-    Face &operator=(const Face &);
     virtual ~Face();
 
     void setVertex(Vertex *, Vertex *, Vertex *);

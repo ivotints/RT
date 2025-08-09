@@ -16,19 +16,7 @@ VertexTexture::VertexTexture(VertexTexture &other)
     this->setCoordinate(other.u, other.v, other.w);
 }
 
-VertexTexture::VertexTexture(const VertexTexture &other)
-{
-    this->setCoordinate(other.u, other.v, other.w);
-}
-
 VertexTexture &VertexTexture::operator=(VertexTexture &other) {
-    if (this == &other)
-        return *this;
-    this->setCoordinate(other.u, other.v, other.w);
-    return *this;
-}
-
-VertexTexture &VertexTexture::operator=(const VertexTexture &other) {
     if (this == &other)
         return *this;
     this->setCoordinate(other.u, other.v, other.w);

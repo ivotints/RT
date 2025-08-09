@@ -3,54 +3,26 @@
 #include "ANSI_color_codes.hpp"
 
 Face::Face()
-{}
-
-Face::Face(Vertex *v1, Vertex *v2, Vertex *v3)
 {
-    this->setVertex(v1, v2, v3);
+    this->setVertex(NULL, NULL, NULL);
+    this->setVectorNormal(NULL, NULL, NULL);
+    this->setVertexTexture(NULL, NULL, NULL);
 }
 
-Face::Face(Vertex *v_[3])
-{
-    this->setVertex(v_);
-}
-
-Face::Face(Vertex *v1, VertexTexture *vt1, Vertex *v2, VertexTexture *vt2, Vertex *v3, VertexTexture *vt3)
-{
-    this->setVertex(v1, v2, v3);
-    this->setVertexTexture(vt1, vt2, vt3);
-}
-
-Face::Face(Vertex *v_[3], VertexTexture *vt_[3])
-{
-    this->setVertex(v_);
-    this->setVertexTexture(vt_);
-}
-
-Face::Face(Vertex *v1, VectorNormal *vn1, Vertex *v2, VectorNormal *vn2, Vertex *v3, VectorNormal *vn3)
+Face::Face(Vertex *v1, Vertex *v2, Vertex *v3, VectorNormal *vn1 = NULL, VectorNormal *vn2 = NULL, VectorNormal *vn3 = NULL, VertexTexture *vt1 = NULL, VertexTexture *vt2 = NULL, VertexTexture *vt3 = NULL)
 {
     this->setVertex(v1, v2, v3);
     this->setVectorNormal(vn1, vn2, vn3);
-}
-
-Face::Face(Vertex *v_[3], VectorNormal *vn_[3])
-{
-    this->setVertex(v_);
-    this->setVectorNormal(vn_);
-}
-
-Face::Face(Vertex *v1, VertexTexture *vt1, VectorNormal *vn1, Vertex *v2, VertexTexture *vt2, VectorNormal *vn2, Vertex *v3, VertexTexture *vt3, VectorNormal *vn3)
-{
-    this->setVertex(v1, v2, v3);
     this->setVertexTexture(vt1, vt2, vt3);
-    this->setVectorNormal(vn1, vn2, vn3);
 }
 
-Face::Face(Vertex *v_[3], VertexTexture *vt_[3], VectorNormal *vn_[3])
+Face::Face(Vertex *v_[3], VectorNormal *vn_[3] = NULL,  VertexTexture *vt_[3] = NULL)
 {
     this->setVertex(v_);
-    this->setVertexTexture(vt_);
-    this->setVectorNormal(vn_);
+    if (vn_)
+        this->setVectorNormal(vn_);
+    if (vt_)
+        this->setVertexTexture(vt_);
 }
 
 Face::Face(Face &other)
@@ -110,14 +82,14 @@ void Face::setVectorNormal(VectorNormal *vn_[3]) {
 
 std::ostream &operator<<(std::ostream &out, const Face &f) {
     out  << std::endl
-        << GRN << " Vertex1: " << (f.v[0] ? *f.v[0] : Vertex()) << ";" << RESET << std::endl
-        << GRN << " VertexTexture1: " << (f.vt[0] ? *f.vt[0] : VertexTexture()) << ";" << RESET << std::endl
-        << GRN << " VectorNormal1: " << (f.vn[0] ? *f.vn[0] : VectorNormal()) << ";" << RESET << std::endl
-        << YEL << " Vertex2: " << (f.v[1] ? *f.v[1] : Vertex()) << ";" << RESET << std::endl
-        << YEL << " VertexTexture2: " << (f.vt[1] ? *f.vt[1] : VertexTexture()) << ";" << RESET << std::endl
-        << YEL << " VectorNormal2: " << (f.vn[1] ? *f.vn[1] : VectorNormal()) << ";" << RESET << std::endl
-        << MAG << " Vertex3: " << (f.v[2] ? *f.v[2] : Vertex()) << ";" << RESET << std::endl
-        << MAG << " VertexTexture3: " << (f.vt[2] ? *f.vt[2] : VertexTexture()) << ";" << std::endl
-        << MAG << " VectorNormal3: " << (f.vn[2] ? *f.vn[2] : VectorNormal()) << ";" << RESET << std::endl;
+        << GRN << " Vertex1: "          << f.v[0]   << ";" << RESET << std::endl
+        << GRN << " VertexTexture1: "   << f.vt[0]  << ";" << RESET << std::endl
+        << GRN << " VectorNormal1: "    << f.vn[0]  << ";" << RESET << std::endl
+        << YEL << " Vertex2: "          << f.v[1]   << ";" << RESET << std::endl
+        << YEL << " VertexTexture2: "   << f.vt[1]  << ";" << RESET << std::endl
+        << YEL << " VectorNormal2: "    << f.vn[1]  << ";" << RESET << std::endl
+        << MAG << " Vertex3: "          << f.v[2]   << ";" << RESET << std::endl
+        << MAG << " VertexTexture3: "   << f.vt[2]  << ";" << RESET << std::endl
+        << MAG << " VectorNormal3: "    << f.vn[2]  << ";" << RESET << std::endl;
 	return (out);
 }

@@ -13,9 +13,7 @@ public:
     VertexTexture();
     VertexTexture(float, float = 0.f, float = 0.f);
     VertexTexture(VertexTexture &);
-    VertexTexture(const VertexTexture &);
     VertexTexture &operator=(VertexTexture &);
-    VertexTexture &operator=(const VertexTexture &);
     virtual ~VertexTexture();
 
     void setCoordinate(float, float, float);
