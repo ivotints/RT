@@ -4,41 +4,41 @@ MAIN :=	rt.cpp \
 
 GRAPHICS_DIR := graphics
 
-OBJ_FILE_DIR = obj_file
-OBJ_FILE_FN =	vertex.cpp \
+OBJ_FILE_DIR := obj_file
+OBJ_FILE_FN :=	vertex.cpp \
 				vertex_texture.cpp \
 				vector_normal.cpp \
 				face.cpp
-OBJ_FILE = $(addprefix $(OBJ_FILE_DIR)/, $(OBJ_FILE_FN))
+OBJ_FILE := $(addprefix $(OBJ_FILE_DIR)/, $(OBJ_FILE_FN))
 
 # All sources
-SRC_DIR = ./src
-SRC = 	$(MAIN) \
+SRC_DIR := ./src
+SRC := 	$(MAIN) \
 		$(OBJ_FILE)
-SRCS =	$(addprefix $(SRC_DIR)/, $(SRC))
+SRCS :=	$(addprefix $(SRC_DIR)/, $(SRC))
 
 # All .o files
-OBJ_DIR = ./build
+OBJ_DIR := ./build
 # OBJS = $(addprefix $(OBJ_DIR)/, $(SRC:.cpp=.o))
 OBJS := $(patsubst $(SRC_DIR)/%, $(OBJ_DIR)/%, $(SRCS:.cpp=.o))
 OBJS := $(OBJS:.cu=.o)
 
-DEPENDS = $(OBJS:.o=.d)
+DEPENDS := $(OBJS:.o=.d)
 
 # The SDL2
-SDL2_DIR = ./external/SDL2
-SDL2_BUILD_DIR = $(SDL2_DIR)/build
-SDL2_INCLUDE = $(SDL2_DIR)/include
-SDL2_NAME = libSDL2
-SDL2 = $(SDL2_BUILD_DIR)/$(SDL2_NAME)
+SDL2_DIR := ./external/SDL2
+SDL2_BUILD_DIR := $(SDL2_DIR)/build
+SDL2_INCLUDE := $(SDL2_DIR)/include
+SDL2_NAME := libSDL2
+SDL2 := $(SDL2_BUILD_DIR)/$(SDL2_NAME)
 
 # All libraries
-LIB_DIRS =	$(SDL2_BUILD_DIR) 
-LIBS =	$(SDL2_NAME)
+LIB_DIRS :=	$(SDL2_BUILD_DIR) 
+LIBS :=	$(SDL2_NAME)
 
 # Include pathes
-DIR_INCLUDE = ./include
-INCLUDE_DIRS =	$(DIR_INCLUDE) \
+DIR_INCLUDE := ./include
+INCLUDE_DIRS :=	$(DIR_INCLUDE) \
 				$(SDL2_INCLUDE)
 
 NAME := rt
@@ -48,30 +48,7 @@ NVCC := nvcc
 CXXFLAGS := -g -O2 -Wall -Wextra -Werror -Wshadow -msse4.1 -MMD -MP
 NVCCFLAGS := -g -G -O2
 
-DIRS =	$(OBJ_FILE_DIR)
-#		$(MATH_DIR) \
- 		$(PARSER_DIR) \
-		$(GRAPHICS_DIR) \
- 		$(UTILS_DIR) \
-		$(PP_STRUCT_DIR) \
-		$(VECTOR_MATH_DIR) \
-		$(MATRIX_MATH_DIR) \
-		$(BASIS_DIR) \
-		$(3D_DIR) \
-		$(OBJ_FILE_DIR) \
-		$(CAMERA_DIR) \
-		$(SPHERE_DIR) \
-		$(CYLINDER_DIR) \
-		$(CONE_DIR) \
-		$(SHAPES_DIR) \
-		$(KYES_DIR) \
-		$(TRIANGLE_DIR) \
-		$(BOXES_DIR) \
-		$(LIGHT_DIR) \
-		$(PLANE_DIR) \
-		$(WORLD_DIR) \
-		$(RAY_DIR) \
-		$(BVH_DIR)
+DIRS :=	$(OBJ_FILE_DIR)
 
 $(NAME): build-sdl2 $(OBJS)
 	$(CXX) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS:lib%=-l%) -lcuda -lcudart -lm -ldl -lglfw -o $(NAME)
@@ -125,7 +102,7 @@ valg:
 run:
 	./rt ./files.rt/example.rt
 
-# test:
+test:
 # 	@echo Automatic Variables
 # 	@echo $<
 # 	@echo SRC:
@@ -134,9 +111,9 @@ run:
 # 	@echo $(SRCS)
 # 	@echo INCLUDE_DIRS:
 # 	@echo $(INCLUDE_DIRS)
-# 	@echo OBJ:
-# 	@echo $(OBJ)
-# 	@echo OBJS:
-# 	@echo $(OBJS)
+	@echo OBJ:
+	@echo $(OBJ)
+	@echo OBJS:
+	@echo $(OBJS)
 
 .PHONY: all clean fclean re build-sdl2
