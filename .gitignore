@@ -1,6 +1,7 @@
 rt
 .vscode-portable
 vscode-extensions
+*.log
 # !vscode-extensions/extensions.json
 build
 

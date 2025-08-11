@@ -1,11 +1,10 @@
 #include <cstdlib>
 #include <iostream>
-#include <cuda_runtime.h>
 #include "rt.hpp"
 #include "object.hpp"
 #include "vector3.hpp"
 #include "vector4.hpp"
-#include "kernel.h"
+#include "process.h"
 
 
 int main(int argc, char* argv[])
@@ -45,23 +44,23 @@ int main(int argc, char* argv[])
     std::cout << "Vector4: " << vec4 << std::endl;
     std::cout << "Vector4 (*): " << vec4 * 1.175f << std::endl;
 
-    int deviceCount = 0;
-    cudaGetDeviceCount(&deviceCount);
-    std::cout << "CUDA devices found: " << deviceCount << std::endl;
+    // int deviceCount = 0;
+    // cudaGetDeviceCount(&deviceCount);
+    // std::cout << "CUDA devices found: " << deviceCount << std::endl;
 
-    const int size = 512;
-    int *d_data;
+    // const int size = 512;
+    // int *d_data;
 
-    // Выделяем память на GPU
-    cudaMalloc(&d_data, size * sizeof(int));
+    // // Выделяем память на GPU
+    // cudaMalloc(&d_data, size * sizeof(int));
 
-    // Запускаем kernel через функцию-обёртку
-    launchKernel(d_data, size);
+    // // Запускаем kernel через функцию-обёртку
+    // launchKernel(d_data, size);
 
-    // Освобождаем память
-    cudaFree(d_data);
+    // // Освобождаем память
+    // cudaFree(d_data);
 
-    std::cout << "Kernel launched successfully.\n";
+    // std::cout << "Kernel launched successfully.\n";
     
     return EXIT_SUCCESS;
 }
