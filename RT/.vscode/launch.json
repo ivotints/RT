@@ -5,41 +5,35 @@
 	"version": "0.2.0",
 	"configurations": [
 		{
-			"name": "C/C++: gcc build and debug",
+			"name": "Debug CUDA + C++",
 			"type": "cppdbg",
 			"request": "launch",
 			"program": "${workspaceRoot}/rt",
-			"args": ["./files.rt/room_txtr.rt"],
-			// "args": ["./files.rt/room.rt"],
-			// "args": ["./files.rt/example.rt"],
-			// "args": ["./files.rt/temple_m.rt"],
-			// "args": ["./files.rt/temple_m2.rt"],
-			// "args": ["./files.rt/cylinder.rt"],
-			// "args": ["./files.rt/sphere.rt"],
-			// "args": ["./files.rt/earth.rt"],
+			"args": ["./files.rt/room.rt"],
 			"stopAtEntry": false,
 			"cwd": "${workspaceRoot}",
 			"environment": [],
 			"externalConsole": false,
 			"MIMode": "gdb",
+			"miDebuggerPath": "/usr/bin/cuda-gdb",
 			"setupCommands": [
 				{
 					"description": "Enable pretty-printing for gdb",
 					"text": "-enable-pretty-printing",
 					"ignoreFailures": true
 				},
-				{
-					"description": "Set Disassembly Flavor to Intel",
-					"text": "-gdb-set disassembly-flavor intel",
-					"ignoreFailures": true
-				},
-				{
-					// https://sourceware.org/gdb/onlinedocs/gdb/Forks.html
-					"description": "Fork follows Child process",
-					// "text": "set follow-fork-mode child",
-					"text": "set follow-fork-mode parent",
-					"ignoreFailures": true
-				},
+				// {
+				// 	"description": "Set Disassembly Flavor to Intel",
+				// 	"text": "-gdb-set disassembly-flavor intel",
+				// 	"ignoreFailures": true
+				// },
+				// {
+				// 	// https://sourceware.org/gdb/onlinedocs/gdb/Forks.html
+				// 	"description": "Fork follows Child process",
+				// 	// "text": "set follow-fork-mode child",
+				// 	"text": "set follow-fork-mode parent",
+				// 	"ignoreFailures": true
+				// },
 				// {
 				// 	// https://sourceware.org/gdb/onlinedocs/gdb/Forks.html
 				// 	"description": "Fork will keep the other process attached to debugger",
@@ -47,16 +41,15 @@
 				// 	"text": "set detach-on-fork on",
 				// 	"ignoreFailures": true
 				// },
-				{
-					// https://sourceware.org/gdb/onlinedocs/gdb/Forks.html
-					"description": "GDB will retain control of all forked processes (including nested forks)",
-					"text": "show detach-on-fork",
-					"ignoreFailures": true
-				}
+				// {
+				// 	// https://sourceware.org/gdb/onlinedocs/gdb/Forks.html
+				// 	"description": "GDB will retain control of all forked processes (including nested forks)",
+				// 	"text": "show detach-on-fork",
+				// 	"ignoreFailures": true
+				// }
 			],
 			// "preLaunchTask": "C/C++: gcc build subproject",
-			"preLaunchTask":"make project",
-			"miDebuggerPath": "/usr/bin/gdb"
+			"preLaunchTask":"make project"
 		}
 	]
 }
