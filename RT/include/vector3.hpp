@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cmath>
+#include "ANSI_color_codes.hpp"
 
 #ifdef __SSE4_1__
 	#include <smmintrin.h>
@@ -179,7 +180,7 @@ public:
     }
 
 	friend std::ostream& operator<<(std::ostream& os, const Vector3& v) {
-		return os << "(" << v.x << ", " << v.y << ", " << v.z << ")";
+		return os << "(" << RED << v.x << RESET << ", " << GRN << v.y << RESET << ", " << BLU << v.z << RESET << ")";
 	}
 };
 

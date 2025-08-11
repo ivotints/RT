@@ -3,6 +3,7 @@
 #include "rt.hpp"
 #include "object.hpp"
 #include "vector3.hpp"
+#include "vector4.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -37,5 +38,8 @@ int main(int argc, char* argv[])
     Vector3 vec3(1.f, 2.f, 3.f);
     std::cout << "Vector3: " << vec3 << std::endl;
     std::cout << "Vector3 (*): " << vec3 * 1.5f << std::endl;
+    Vector4 vec4(1.f, 2.f, 3.f, 4.f);
+    std::cout << "Vector4: " << vec4 << std::endl;
+    std::cout << "Vector4 (*): " << vec4 * 1.175f << std::endl;
     return EXIT_SUCCESS;
 }

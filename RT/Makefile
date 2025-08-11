@@ -128,15 +128,15 @@ OBJECT_FN =	vertex.cpp \
 			face.cpp
 OBJECT = $(addprefix $(OBJECT_DIR)/, $(OBJECT_FN))
 
-MATH_DIR = math
-MATH_FN =	vector4.cpp
-MATH = $(addprefix $(MATH_DIR)/, $(MATH_FN))
+# MATH_DIR = math
+# MATH_FN =	vector.cpp
+# MATH = $(addprefix $(MATH_DIR)/, $(MATH_FN))
 
 # All sources
 SRC_DIR = ./src
 SRC = 	$(MAIN) \
-		$(OBJECT) \
-		$(MATH)
+		$(OBJECT)
+# 		$(MATH)
 # 		$(UTILS) \
 # 		$(PP_STRUCT) \
 # 		$(VECTOR_MATH) \
@@ -164,6 +164,8 @@ SRCS =	$(addprefix $(SRC_DIR)/, $(SRC))
 # All .o files
 OBJ_DIR = ./build
 OBJS = $(addprefix $(OBJ_DIR)/, $(SRC:.cpp=.o))
+
+DEPENDS = $(OBJS:.o=.d)
 
 # # The MinilibX
 # MINILIBX_DIR = ./lib/minilibx/
@@ -197,11 +199,11 @@ INCLUDE_DIRS =	$(DIR_INCLUDE) \
 NAME = rt
 CC = c++
 # CCFLAGS = -g -Wall -Wextra -Werror -std=c++98 -Wshadow
-CCFLAGS = -g -Wall -Wextra -Werror -Wshadow -msse4.1
+CCFLAGS = -g -Wall -Wextra -Werror -Wshadow -msse4.1 -MMD -MP
 
-DIRS =	$(OBJECT_DIR) \
-		$(MATH_DIR)
-# 		$(PARSER_DIR) \
+DIRS =	$(OBJECT_DIR)
+#		$(MATH_DIR) \
+ 		$(PARSER_DIR) \
 		$(GRAPHICS_DIR) \
  		$(UTILS_DIR) \
 		$(PP_STRUCT_DIR) \
@@ -236,6 +238,8 @@ $(OBJ_DIR):
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	$(CC) $(CCFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
+
+-include $(DEPENDS)
 
 build-sdl2:
 	@echo "Building SDL2 ..."
