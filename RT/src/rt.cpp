@@ -2,6 +2,7 @@
 #include <iostream>
 #include "rt.hpp"
 #include "object.hpp"
+#include "vector3.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -32,5 +33,9 @@ int main(int argc, char* argv[])
     std::cout << "VectorNormal: " << vn2 << ";" << std::endl;
 
     std::cout << "Processing: " << argv[1] << " ..." << std::endl;
+
+    Vector3 vec3(1.f, 2.f, 3.f);
+    std::cout << "Vector3: " << vec3 << std::endl;
+    std::cout << "Vector3 (*): " << vec3 * 1.5f << std::endl;
     return EXIT_SUCCESS;
 }

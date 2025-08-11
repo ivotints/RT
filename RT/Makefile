@@ -129,8 +129,7 @@ OBJECT_FN =	vertex.cpp \
 OBJECT = $(addprefix $(OBJECT_DIR)/, $(OBJECT_FN))
 
 MATH_DIR = math
-MATH_FN =	vector3.cpp \
-			vector4.cpp
+MATH_FN =	vector4.cpp
 MATH = $(addprefix $(MATH_DIR)/, $(MATH_FN))
 
 # All sources
@@ -198,7 +197,7 @@ INCLUDE_DIRS =	$(DIR_INCLUDE) \
 NAME = rt
 CC = c++
 # CCFLAGS = -g -Wall -Wextra -Werror -std=c++98 -Wshadow
-CCFLAGS = -g -Wall -Wextra -Werror -Wshadow
+CCFLAGS = -g -Wall -Wextra -Werror -Wshadow -msse4.1
 
 DIRS =	$(OBJECT_DIR) \
 		$(MATH_DIR)
