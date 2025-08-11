@@ -6,15 +6,16 @@ class Vertex
 {
 private:
 public:
-    float   x;
-    float   y;
-    float   z;
-    float   w;
+    float   x = NAN;
+    float   y = NAN;;
+    float   z = NAN;;
+    float   w = NAN;;
     Vertex();
     Vertex(float, float, float, float = NAN);
-    Vertex(Vertex &);
-    Vertex &operator=(Vertex &);
+    Vertex(const Vertex &);
     virtual ~Vertex();
+
+    Vertex &operator=(const Vertex &);
 
     void setCoordinate(float, float, float, float);
 };

@@ -6,15 +6,16 @@ class VectorNormal
 {
 private:
 public:
-    float   i;
-    float   j;
-    float   k;
+    float   i = NAN;
+    float   j = NAN;
+    float   k = NAN;
 
     VectorNormal();
     VectorNormal(float, float, float);
-    VectorNormal(VectorNormal &);
-    VectorNormal &operator=(VectorNormal &);
+    VectorNormal(const VectorNormal &);
     virtual ~VectorNormal();
+
+    VectorNormal &operator=(const VectorNormal &);
 
     void setCoordinate(float, float, float);
 };

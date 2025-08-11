@@ -2,33 +2,33 @@
 #include "vector_normal.hpp"
 
 VectorNormal::VectorNormal()
+{}
+
+VectorNormal::VectorNormal(float _i, float _j, float _k): i(_i), j(_j), k(_k)
+{}
+
+VectorNormal::VectorNormal(const VectorNormal &other)
 {
-    this->setCoordinate(NAN, NAN, NAN);
+    this->i = other.i;
+    this->j = other.j;
+    this->k = other.k;
 }
 
-VectorNormal::VectorNormal(float i_, float j_, float k_)
-{
-    this->setCoordinate(i_, j_, k_);
-}
-
-VectorNormal::VectorNormal(VectorNormal &other)
-{
-    this->setCoordinate(other.i, other.j, other.k);
-}
-
-VectorNormal &VectorNormal::operator=(VectorNormal &other) {
-    if (this == &other)
-        return *this;
-    this->setCoordinate(other.i, other.j, other.k);
+VectorNormal &VectorNormal::operator=(const VectorNormal &other) {
+    if (this != &other) {
+        this->i = other.i;
+        this->j = other.j;
+        this->k = other.k;
+    }
     return *this;
 }
 VectorNormal::~VectorNormal()
 {}
 
-void VectorNormal::setCoordinate(float i_, float j_, float k_) {
-    this->i = i_;
-    this->j = j_;
-    this->k = k_;
+void VectorNormal::setCoordinate(float _i, float _j, float _k) {
+    this->i = _i;
+    this->j = _j;
+    this->k = _k;
 }
 
 std::ostream &operator<<(std::ostream &out, const VectorNormal &vn) {

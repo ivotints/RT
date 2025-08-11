@@ -2,24 +2,24 @@
 #include "vertex_texture.hpp"
 
 VertexTexture::VertexTexture()
+{}
+
+VertexTexture::VertexTexture(float _u, float _v, float _w): u(_u), v(_v), w(_w)
+{}
+
+VertexTexture::VertexTexture(const VertexTexture &other)
 {
-    this->setCoordinate(NAN, 0.f, 0.f);
+    this->u = other.u;
+    this->v = other.v;
+    this->w = other.w;
 }
 
-VertexTexture::VertexTexture(float u_, float v_, float w_)
-{
-    this->setCoordinate(u_, v_, w_);
-}
-
-VertexTexture::VertexTexture(VertexTexture &other)
-{
-    this->setCoordinate(other.u, other.v, other.w);
-}
-
-VertexTexture &VertexTexture::operator=(VertexTexture &other) {
-    if (this == &other)
-        return *this;
-    this->setCoordinate(other.u, other.v, other.w);
+VertexTexture &VertexTexture::operator=(const VertexTexture &other) {
+    if (this != &other) {
+        this->u = other.u;
+        this->v = other.v;
+        this->w = other.w;
+    }
     return *this;
 }
 

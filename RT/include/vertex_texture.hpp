@@ -6,15 +6,16 @@ class VertexTexture
 {
 private:
 public:
-    float   u;
-    float   v;
-    float   w;
+    float   u = NAN;
+    float   v = 0.f;
+    float   w = 0.f;
 
     VertexTexture();
     VertexTexture(float, float = 0.f, float = 0.f);
-    VertexTexture(VertexTexture &);
-    VertexTexture &operator=(VertexTexture &);
+    VertexTexture(const VertexTexture &);
     virtual ~VertexTexture();
+
+    VertexTexture &operator=(const VertexTexture &);
 
     void setCoordinate(float, float, float);
 };

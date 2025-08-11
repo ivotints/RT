@@ -2,24 +2,26 @@
 #include "vertex.hpp"
 
 Vertex::Vertex()
+{}
+
+Vertex::Vertex(float _x, float _y, float _z, float _w): x(_x), y(_y), z(_z), w(_w)
+{}
+
+Vertex::Vertex(const Vertex &other)
 {
-    this->setCoordinate(NAN, NAN, NAN, NAN);
+    this->x = other.x;
+    this->y = other.y;
+    this->z = other.z;
+    this->w = other.w;
 }
 
-Vertex::Vertex(float _x, float _y, float _z, float _w)
-{
-    this->setCoordinate(_x, _y, _z, _w);
-}
-
-Vertex::Vertex(Vertex &other)
-{
-    this->setCoordinate(other.x, other.y, other.z, other.w);
-}
-
-Vertex &Vertex::operator=(Vertex &other) {
-    if (this == &other)
-        return *this;
-    this->setCoordinate(other.x, other.y, other.z, other.w);
+Vertex &Vertex::operator=(const Vertex &other) {
+    if (this != &other) {
+        this->x = other.x;
+        this->y = other.y;
+        this->z = other.z;
+        this->w = other.w;
+    }
     return *this;
 }
 

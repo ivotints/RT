@@ -14,8 +14,9 @@ public:
     Face(Vertex *, Vertex *, Vertex *, VectorNormal *, VectorNormal *, VectorNormal *, VertexTexture *, VertexTexture *, VertexTexture *);
     Face(Vertex *[3], VectorNormal *[3], VertexTexture *[3]);
     Face(Face &);
-    Face &operator=(Face &);
     virtual ~Face();
+
+    Face &operator=(Face &);
 
     void setVertex(Vertex *, Vertex *, Vertex *);
     void setVertex(Vertex **);

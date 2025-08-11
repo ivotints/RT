@@ -128,15 +128,16 @@ OBJECT_FN =	vertex.cpp \
 			face.cpp
 OBJECT = $(addprefix $(OBJECT_DIR)/, $(OBJECT_FN))
 
-OBJECT_DIR = math
-OBJECT_FN =	vector3.cpp \
+MATH_DIR = math
+MATH_FN =	vector3.cpp \
 			vector4.cpp
-OBJECT = $(addprefix $(OBJECT_DIR)/, $(OBJECT_FN))
+MATH = $(addprefix $(MATH_DIR)/, $(MATH_FN))
 
 # All sources
 SRC_DIR = ./src
 SRC = 	$(MAIN) \
-		$(OBJECT)
+		$(OBJECT) \
+		$(MATH)
 # 		$(UTILS) \
 # 		$(PP_STRUCT) \
 # 		$(VECTOR_MATH) \
@@ -199,7 +200,8 @@ CC = c++
 # CCFLAGS = -g -Wall -Wextra -Werror -std=c++98 -Wshadow
 CCFLAGS = -g -Wall -Wextra -Werror -Wshadow
 
-DIRS =	$(OBJECT_DIR)
+DIRS =	$(OBJECT_DIR) \
+		$(MATH_DIR)
 # 		$(PARSER_DIR) \
 		$(GRAPHICS_DIR) \
  		$(UTILS_DIR) \
