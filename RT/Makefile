@@ -20,12 +20,21 @@ MAIN_FILE := rt.cpp
 
 # ===== Kernel =====
 KERNEL_DIR := kernel
-KERNEL_CPP := kernelCPU.cpp
-KERNEL_CU  := kernelGPU.cu
+KERNEL_CPP := kernel.cpp
+KERNEL_CU  := kernel_GPU.cu
 ifeq ($(HAVE_CUDA),1)
     KERNEL_SRC := $(KERNEL_DIR)/$(KERNEL_CU)
 else
     KERNEL_SRC := $(KERNEL_DIR)/$(KERNEL_CPP)
+endif
+
+# ===== Math =====
+MATH_DIR := math
+MATH_CPP := vector3.cpp
+MATH_CU  := vector3_GPU.cu
+MATH_SRC := $(MATH_DIR)/$(MATH_CPP)
+ifeq ($(HAVE_CUDA),1)
+    MATH_SRC += $(MATH_DIR)/$(MATH_CU)
 endif
 
 # ===== OBJ parser =====
@@ -38,7 +47,10 @@ OBJ_SRC := $(addprefix $(OBJ_DIR_SRC)/, $(OBJ_CPP))
 
 # ===== Source files =====
 SRC_DIR := ./src
-SRC := $(MAIN_FILE) $(KERNEL_SRC) $(OBJ_SRC)
+SRC :=	$(MAIN_FILE) \
+		$(MATH_SRC) \
+		$(KERNEL_SRC) \
+		$(OBJ_SRC)
 SRCS := $(addprefix $(SRC_DIR)/, $(SRC))
 
 # ===== Split by type =====
@@ -124,4 +136,18 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re
+test:
+#  	@echo Automatic Variables:
+#  	@echo $<
+	@echo SRC:
+	@echo $(SRC)
+	@echo SRCS:
+	@echo $(SRCS)
+# 	@echo INCLUDE_DIRS:
+# 	@echo $(INCLUDE_DIRS)
+# 	@echo OBJ:
+# 	@echo $(OBJ)
+	@echo OBJS:
+	@echo $(OBJS)
+
+.PHONY: all clean fclean re test

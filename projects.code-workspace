@@ -8,11 +8,5 @@
 			"name": "RT",
 			"path": "./RT"
 		}
-	],
-	"settings": {
-		"files.associations": {
-			"iostream": "cpp",
-			"cmath": "cpp"
-		}
-	}
+	]
 }

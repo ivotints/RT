@@ -2,7 +2,7 @@
 #include <iostream>
 #include "rt.hpp"
 #include "object.hpp"
-#include "vector3.hpp"
+#include "vector3.h"
 #include "vector4.hpp"
 #include "process.h"
 
