@@ -12,12 +12,12 @@
 
 class Vector4 {
 public:
-    float x, y, z, w;
+	float x, y, z, w;
 
-    Vector4() : x(0), y(0), z(0) {}
-    Vector4(float _x, float _y, float _z, float _w) : x(_x), y(_y), z(_z), w(_w) {}
+	Vector4() : x(0), y(0), z(0) {}
+	Vector4(float _x, float _y, float _z, float _w) : x(_x), y(_y), z(_z), w(_w) {}
 
-    // SSE4.1 версии
+	// SSE4.1 версии
 	#ifdef __SSE4_1__
 		Vector4 add_sse4(const Vector4& v) const {
 			__m128 a = _mm_set_ps(w, z, y, x);
@@ -111,45 +111,45 @@ public:
 		}
 	#endif
 
-    // Чистый C++ вариант
-    Vector4 add_cpp(const Vector4& v) const { return Vector4(x + v.x, y + v.y, z + v.z, w + v.w); }
-    Vector4 sub_cpp(const Vector4& v) const { return Vector4(x - v.x, y - v.y, z - v.z, w - v.w); }
-    Vector4 mul_cpp(float scalar) const { return Vector4(x * scalar, y * scalar, z * scalar, w * scalar); }
-    Vector4 div_cpp(float scalar) const { return Vector4(x / scalar, y / scalar, z / scalar, w / scalar); }
-    float dot_cpp(const Vector4& v) const { return x * v.x + y * v.y + z * v.z + w * v.w; }
+	// Чистый C++ вариант
+	Vector4 add_cpp(const Vector4& v) const { return Vector4(x + v.x, y + v.y, z + v.z, w + v.w); }
+	Vector4 sub_cpp(const Vector4& v) const { return Vector4(x - v.x, y - v.y, z - v.z, w - v.w); }
+	Vector4 mul_cpp(float scalar) const { return Vector4(x * scalar, y * scalar, z * scalar, w * scalar); }
+	Vector4 div_cpp(float scalar) const { return Vector4(x / scalar, y / scalar, z / scalar, w / scalar); }
+	float dot_cpp(const Vector4& v) const { return x * v.x + y * v.y + z * v.z + w * v.w; }
 
-    float length() const {
-        return std::sqrt(dot(*this));
-    }
+	float length() const {
+		return std::sqrt(dot(*this));
+	}
 
-    Vector4 normalize() const {
-        float len = length();
-        if (len == 0) return Vector4(0,0,0,0);
-        return (*this) / len;
-    }
+	Vector4 normalize() const {
+		float len = length();
+		if (len == 0) return Vector4(0,0,0,0);
+		return (*this) / len;
+	}
 
-    // Общие операторы, выбирающие реализацию
-    Vector4 operator+(const Vector4& v) const {
+	// Общие операторы, выбирающие реализацию
+	Vector4 operator+(const Vector4& v) const {
 		#ifdef __SSE4_1__
 			return add_sse4(v);
 		#elif defined(__SSE__)
 			return add_sse(v);
 		#else
-        	return add_cpp(v);
+			return add_cpp(v);
 		#endif
-    }
+	}
 
-    Vector4 operator-(const Vector4& v) const {
+	Vector4 operator-(const Vector4& v) const {
 		#ifdef __SSE4_1__
-        	return sub_sse4(v);
+			return sub_sse4(v);
 		#elif defined(__SSE__)
-        	return sub_sse(v);
+			return sub_sse(v);
 		#else
-        	return sub_cpp(v);
+			return sub_cpp(v);
 		#endif
-    }
+	}
 
-    Vector4 operator*(float scalar) const {
+	Vector4 operator*(float scalar) const {
 		#ifdef __SSE4_1__
 			return mul_sse4(scalar);
 		#elif defined(__SSE__)
@@ -157,19 +157,19 @@ public:
 		#else
 			return mul_cpp(scalar);
 		#endif
-    }
+	}
 
-    Vector4 operator/(float scalar) const {
+	Vector4 operator/(float scalar) const {
 		#ifdef __SSE4_1__
-        	return div_sse4(scalar);
+			return div_sse4(scalar);
 		#elif defined(__SSE__)
 			return div_sse(scalar);
 		#else
 			return div_cpp(scalar);
 		#endif
-    }
+	}
 
-    float dot(const Vector4& v) const {
+	float dot(const Vector4& v) const {
 		#ifdef __SSE4_1__
 			return dot_sse4(v);
 		#elif defined(__SSE__)
@@ -177,7 +177,7 @@ public:
 		#else
 			return dot_cpp(v);
 		#endif
-    }
+	}
 
 	friend std::ostream& operator<<(std::ostream& os, const Vector4& v) {
 		return os << "(" << RED << v.x << RESET << ", " << GRN << v.y << RESET << ", " << BLU << v.z << RESET << ", " << YEL << v.w << RESET << ")";
@@ -186,5 +186,5 @@ public:
 
 // Для умножения скаляр * Vector4
 inline Vector4 operator*(float scalar, const Vector4& v) {
-    return v * scalar;
+	return v * scalar;
 }

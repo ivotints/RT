@@ -6,18 +6,18 @@ class Vertex
 {
 private:
 public:
-    float   x = NAN;
-    float   y = NAN;;
-    float   z = NAN;;
-    float   w = NAN;;
-    Vertex();
-    Vertex(float, float, float, float = NAN);
-    Vertex(const Vertex &);
-    virtual ~Vertex();
+	float   x = NAN;
+	float   y = NAN;;
+	float   z = NAN;;
+	float   w = NAN;;
+	Vertex();
+	Vertex(float, float, float, float = NAN);
+	Vertex(const Vertex &);
+	virtual ~Vertex();
 
-    Vertex &operator=(const Vertex &);
+	Vertex &operator=(const Vertex &);
 
-    void setCoordinate(float, float, float, float);
+	void setCoordinate(float, float, float, float);
 };
 
 std::ostream &operator<<(std::ostream &, const Vertex &);

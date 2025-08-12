@@ -10,9 +10,9 @@ RESET  := \033[0m
 
 # ===== Detect CUDA =====
 ifeq ($(shell which nvcc 2>/dev/null),)
-    HAVE_CUDA := 0
+	HAVE_CUDA := 0
 else
-    HAVE_CUDA := 1
+	HAVE_CUDA := 1
 endif
 
 # ===== Main file =====
@@ -23,9 +23,9 @@ KERNEL_DIR := kernel
 KERNEL_CPP := kernel.cpp
 KERNEL_CU  := kernel_GPU.cu
 ifeq ($(HAVE_CUDA),1)
-    KERNEL_SRC := $(KERNEL_DIR)/$(KERNEL_CU)
+	KERNEL_SRC := $(KERNEL_DIR)/$(KERNEL_CU)
 else
-    KERNEL_SRC := $(KERNEL_DIR)/$(KERNEL_CPP)
+	KERNEL_SRC := $(KERNEL_DIR)/$(KERNEL_CPP)
 endif
 
 # ===== Math =====
@@ -34,15 +34,15 @@ MATH_CPP := vector3.cpp
 MATH_CU  := vector3_GPU.cu
 MATH_SRC := $(MATH_DIR)/$(MATH_CPP)
 ifeq ($(HAVE_CUDA),1)
-    MATH_SRC += $(MATH_DIR)/$(MATH_CU)
+	MATH_SRC += $(MATH_DIR)/$(MATH_CU)
 endif
 
 # ===== OBJ parser =====
 OBJ_DIR_SRC := obj_file
 OBJ_CPP := vertex.cpp \
-           vertex_texture.cpp \
-           vector_normal.cpp \
-           face.cpp
+		   vertex_texture.cpp \
+		   vector_normal.cpp \
+		   face.cpp
 OBJ_SRC := $(addprefix $(OBJ_DIR_SRC)/, $(OBJ_CPP))
 
 # ===== Source files =====
@@ -76,7 +76,7 @@ SDL2_LIB := $(SDL2_BUILD)/libSDL2.a
 LIB_DIRS := $(SDL2_BUILD)
 LIBS := SDL2 m dl glfw
 ifeq ($(HAVE_CUDA),1)
-    LIBS += cuda cudart
+	LIBS += cuda cudart
 endif
 
 # ===== Include paths =====

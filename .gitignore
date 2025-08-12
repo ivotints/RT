@@ -1,5 +1,11 @@
 rt
-.vscode-portable
+.vscode-portable/**
+!.vscode-portable/
+!.vscode-portable/user-data/
+!.vscode-portable/user-data/User/
+# !.vscode-portable/user-data/User/settings.json
+.vscode-portable/user-data/User/*
+!.vscode-portable/user-data/User/settings.json
 vscode-extensions
 *.log
 # !vscode-extensions/extensions.json

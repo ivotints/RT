@@ -6,18 +6,18 @@ class VectorNormal
 {
 private:
 public:
-    float   i = NAN;
-    float   j = NAN;
-    float   k = NAN;
+	float   i = NAN;
+	float   j = NAN;
+	float   k = NAN;
 
-    VectorNormal();
-    VectorNormal(float, float, float);
-    VectorNormal(const VectorNormal &);
-    virtual ~VectorNormal();
+	VectorNormal();
+	VectorNormal(float, float, float);
+	VectorNormal(const VectorNormal &);
+	virtual ~VectorNormal();
 
-    VectorNormal &operator=(const VectorNormal &);
+	VectorNormal &operator=(const VectorNormal &);
 
-    void setCoordinate(float, float, float);
+	void setCoordinate(float, float, float);
 };
 
 std::ostream &operator<<(std::ostream &, const VectorNormal &);

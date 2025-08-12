@@ -106,13 +106,13 @@ float Vector3::dot_cpp(const Vector3& v) const { return x * v.x + y * v.y + z * 
 
 // Общие операторы, выбирающие реализацию
 float Vector3::length() const {
-    return std::sqrt(dot(*this));
+	return std::sqrt(dot(*this));
 }
 
 Vector3 Vector3::normalize() const {
-    float len = length();
-    if (len == 0) return Vector3(0,0,0);
-    return (*this) / len;
+	float len = length();
+	if (len == 0) return Vector3(0,0,0);
+	return (*this) / len;
 }
 
 Vector3 Vector3::operator+(const Vector3& v) const {
@@ -121,17 +121,17 @@ Vector3 Vector3::operator+(const Vector3& v) const {
 	#elif defined(__SSE__)
 		return add_sse(v);
 	#else
-       	return add_cpp(v);
+	   	return add_cpp(v);
 	#endif
 }
 
 Vector3 Vector3::operator-(const Vector3& v) const {
 	#ifdef __SSE4_1__
-       	return sub_sse4(v);
+	   	return sub_sse4(v);
 	#elif defined(__SSE__)
-       	return sub_sse(v);
+	   	return sub_sse(v);
 	#else
-       	return sub_cpp(v);
+	   	return sub_cpp(v);
 	#endif
 }
 
@@ -147,7 +147,7 @@ Vector3 Vector3::operator*(float scalar) const {
 
 Vector3 Vector3::operator/(float scalar) const {
 	#ifdef __SSE4_1__
-       	return div_sse4(scalar);
+	   	return div_sse4(scalar);
 	#elif defined(__SSE__)
 		return div_sse(scalar);
 	#else
