@@ -1,0 +1,3 @@
+Intel® Intrinsics Guide (SSE & other):
+	https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+

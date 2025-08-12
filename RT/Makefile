@@ -23,18 +23,20 @@ KERNEL_DIR := kernel
 KERNEL_CPP := kernel.cpp
 KERNEL_CU  := kernel_GPU.cu
 ifeq ($(HAVE_CUDA),1)
-	KERNEL_SRC := $(KERNEL_DIR)/$(KERNEL_CU)
+	KERNEL_SRC := $(addprefix $(KERNEL_DIR)/, $(KERNEL_CU))
 else
-	KERNEL_SRC := $(KERNEL_DIR)/$(KERNEL_CPP)
+	KERNEL_SRC := $(addprefix $(KERNEL_DIR)/, $(KERNEL_CPP))
 endif
 
 # ===== Math =====
 MATH_DIR := math
-MATH_CPP := vector3.cpp
-MATH_CU  := vector3_GPU.cu
-MATH_SRC := $(MATH_DIR)/$(MATH_CPP)
+MATH_CPP := vector3.cpp \
+			vector4.cpp
+MATH_CU  := vector3_GPU.cu \
+			vector4_GPU.cu
+MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
 ifeq ($(HAVE_CUDA),1)
-	MATH_SRC += $(MATH_DIR)/$(MATH_CU)
+	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
 endif
 
 # ===== OBJ parser =====
