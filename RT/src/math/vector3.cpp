@@ -19,9 +19,8 @@ Vector3::Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
 
 #ifdef AVX2
 	Vector3 Vector3::add_avx2(const Vector3& v) const {
-		__m256 ab = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x); 
-		__m128 b = _mm256_castps256_ps128(ab);
-		__m128 a = _mm256_extractf128_ps(ab, 1);
+		__m128 a = _mm_set_ps(0.0f, z, y, x);
+		__m128 b = _mm_set_ps(0.0f, v.z, v.y, v.x);
 		__m128 r = _mm_add_ps(a, b);
 
 		union { __m128 m; float f[4]; } u;
@@ -30,9 +29,8 @@ Vector3::Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
 	}
 
 	Vector3 Vector3::sub_avx2(const Vector3& v) const {
-		__m256 ab = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x); 
-		__m128 b = _mm256_castps256_ps128(ab);
-		__m128 a = _mm256_extractf128_ps(ab, 1);
+		__m128 a = _mm_set_ps(0.0f, z, y, x);
+		__m128 b = _mm_set_ps(0.0f, v.z, v.y, v.x);
 		__m128 r = _mm_sub_ps(a, b);
 
 		union { __m128 m; float f[4]; } u;
@@ -61,18 +59,16 @@ Vector3::Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
 	}
 
 	float Vector3::dot_avx2(const Vector3& v) const {
-		__m256 ab = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x); 
-		__m128 b = _mm256_castps256_ps128(ab);
-		__m128 a = _mm256_extractf128_ps(ab, 1);
+		__m128 a = _mm_set_ps(0.0f, z, y, x);
+		__m128 b = _mm_set_ps(0.0f, v.z, v.y, v.x);
 		__m128 dp = _mm_dp_ps(a, b, 0x71);
 
 		return _mm_cvtss_f32(dp);
 	}
 
 	Vector3 Vector3::cross_avx2(const Vector3& v) const {
-		__m256 ab = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x); 
-		__m128 b = _mm256_castps256_ps128(ab);
-		__m128 a = _mm256_extractf128_ps(ab, 1);
+		__m128 a = _mm_set_ps(0.0f, z, y, x);
+		__m128 b = _mm_set_ps(0.0f, v.z, v.y, v.x);
 		const int YZX = _MM_SHUFFLE(3, 0, 2, 1);
 		__m128 a_yzx = _mm_shuffle_ps(a, a, YZX);
 		__m128 b_yzx = _mm_shuffle_ps(b, b, YZX);
