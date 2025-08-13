@@ -39,8 +39,10 @@ endif
 
 # ===== Math =====
 MATH_DIR := math
-MATH_CPP := vector3.cpp
-MATH_CU  := vector3_GPU.cu
+MATH_CPP := vector3.cpp \
+			vector4.cpp
+MATH_CU  := vector3_GPU.cu \
+			vector3_GPU.cu
 MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
 ifeq ($(HAVE_CUDA),1)
 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
@@ -99,10 +101,13 @@ CXX := g++
 NVCC := nvcc
 
 # ===== Flags =====
-CXXFLAGS := -g -O2 -mavx2 -msse4.1 -Wall -Wextra -Werror -Wshadow -MMD -MP
-# CXXFLAGS := -g -O2 -msse4.1 -Wall -Wextra -Werror -Wshadow -MMD -MP
-# CXXFLAGS := -g -O2 -mavx2 -Wall -Wextra -Werror -Wshadow -MMD -MP
-NVCCFLAGS := -g -G -O2 -MMD -MP
+LOGLEVEL := -DLOG_LEVEL=0
+SIMD := -mavx2 -msse4.1
+# SIMD := 
+CXX_DEBUGINFO := -g
+NVCC_DEBUGINFO := $(if $(CXX_DEBUGINFO), -g -G)
+CXXFLAGS := -O2 $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
+NVCCFLAGS := -O2 -MMD -MP $(LOGLEVEL)
 
 # ===== Target =====
 NAME := rt
@@ -124,19 +129,19 @@ $(NAME): $(OBJS)
 	else \
 		echo "$(GREEN)✅ No object files changed, skipping relink$(RESET)"; \
 	fi
-	$(CXX) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS:%=-l%) -o $@
+	$(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS:%=-l%) -o $@
 
 # Compile C++
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	@mkdir -p $(dir $@)
 	@echo "$(CYAN)[C++] Compiling: $(RESET)$<"
-	$(CXX) $(CXXFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
+	$(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
 
 # Compile CUDA
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cu
 	@mkdir -p $(dir $@)
 	@echo "$(CYAN)[CUDA] Compiling: $(RESET)$<"
-	$(NVCC) $(NVCCFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
+	$(NVCC) $(NVCC_DEBUGINFO) $(NVCCFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
 
 -include $(DEPENDS)
 

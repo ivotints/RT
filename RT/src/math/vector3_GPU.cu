@@ -1,5 +1,5 @@
 #include <cmath>
-#include "vector3.h"
+#include "vector3.hpp"
 
 __device__ void Vector3::add_cu(const Vector3& v, Vector3& r) const { r.x = x + v.x; r.y = y + v.y; r.z = z + v.z; }
 __device__ void Vector3::sub_cu(const Vector3& v, Vector3& r) const { r.x = x - v.x; r.y = y - v.y; r.z = z - v.z; }

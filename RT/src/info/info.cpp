@@ -1,19 +1,20 @@
 #include <cpuid.h>
 #include <iostream>
-#include "info.h"
+#include "info.hpp"
+#include "logger.hpp"
 
 void printSIMDInfo() {
 	unsigned int eax, ebx, ecx, edx;
 
 	if (__get_cpuid(1, &eax, &ebx, &ecx, &edx)) {
-		if (ecx & bit_SSE4_1) {
-			std::cout << GRN << "[INFO]" << RESET << " 🚀 Using AVX2 instructions" << std::endl;
-		} else if (edx & bit_SSE) {
-			std::cout << GRN << "[INFO]" << RESET << " ✈️ Using SSE4.1 instructions" << std::endl;
+		if (ebx & bit_AVX2) {
+			Logger::log(INFO, "🚀 Using AVX2 instructions");
+		} else if (ecx & bit_SSE4_1) {
+			Logger::log(INFO, "✈️ Using SSE4.1 instructions");
 		} else {
-			std::cout << GRN << "[INFO]" << RESET << " 🐢 No SSE4.1 or AVX2 support, using scalar code" << std::endl;
+			Logger::log(INFO, "🐢 No SSE4.1 or AVX2 support, using scalar code");
 		}
-    } else {
-        std::cerr << "CPUID not supported!\n";
-    }
+	} else {
+		Logger::log(ERROR, "⛔ CPUID not supported");
+	}
 }

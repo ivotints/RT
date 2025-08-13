@@ -1,6 +1,7 @@
 #include <cuda_runtime.h>
 #include "info.h"
-#include "cuda_avx2_sse41.h"
+#include "cuda_simd.h"
+#include "logger.hpp"
 
 // CUDA_HOST
 void printCUDAInfo() {
@@ -8,11 +9,12 @@ void printCUDAInfo() {
 	cudaError_t err = cudaGetDeviceCount(&deviceCount);
 
 	if (err != cudaSuccess) {
-		std::cerr << RED << "[ERROR]" << RESET << cudaGetErrorString(err) << std::endl;
+		Logger::log(ERROR, cudaGetErrorString(err));
 		return;
 	}
 
-	std::cout << GRN << "[INFO]" << RESET << " 🛸 Using AVX2 instructions" << std::endl;
+	Logger::log(INFO, "🛸 Using AVX2 instructions");
+	std::cout << "---------------====================********** BEGIN **********====================---------------" << std::endl;
 	std::cout << "CUDA devices found: " << deviceCount << std::endl;
 
 	for (int dev = 0; dev < deviceCount; ++dev) {
@@ -32,4 +34,6 @@ void printCUDAInfo() {
 		std::cout << "\tMemory bus width: " << prop.memoryBusWidth << " bits\n";
 		std::cout << "\tL2 cache size: " << prop.l2CacheSize / 1024 << " KB\n";
 	}
+
+	std::cout << "---------------====================**********  END  **********====================---------------" << std::endl;
 }

@@ -2,20 +2,32 @@
 #include <iostream>
 #include "rt.hpp"
 #include "object.hpp"
-#include "vector3.h"
-// #include "vector4.h"
-#include "process.h"
-#include "info.h"
+#include "vector3.hpp"
+#include "vector4.hpp"
+#include "process.hpp"
+#include "info.hpp"
+#include "cuda_simd.hpp"
 
 int main(int argc, char* argv[])
 {
 	if (argc <= 1)
 	{
-		std::cout << "At least one command-line argument required\n";
+		Logger::log(ERROR, "Required an argument (.rt file)");
 		return EXIT_FAILURE;
 	}
  
-	printCUDAInfo();
+	// DEBUG, INFO, WARNING, ERROR, CRITICAL
+	Logger::log(DEBUG, "DEBUG message");
+	Logger::log(INFO, "INFO message");
+	Logger::log(WARNING, "WARNING message");
+	Logger::log(ERROR, "ERROR message");
+	Logger::log(CRITICAL, "CRITICAL message");
+
+	#ifdef CUDACC
+		printCUDAInfo();
+	#else
+		std::cout << GRN << "[INFO]" << RESET << " 🚧 No CUDA support" << std::endl;
+	#endif
 	printSIMDInfo();
 
 	Vertex v1(1.111f, 2.222f, 3.333f);
@@ -45,9 +57,9 @@ int main(int argc, char* argv[])
 	Vector3 vec3_c = vec3_a.cross(vec3_b);
 	std::cout << "Vector3 (c): " << vec3_c << std::endl;
 	std::cout << "Vector3 (*): " << vec3_c * 1.5f << std::endl;
-	// Vector4 vec4(1.f, 2.f, 3.f, 4.f);
-	// std::cout << "Vector4: " << vec4 << std::endl;
-	// std::cout << "Vector4 (*): " << vec4 * 1.175f << std::endl;
+	Vector4 vec4(1.f, 2.f, 3.f, 4.f);
+	std::cout << "Vector4: " << vec4 << std::endl;
+	std::cout << "Vector4 (*): " << vec4 * 1.175f << std::endl;
 
 	// int deviceCount = 0;
 	// cudaGetDeviceCount(&deviceCount);

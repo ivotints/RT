@@ -1,21 +1,8 @@
-#include "vector3.h"
+#include "vector3.hpp"
 
-// #ifdef CUDACC
-// 	#pragma message("CUDA block enabled")
-// #endif
-// #ifdef AVX2
-// 	#include <immintrin.h>
-// 	#pragma message("AVX2 block enabled")
-// #elif defined(SSE4_1)
-// 	#include <smmintrin.h>
-// 	#pragma message("SSE4.1 block enabled")
-// #else
-// 	#pragma message("CPU block enabled")
-// #endif
-
-Vector3::Vector3() : x(0), y(0), z(0) {}
+Vector3::Vector3() : x(0.f), y(0.f), z(0.f) {}
 Vector3::Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
-
+Vector3::~Vector3() {}
 
 #ifdef AVX2
 	Vector3 Vector3::add_avx2(const Vector3& v) const {
@@ -177,17 +164,6 @@ Vector3::Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
 	}
 #endif
 
-// Общие операторы, выбирающие реализацию
-float Vector3::length() const {
-	return std::sqrt(dot(*this));
-}
-
-Vector3 Vector3::normalize() const {
-	float len = length();
-	if (len == 0) return Vector3(0,0,0);
-	return (*this) / len;
-}
-
 Vector3 Vector3::operator+(const Vector3& v) const {
 	#ifdef AVX2
 		return add_avx2(v);
@@ -246,6 +222,16 @@ Vector3 Vector3::cross(const Vector3& v) const {
 	#else
 	   	return cross_cpp(v);
 	#endif
+}
+
+float Vector3::length() const {
+	return std::sqrt(dot(*this));
+}
+
+Vector3 Vector3::normalize() const {
+	float len = length();
+	if (len == 0) return Vector3(0,0,0);
+	return (*this) / len;
 }
 
 std::ostream& operator<<(std::ostream& os, const Vector3& v) {

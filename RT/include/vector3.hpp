@@ -3,20 +3,7 @@
 #include <iostream>
 #include <cmath>
 #include "ANSI_color_codes.hpp"
-#include "cuda_avx2_sse41.h"
-
-// #ifdef CUDACC
-// 	#pragma message("CUDA block enabled")
-// #endif
-// #ifdef AVX2
-// 	#include <immintrin.h>
-// 	#pragma message("AVX2 block enabled")
-// #elif defined(SSE4_1)
-// 	#include <smmintrin.h>
-// 	#pragma message("SSE4.1 block enabled")
-// #else
-// 	#pragma message("CPU block enabled")
-// #endif
+#include "cuda_simd.hpp"
 
 class Vector3 {
 public:
@@ -24,6 +11,7 @@ public:
 
 	Vector3();
 	Vector3(float, float, float);
+	virtual ~Vector3();
 
 	#ifdef AVX2 // AVX2 version
 		Vector3 add_avx2(const Vector3&) const;

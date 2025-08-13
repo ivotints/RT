@@ -1,108 +1,168 @@
-#include "vector4.h"
+#include "vector4.hpp"
 
-Vector4::Vector4() : x(0), y(0), z(0) {}
+Vector4::Vector4() : x(0.f), y(0.f), z(0.f), w(0.f) {}
 Vector4::Vector4(float _x, float _y, float _z, float _w) : x(_x), y(_y), z(_z), w(_w) {}
+Vector4::~Vector4() {}
 
-// SSE4.1 версии
-#ifdef __SSE4_1__
-	Vector4 Vector4::add_sse4(const Vector4& v) const {
+#ifdef AVX2
+	Vector4 Vector4::add_avx2(const Vector4& v) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 b = _mm_set_ps(v.w, v.z, v.y, v.x);
 		__m128 r = _mm_add_ps(a, b);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return Vector4(temp[0], temp[1], temp[2], temp[3]);
+		union { __m128 m; float f[4]; } u;
+		u.m = r;
+		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
 	}
 
-	Vector4 Vector4::sub_sse4(const Vector4& v) const {
+	Vector4 Vector4::sub_avx2(const Vector4& v) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 b = _mm_set_ps(v.w, v.z, v.y, v.x);
 		__m128 r = _mm_sub_ps(a, b);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return Vector4(temp[0], temp[1], temp[2], temp[3]);
+		union { __m128 m; float f[4]; } u;
+		u.m = r;
+		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
 	}
 
-	Vector4 Vector4::mul_sse4(float scalar) const {
+	Vector4 Vector4::mul_avx2(float scalar) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_mul_ps(a, s);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return Vector4(temp[0], temp[1], temp[2], temp[3]);
+		union { __m128 m; float f[4]; } u;
+		u.m = r;
+		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
 	}
 
-	Vector4 Vector4::div_sse4(float scalar) const {
+	Vector4 Vector4::div_avx2(float scalar) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_div_ps(a, s);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return Vector4(temp[0], temp[1], temp[2], temp[3]);
+		union { __m128 m; float f[4]; } u;
+		u.m = r;
+		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
 	}
 
-	float Vector4::dot_sse4(const Vector4& v) const {
+	float Vector4::dot_avx2(const Vector4& v) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 b = _mm_set_ps(v.w, v.z, v.y, v.x);
 		__m128 dp = _mm_dp_ps(a, b, 0x71);
 		return _mm_cvtss_f32(dp);
 	}
-#endif
 
-// SSE версии
-#ifdef __SSE__
-	Vector4 Vector4::add_sse(const Vector4& v) const {
+#elif defined(SSE4_1)
+	Vector4 Vector4::add_sse4_1(const Vector4& v) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 b = _mm_set_ps(v.w, v.z, v.y, v.x);
 		__m128 r = _mm_add_ps(a, b);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return Vector4(temp[0], temp[1], temp[2], temp[3]);
+		union { __m128 m; float f[4]; } u;
+		u.m = r;
+		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
 	}
 
-	Vector4 Vector4::sub_sse(const Vector4& v) const {
+	Vector4 Vector4::sub_sse4_1(const Vector4& v) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 b = _mm_set_ps(v.w, v.z, v.y, v.x);
 		__m128 r = _mm_sub_ps(a, b);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return Vector4(temp[0], temp[1], temp[2], temp[3]);
+		union { __m128 m; float f[4]; } u;
+		u.m = r;
+		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
 	}
 
-	Vector4 Vector4::mul_sse(float scalar) const {
+	Vector4 Vector4::mul_sse4_1(float scalar) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_mul_ps(a, s);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return Vector4(temp[0], temp[1], temp[2], temp[3]);
+		union { __m128 m; float f[4]; } u;
+		u.m = r;
+		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
 	}
 
-	Vector4 Vector4::div_sse(float scalar) const {
+	Vector4 Vector4::div_sse4_1(float scalar) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_div_ps(a, s);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return Vector4(temp[0], temp[1], temp[2], temp[3]);
+		union { __m128 m; float f[4]; } u;
+		u.m = r;
+		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
 	}
 
-	float Vector4::dot_sse(const Vector4& v) const {
+	float Vector4::dot_sse4_1(const Vector4& v) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 b = _mm_set_ps(v.w, v.z, v.y, v.x);
-		__m128 r = _mm_mul_ps(a, b);
-		float temp[4];
-		_mm_storeu_ps(temp, r);
-		return temp[0] + temp[1] + temp[2] + temp[3];
+		__m128 dp = _mm_dp_ps(a, b, 0x71);
+		return _mm_cvtss_f32(dp);
+	}
+
+#else
+	Vector4 Vector4::add_cpp(const Vector4& v) const {
+		return Vector4(x + v.x, y + v.y, z + v.z, w + v.w);
+	}
+
+	Vector4 Vector4::sub_cpp(const Vector4& v) const {
+		return Vector4(x - v.x, y - v.y, z - v.z, w - v.w);
+	}
+
+	Vector4 Vector4::mul_cpp(float scalar) const {
+		return Vector4(x * scalar, y * scalar, z * scalar, w * scalar);
+	}
+	
+	Vector4 Vector4::div_cpp(float scalar) const {
+		return Vector4(x / scalar, y / scalar, z / scalar, w / scalar);
+	}
+
+	float Vector4::dot_cpp(const Vector4& v) const {
+		return x * v.x + y * v.y + z * v.z + w * v.w;
 	}
 #endif
 
-// Чистый C++ вариант
-Vector4 Vector4::add_cpp(const Vector4& v) const { return Vector4(x + v.x, y + v.y, z + v.z, w + v.w); }
-Vector4 Vector4::sub_cpp(const Vector4& v) const { return Vector4(x - v.x, y - v.y, z - v.z, w - v.w); }
-Vector4 Vector4::mul_cpp(float scalar) const { return Vector4(x * scalar, y * scalar, z * scalar, w * scalar); }
-Vector4 Vector4::div_cpp(float scalar) const { return Vector4(x / scalar, y / scalar, z / scalar, w / scalar); }
-float Vector4::dot_cpp(const Vector4& v) const { return x * v.x + y * v.y + z * v.z + w * v.w; }
+Vector4 Vector4::operator+(const Vector4& v) const {
+	#ifdef AVX2
+		return add_avx2(v);
+	#elif defined(SSE4_1)
+		return add_sse4_1(v);
+	#else
+	   	return add_cpp(v);
+	#endif
+}
+
+Vector4 Vector4::operator-(const Vector4& v) const {
+	#ifdef AVX2
+	   	return sub_avx2(v);
+	#elif defined(SSE4_1)
+	   	return sub_sse4_1(v);
+	#else
+	   	return sub_cpp(v);
+	#endif
+}
+
+Vector4 Vector4::operator*(float scalar) const {
+	#ifdef AVX2
+	   	return mul_avx2(scalar);
+	#elif defined(SSE4_1)
+	   	return mul_sse4_1(scalar);
+	#else
+	   	return mul_cpp(scalar);
+	#endif
+}
+
+Vector4 Vector4::operator/(float scalar) const {
+	#ifdef AVX2
+	   	return div_avx2(scalar);
+	#elif defined(SSE4_1)
+	   	return div_sse4_1(scalar);
+	#else
+	   	return div_cpp(scalar);
+	#endif
+}
+
+float Vector4::dot(const Vector4& v) const {
+	#ifdef AVX2
+	   	return dot_avx2(v);
+	#elif defined(SSE4_1)
+	   	return dot_sse4_1(v);
+	#else
+	   	return dot_cpp(v);
+	#endif
+}
 
 float Vector4::length() const {
 	return std::sqrt(dot(*this));
@@ -112,57 +172,6 @@ Vector4 Vector4::normalize() const {
 	float len = length();
 	if (len == 0) return Vector4(0,0,0,0);
 		return (*this) / len;
-}
-
-// Общие операторы, выбирающие реализацию
-Vector4 Vector4::operator+(const Vector4& v) const {
-	#ifdef __SSE4_1__
-		return add_sse4(v);
-	#elif defined(__SSE__)
-		return add_sse(v);
-	#else
-		return add_cpp(v);
-	#endif
-}
-
-Vector4 Vector4::operator-(const Vector4& v) const {
-	#ifdef __SSE4_1__
-		return sub_sse4(v);
-	#elif defined(__SSE__)
-		return sub_sse(v);
-	#else
-		return sub_cpp(v);
-	#endif
-}
-
-Vector4 Vector4::operator*(float scalar) const {
-	#ifdef __SSE4_1__
-		return mul_sse4(scalar);
-	#elif defined(__SSE__)
-		return mul_sse(scalar);
-	#else
-		return mul_cpp(scalar);
-	#endif
-}
-
-Vector4 Vector4::operator/(float scalar) const {
-	#ifdef __SSE4_1__
-		return div_sse4(scalar);
-	#elif defined(__SSE__)
-		return div_sse(scalar);
-	#else
-		return div_cpp(scalar);
-	#endif
-}
-
-float Vector4::dot(const Vector4& v) const {
-	#ifdef __SSE4_1__
-		return dot_sse4(v);
-	#elif defined(__SSE__)
-		return dot_sse(v);
-	#else
-		return dot_cpp(v);
-	#endif
 }
 
 std::ostream& operator<<(std::ostream& os, const Vector4& v) {
