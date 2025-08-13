@@ -3,9 +3,9 @@
 #include "rt.hpp"
 #include "object.hpp"
 #include "vector3.h"
-#include "vector4.h"
+// #include "vector4.h"
 #include "process.h"
-
+#include "info.h"
 
 int main(int argc, char* argv[])
 {
@@ -15,6 +15,9 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 	}
  
+	printCUDAInfo();
+	printSIMDInfo();
+
 	Vertex v1(1.111f, 2.222f, 3.333f);
 	Vertex v2(2.222f, 1.111f, 3.333f);
 	Vertex v3(3.333f, 2.222f, 1.111f);
@@ -37,12 +40,14 @@ int main(int argc, char* argv[])
 
 	std::cout << "Processing: " << argv[1] << " ..." << std::endl;
 
-	Vector3 vec3(1.f, 2.f, 3.f);
-	std::cout << "Vector3: " << vec3 << std::endl;
-	std::cout << "Vector3 (*): " << vec3 * 1.5f << std::endl;
-	Vector4 vec4(1.f, 2.f, 3.f, 4.f);
-	std::cout << "Vector4: " << vec4 << std::endl;
-	std::cout << "Vector4 (*): " << vec4 * 1.175f << std::endl;
+	Vector3 vec3_a(1.f, 2.f, 3.f);
+	Vector3 vec3_b(2.f, 1.f, 3.f);
+	Vector3 vec3_c = vec3_a.cross(vec3_b);
+	std::cout << "Vector3 (c): " << vec3_c << std::endl;
+	std::cout << "Vector3 (*): " << vec3_c * 1.5f << std::endl;
+	// Vector4 vec4(1.f, 2.f, 3.f, 4.f);
+	// std::cout << "Vector4: " << vec4 << std::endl;
+	// std::cout << "Vector4 (*): " << vec4 * 1.175f << std::endl;
 
 	// int deviceCount = 0;
 	// cudaGetDeviceCount(&deviceCount);

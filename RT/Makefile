@@ -28,12 +28,19 @@ else
 	KERNEL_SRC := $(addprefix $(KERNEL_DIR)/, $(KERNEL_CPP))
 endif
 
+# ===== Info =====
+INFO_DIR := info
+INFO_CPP := info.cpp
+INFO_CU  := info_GPU.cu
+INFO_SRC := $(addprefix $(INFO_DIR)/, $(INFO_CPP))
+ifeq ($(HAVE_CUDA),1)
+	INFO_SRC += $(addprefix $(INFO_DIR)/, $(INFO_CU))
+endif
+
 # ===== Math =====
 MATH_DIR := math
-MATH_CPP := vector3.cpp \
-			vector4.cpp
-MATH_CU  := vector3_GPU.cu \
-			vector4_GPU.cu
+MATH_CPP := vector3.cpp
+MATH_CU  := vector3_GPU.cu
 MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
 ifeq ($(HAVE_CUDA),1)
 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
@@ -47,9 +54,11 @@ OBJ_CPP := vertex.cpp \
 		   face.cpp
 OBJ_SRC := $(addprefix $(OBJ_DIR_SRC)/, $(OBJ_CPP))
 
+
 # ===== Source files =====
 SRC_DIR := ./src
 SRC :=	$(MAIN_FILE) \
+		$(INFO_SRC) \
 		$(MATH_SRC) \
 		$(KERNEL_SRC) \
 		$(OBJ_SRC)
@@ -90,7 +99,9 @@ CXX := g++
 NVCC := nvcc
 
 # ===== Flags =====
-CXXFLAGS := -g -O2 -Wall -Wextra -Werror -Wshadow -msse4.1 -MMD -MP
+CXXFLAGS := -g -O2 -mavx2 -msse4.1 -Wall -Wextra -Werror -Wshadow -MMD -MP
+# CXXFLAGS := -g -O2 -msse4.1 -Wall -Wextra -Werror -Wshadow -MMD -MP
+# CXXFLAGS := -g -O2 -mavx2 -Wall -Wextra -Werror -Wshadow -MMD -MP
 NVCCFLAGS := -g -G -O2 -MMD -MP
 
 # ===== Target =====

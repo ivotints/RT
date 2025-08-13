@@ -3,7 +3,9 @@
 #include "ANSI_color_codes.hpp"
 #include "cuda.h"
 
-#ifndef __CUDACC__
+#ifdef __CUDACC__
+	#pragma message("CUDA block enabled")
+#else
 	#ifdef __SSE4_1__
 		#include <smmintrin.h>
 		#pragma message("SSE4.1 block enabled")
