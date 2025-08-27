@@ -102,8 +102,8 @@ NVCC := nvcc
 
 # ===== Flags =====
 LOGLEVEL := -DLOG_LEVEL=0
-SIMD := -mavx2 -msse4.1
-# SIMD := 
+SIMD := -msse4.1
+# SIMD :=
 CXX_DEBUGINFO := -g
 NVCC_DEBUGINFO := $(if $(CXX_DEBUGINFO), -g -G)
 CXXFLAGS := -O2 $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)

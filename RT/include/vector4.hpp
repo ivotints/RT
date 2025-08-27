@@ -13,18 +13,18 @@ public:
 	Vector4(float, float, float, float);
 	virtual ~Vector4();
 
-	#ifdef AVX2 // AVX2 version
-		Vector4 add_avx2(const Vector4&) const;
-		Vector4 sub_avx2(const Vector4&) const;
-		Vector4 mul_avx2(float) const;
-		Vector4 div_avx2(float) const;
-		float dot_avx2(const Vector4&) const;
-	#elif defined(SSE4_1) // SSE4.1 version
+	#ifdef SSE4_1 // SSE4.1 version
 		Vector4 add_sse4_1(const Vector4&) const;
 		Vector4 sub_sse4_1(const Vector4&) const;
 		Vector4 mul_sse4_1(float) const;
 		Vector4 div_sse4_1(float) const;
 		float dot_sse4_1(const Vector4&) const;
+	// #elif defined(AVX2) // AVX2 version
+	// 	Vector4 add_avx2(const Vector4&) const;
+	// 	Vector4 sub_avx2(const Vector4&) const;
+	// 	Vector4 mul_avx2(float) const;
+	// 	Vector4 div_avx2(float) const;
+	// 	float dot_avx2(const Vector4&) const;
 	#else // clear C++ version
 		Vector4 add_cpp(const Vector4&) const;
 		Vector4 sub_cpp(const Vector4&) const;

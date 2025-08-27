@@ -1,5 +1,6 @@
 #include <cmath>
 #include <iostream>
+#include "vector3.hpp"
 
 class Quaternion {
 public:

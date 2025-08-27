@@ -15,25 +15,7 @@ void Matrix4::identity() {
 	m4[15] = 1.f;
 }
 
-#ifdef AVX2 // AVX2 version
-	Matrix4 Matrix4::m4_mul_avx2(const Matrix4& m) const {
-		__m256 a = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x);
-		__m256 b = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x);
-		
-		union { __m128 m; float f[4]; } u;
-		u.m = r;
-		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
-	}
-
-	Vector4 Matrix4::v4_mul_avx2(const Vector4& v) const {
-
-	}
-
-	Vector3 Matrix4::v3_mul_avx2(const Vector3& v, const float w) const {
-
-	}
-
-#elif defined(SSE4_1) // SSE4.1 version
+#ifdef SSE4_1 // SSE4.1 version
 	Matrix4 Matrix4::m4_mul_sse4_1(const Matrix4& m) const {
 
 	}
@@ -45,6 +27,24 @@ void Matrix4::identity() {
 	Vector3 Matrix4::v3_mul_sse4_1(const Vector3& v, const float w) const {
 
 	}
+
+// #elif defined(AVX2) // AVX2 version
+// 	Matrix4 Matrix4::m4_mul_avx2(const Matrix4& m) const {
+// 		__m256 a = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x);
+// 		__m256 b = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x);
+		
+// 		union { __m128 m; float f[4]; } u;
+// 		u.m = r;
+// 		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
+// 	}
+
+// 	Vector4 Matrix4::v4_mul_avx2(const Vector4& v) const {
+
+// 	}
+
+// 	Vector3 Matrix4::v3_mul_avx2(const Vector3& v, const float w) const {
+
+// 	}
 	
 #else // clear C++ version
 	Matrix4 Matrix4::m4_mul_cpp(const Matrix4& m) const {
