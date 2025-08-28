@@ -45,21 +45,14 @@ public:
 	friend std::ostream& operator<<(std::ostream&, const Vector4&);
 	friend inline Vector4 operator*(float, const Vector4&);
 
-	#ifdef __CUDACC__
-		CUDA_DEVICE
-		void add_cu(const Vector4&, Vector4&) const;
-		CUDA_DEVICE
-		void sub_cu(const Vector4&, Vector4&) const;
-		CUDA_DEVICE
-		void mul_cu(float, Vector4&) const;
-		CUDA_DEVICE
-		void div_cu(float, Vector4&) const;
-		CUDA_DEVICE
-		float dot_cu(const Vector4&) const;
+	#ifdef CUDACC
+		CUDA_DEVICE void add_cu(const Vector4&, Vector4&) const;
+		CUDA_DEVICE void sub_cu(const Vector4&, Vector4&) const;
+		CUDA_DEVICE void mul_cu(float, Vector4&) const;
+		CUDA_DEVICE void div_cu(float, Vector4&) const;
+		CUDA_DEVICE float dot_cu(const Vector4&) const;
 
-		CUDA_DEVICE
-		float length_cu() const;
-		CUDA_DEVICE
-		void normalize_cu(Vector4&) const;
+		CUDA_DEVICE float length_cu() const;
+		CUDA_DEVICE void normalize_cu(Vector4&) const;
 	#endif
 };

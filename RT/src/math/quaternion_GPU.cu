@@ -1,0 +1,17 @@
+#include "quaternion.hpp"
+
+__device__Quaternion Quaternion::mul_cu(const Quaternion& q) const {
+	return Quaternion(
+		w * q.w - x * q.x - y * q.y - z * q.z,
+		w * q.x + x * q.w + y * q.z - z * q.y,
+		w * q.y - x * q.z + y * q.w + z * q.x,
+		w * q.z + x * q.y - y * q.x + z * q.w
+	);
+}
+
+__device__ Vector3 Quaternion::rotate_cu(const Vector3& v) const {
+	Quaternion qv(0, v.x, v.y, v.z);
+	Quaternion qConj(w, -x, -y, -z);
+	Quaternion res = this->mul_cu(qv).mul_cu(qConj);
+	return Vector3(res.x, res.y, res.z);
+}

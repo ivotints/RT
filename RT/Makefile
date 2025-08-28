@@ -40,9 +40,11 @@ endif
 # ===== Math =====
 MATH_DIR := math
 MATH_CPP := vector3.cpp \
-			vector4.cpp
+			vector4.cpp \
+			quaternion.cpp
 MATH_CU  := vector3_GPU.cu \
-			vector3_GPU.cu
+			vector3_GPU.cu \
+			quaternion_GPU.cu
 MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
 ifeq ($(HAVE_CUDA),1)
 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))

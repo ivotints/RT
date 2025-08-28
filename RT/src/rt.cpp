@@ -61,6 +61,12 @@ int main(int argc, char* argv[])
 	std::cout << "Vector4: " << vec4 << std::endl;
 	std::cout << "Vector4 (*): " << vec4 * 1.175f << std::endl;
 
+	Vector4 vec4_a(1.f, 2.f, 3.f, 4.f);
+	Vector4 vec4_b(1.f, 1.f, 1.f, 1.f);
+	float fff = vec4_a.dot(vec4_b);
+	std::cout << "v4 a: " << vec4_a << std::endl;
+	std::cout << "v4 b: " << vec4_b << std::endl;
+	std::cout << "dot: " << fff << std::endl;
 	// int deviceCount = 0;
 	// cudaGetDeviceCount(&deviceCount);
 	// std::cout << "CUDA devices found: " << deviceCount << std::endl;

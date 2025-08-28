@@ -28,24 +28,6 @@ void Matrix4::identity() {
 
 	}
 
-// #elif defined(AVX2) // AVX2 version
-// 	Matrix4 Matrix4::m4_mul_avx2(const Matrix4& m) const {
-// 		__m256 a = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x);
-// 		__m256 b = _mm256_set_ps(0.0f, z, y, x, 0.0f, v.z, v.y, v.x);
-		
-// 		union { __m128 m; float f[4]; } u;
-// 		u.m = r;
-// 		return Vector4(u.f[0], u.f[1], u.f[2], u.f[3]);
-// 	}
-
-// 	Vector4 Matrix4::v4_mul_avx2(const Vector4& v) const {
-
-// 	}
-
-// 	Vector3 Matrix4::v3_mul_avx2(const Vector3& v, const float w) const {
-
-// 	}
-	
 #else // clear C++ version
 	Matrix4 Matrix4::m4_mul_cpp(const Matrix4& m) const {
 
@@ -64,8 +46,6 @@ void Matrix4::identity() {
 Matrix4 Matrix4::operator*(const Matrix4& other) const {
 	#ifdef SSE4_1
 	   	return m4_mul_sse4_1(other);
-	// #elif defined(AVX2)
-	//    	return m4_mul_avx2(other);
 	#else
 	   	return m4_mul_cpp(other);
 	#endif
@@ -74,8 +54,6 @@ Matrix4 Matrix4::operator*(const Matrix4& other) const {
 Matrix4 Matrix4::operator*(const Matrix4& other) const {
 	#ifdef SSE4_1
 	   	return m4_mul_sse4_1(other);
-	// #elif defined(AVX2)
-	//    	return m4_mul_avx2(other);
 	#else
 	   	return m4_mul_cpp(other);
 	#endif
