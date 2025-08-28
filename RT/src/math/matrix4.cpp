@@ -62,10 +62,20 @@ void Matrix4::identity() {
 
 
 Matrix4 Matrix4::operator*(const Matrix4& other) const {
-	#ifdef AVX2
-	   	return m4_mul_avx2(other);
-	#elif defined(SSE4_1)
+	#ifdef SSE4_1
 	   	return m4_mul_sse4_1(other);
+	// #elif defined(AVX2)
+	//    	return m4_mul_avx2(other);
+	#else
+	   	return m4_mul_cpp(other);
+	#endif
+}
+
+Matrix4 Matrix4::operator*(const Matrix4& other) const {
+	#ifdef SSE4_1
+	   	return m4_mul_sse4_1(other);
+	// #elif defined(AVX2)
+	//    	return m4_mul_avx2(other);
 	#else
 	   	return m4_mul_cpp(other);
 	#endif

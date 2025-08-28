@@ -116,50 +116,50 @@ Vector4::~Vector4() {}
 #endif
 
 Vector4 Vector4::operator+(const Vector4& v) const {
-	#ifdef AVX2
-		return add_avx2(v);
-	#elif defined(SSE4_1)
+	#ifdef SSE4_1
 		return add_sse4_1(v);
+	// #elif defined(AVX2)
+	// 	return add_avx2(v);
 	#else
 	   	return add_cpp(v);
 	#endif
 }
 
 Vector4 Vector4::operator-(const Vector4& v) const {
-	#ifdef AVX2
-	   	return sub_avx2(v);
-	#elif defined(SSE4_1)
+	#ifdef SSE4_1
 	   	return sub_sse4_1(v);
+	// #elif defined(AVX2)
+	//    	return sub_avx2(v);
 	#else
 	   	return sub_cpp(v);
 	#endif
 }
 
 Vector4 Vector4::operator*(float scalar) const {
-	#ifdef AVX2
-	   	return mul_avx2(scalar);
-	#elif defined(SSE4_1)
+	#ifdef SSE4_1
 	   	return mul_sse4_1(scalar);
+	// #elif defined(AVX2)
+	//    	return mul_avx2(scalar);
 	#else
 	   	return mul_cpp(scalar);
 	#endif
 }
 
 Vector4 Vector4::operator/(float scalar) const {
-	#ifdef AVX2
-	   	return div_avx2(scalar);
-	#elif defined(SSE4_1)
+	#ifdef SSE4_1
 	   	return div_sse4_1(scalar);
+	// #elif defined(AVX2)
+	//    	return div_avx2(scalar);
 	#else
 	   	return div_cpp(scalar);
 	#endif
 }
 
 float Vector4::dot(const Vector4& v) const {
-	#ifdef AVX2
-	   	return dot_avx2(v);
-	#elif defined(SSE4_1)
+	#ifdef SSE4_1
 	   	return dot_sse4_1(v);
+	// #elif defined(AVX2)
+	//    	return dot_avx2(v);
 	#else
 	   	return dot_cpp(v);
 	#endif
