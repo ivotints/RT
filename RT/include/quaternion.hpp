@@ -7,8 +7,8 @@ class Quaternion {
 public:
 	float w, x, y, z;
 
-	Quaternion();
-	Quaternion(float, float, float, float);
+	CUDA_DEVICE CUDA_HOST Quaternion();
+	CUDA_DEVICE CUDA_HOST Quaternion(float, float, float, float);
 	virtual ~Quaternion();
 
 	static Quaternion fromAxisAngle(const Vector3&, float);
