@@ -20,16 +20,15 @@ public:
 		Vector3 div_sse4_1(float) const;
 		float dot_sse4_1(const Vector3&) const;
 		Vector3 cross_sse4_1(const Vector3&) const;
+	#endif	
 	
-	#else // clear C++ version
-		Vector3 add_cpp(const Vector3&) const;
-		Vector3 sub_cpp(const Vector3&) const;
-		Vector3 mul_cpp(float) const;
-		Vector3 div_cpp(float) const;
-		float dot_cpp(const Vector3&) const;
-		Vector3 cross_cpp(const Vector3&) const;
-
-	#endif
+	// clear C++ version
+	Vector3 add_cpp(const Vector3&) const;
+	Vector3 sub_cpp(const Vector3&) const;
+	Vector3 mul_cpp(float) const;
+	Vector3 div_cpp(float) const;
+	float dot_cpp(const Vector3&) const;
+	Vector3 cross_cpp(const Vector3&) const;
 
 	// Общие операторы, выбирающие реализацию
 	Vector3 operator+(const Vector3&) const;

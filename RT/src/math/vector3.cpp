@@ -10,9 +10,10 @@ Vector3::~Vector3() {}
 		__m128 b = _mm_set_ps(0.0f, v.z, v.y, v.x);
 		__m128 r = _mm_add_ps(a, b);
 
-		union { __m128 m; float f[4]; } u;
-		u.m = r;
-		return Vector3(u.f[0], u.f[1], u.f[2]);
+
+		alignas(16) float out[4];
+		_mm_storeu_ps(out, r);
+		return Vector3(out[0], out[1], out[2]);
 	}
 
 	Vector3 Vector3::sub_sse4_1(const Vector3& v) const {
@@ -20,9 +21,9 @@ Vector3::~Vector3() {}
 		__m128 b = _mm_set_ps(0, v.z, v.y, v.x);
 		__m128 r = _mm_sub_ps(a, b);
 
-		union { __m128 m; float f[4]; } u;
-		u.m = r;
-		return Vector3(u.f[0], u.f[1], u.f[2]);
+		alignas(16) float out[4];
+		_mm_storeu_ps(out, r);
+		return Vector3(out[0], out[1], out[2]);
 	}
 
 	Vector3 Vector3::mul_sse4_1(float scalar) const {
@@ -30,9 +31,9 @@ Vector3::~Vector3() {}
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_mul_ps(a, s);
 
-		union { __m128 m; float f[4]; } u;
-		u.m = r;
-		return Vector3(u.f[0], u.f[1], u.f[2]);
+		alignas(16) float out[4];
+		_mm_storeu_ps(out, r);
+		return Vector3(out[0], out[1], out[2]);
 	}
 
 	Vector3 Vector3::div_sse4_1(float scalar) const {
@@ -40,17 +41,17 @@ Vector3::~Vector3() {}
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_div_ps(a, s);
 
-		union { __m128 m; float f[4]; } u;
-		u.m = r;
-		return Vector3(u.f[0], u.f[1], u.f[2]);
+		alignas(16) float out[4];
+		_mm_storeu_ps(out, r);
+		return Vector3(out[0], out[1], out[2]);
 	}
 
 	float Vector3::dot_sse4_1(const Vector3& v) const {
 		__m128 a = _mm_set_ps(0, z, y, x);
 		__m128 b = _mm_set_ps(0, v.z, v.y, v.x);
-		__m128 dp = _mm_dp_ps(a, b, 0x71);
+		__m128 r = _mm_dp_ps(a, b, 0x71);
 
-		return _mm_cvtss_f32(dp);
+		return _mm_cvtss_f32(r);
 	}
 
 	Vector3 Vector3::cross_sse4_1(const Vector3& v) const {
@@ -66,37 +67,35 @@ Vector3::~Vector3() {}
 		);
 		__m128 c_yzx = _mm_shuffle_ps(c, c, YZX);
 
-		union { __m128 m; float f[4]; } u;
-		u.m = c_yzx;
-		return Vector3(u.f[0], u.f[1], u.f[2]);
+		alignas(16) float out[4];
+		_mm_storeu_ps(out, c_yzx);
+		return Vector3(out[0], out[1], out[2]);
 	}
-
-#else
-	Vector3 Vector3::add_cpp(const Vector3& v) const {
-		return Vector3(x + v.x, y + v.y, z + v.z);
-	}
-
-	Vector3 Vector3::sub_cpp(const Vector3& v) const {
-		return Vector3(x - v.x, y - v.y, z - v.z);
-	}
-
-	Vector3 Vector3::mul_cpp(float scalar) const {
-		return Vector3(x * scalar, y * scalar, z * scalar);
-	}
-
-	Vector3 Vector3::div_cpp(float scalar) const {
-		return Vector3(x / scalar, y / scalar, z / scalar);
-	}
-
-	float Vector3::dot_cpp(const Vector3& v) const {
-		return x * v.x + y * v.y + z * v.z;
-	}
-
-	Vector3 Vector3::cross_cpp(const Vector3& v) const {
-		return Vector3{y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x};
-	}
-
 #endif
+
+Vector3 Vector3::add_cpp(const Vector3& v) const {
+	return Vector3(x + v.x, y + v.y, z + v.z);
+}
+
+Vector3 Vector3::sub_cpp(const Vector3& v) const {
+	return Vector3(x - v.x, y - v.y, z - v.z);
+}
+
+Vector3 Vector3::mul_cpp(float scalar) const {
+	return Vector3(x * scalar, y * scalar, z * scalar);
+}
+
+Vector3 Vector3::div_cpp(float scalar) const {
+	return Vector3(x / scalar, y / scalar, z / scalar);
+}
+
+float Vector3::dot_cpp(const Vector3& v) const {
+	return x * v.x + y * v.y + z * v.z;
+}
+
+Vector3 Vector3::cross_cpp(const Vector3& v) const {
+	return Vector3{y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x};
+}
 
 Vector3 Vector3::operator+(const Vector3& v) const {
 	#ifdef SSE4_1

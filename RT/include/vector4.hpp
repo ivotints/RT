@@ -19,19 +19,14 @@ public:
 		Vector4 mul_sse4_1(float) const;
 		Vector4 div_sse4_1(float) const;
 		float dot_sse4_1(const Vector4&) const;
-	// #elif defined(AVX2) // AVX2 version
-	// 	Vector4 add_avx2(const Vector4&) const;
-	// 	Vector4 sub_avx2(const Vector4&) const;
-	// 	Vector4 mul_avx2(float) const;
-	// 	Vector4 div_avx2(float) const;
-	// 	float dot_avx2(const Vector4&) const;
-	#else // clear C++ version
-		Vector4 add_cpp(const Vector4&) const;
-		Vector4 sub_cpp(const Vector4&) const;
-		Vector4 mul_cpp(float) const;
-		Vector4 div_cpp(float) const;
-		float dot_cpp(const Vector4&) const;
 	#endif
+	
+	// clear C++ version
+	Vector4 add_cpp(const Vector4&) const;
+	Vector4 sub_cpp(const Vector4&) const;
+	Vector4 mul_cpp(float) const;
+	Vector4 div_cpp(float) const;
+	float dot_cpp(const Vector4&) const;
 
 	// Общие операторы, выбирающие реализацию
 	Vector4 operator+(const Vector4&) const;
@@ -43,7 +38,7 @@ public:
 	float length() const;
 	Vector4 normalize() const;
 	friend std::ostream& operator<<(std::ostream&, const Vector4&);
-	friend inline Vector4 operator*(float, const Vector4&);
+	friend Vector4 operator*(float, const Vector4&);
 
 	#ifdef CUDACC
 		CUDA_DEVICE void add_cu(const Vector4&, Vector4&) const;
