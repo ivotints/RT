@@ -5,7 +5,7 @@
 
 class Quaternion {
 public:
-	float w, x, y, z;
+	alignas(16) float w, x, y, z;
 
 	CUDA_DEVICE CUDA_HOST Quaternion();
 	CUDA_DEVICE CUDA_HOST Quaternion(float, float, float, float);

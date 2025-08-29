@@ -7,7 +7,7 @@
 
 class Vector3 {
 public:
-	float x, y, z;
+	alignas(16) float x, y, z;
 
 	Vector3();
 	Vector3(float, float, float);

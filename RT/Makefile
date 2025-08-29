@@ -41,7 +41,8 @@ endif
 MATH_DIR := math
 MATH_CPP := vector3.cpp \
 			vector4.cpp \
-			quaternion.cpp
+			quaternion.cpp \
+			matrix4.cpp
 MATH_CU  := vector3_GPU.cu \
 			vector3_GPU.cu \
 			quaternion_GPU.cu

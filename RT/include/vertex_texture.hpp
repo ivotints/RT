@@ -6,9 +6,9 @@ class VertexTexture
 {
 private:
 public:
-	float   u = NAN;
-	float   v = 0.f;
-	float   w = 0.f;
+	alignas(16) float   u = NAN;
+	alignas(16) float   v = 0.f;
+	alignas(16) float   w = 0.f;
 
 	VertexTexture();
 	VertexTexture(float, float = 0.f, float = 0.f);

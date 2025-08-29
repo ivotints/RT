@@ -6,10 +6,10 @@ class Vertex
 {
 private:
 public:
-	float   x = NAN;
-	float   y = NAN;;
-	float   z = NAN;;
-	float   w = NAN;;
+	alignas(16) float   x = NAN;
+	alignas(16) float   y = NAN;
+	alignas(16) float   z = NAN;
+	alignas(16) float   w = NAN;
 	Vertex();
 	Vertex(float, float, float, float = NAN);
 	Vertex(const Vertex &);
@@ -20,4 +20,4 @@ public:
 	void setCoordinate(float, float, float, float);
 };
 
-std::ostream &operator<<(std::ostream &, const Vertex &);
+std::ostream &operator<<(std::ostream &, const Vertex&);

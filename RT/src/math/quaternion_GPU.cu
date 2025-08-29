@@ -1,8 +1,5 @@
 #include "quaternion.hpp"
 
-__device__ __host__ Quaternion::Quaternion() : w(0.f), x(0.f), y(0.f), z(0.f) {}
-__device__ __host__ Quaternion::Quaternion(float _w, float _x, float _y, float _z) : w(_w), x(_x), y(_y), z(_z) {}
-
 __device__ __host__ Quaternion Quaternion::mul_cu(const Quaternion& q) const {
 	return Quaternion(
 		w * q.w - x * q.x - y * q.y - z * q.z,

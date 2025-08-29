@@ -8,9 +8,10 @@
 
 class Matrix4 {
 public:
-	float m4[16];
+	alignas(16) float m4[16];
 
 	Matrix4();
+	Matrix4(float);
 	virtual ~Matrix4();
 
 	void identity();
@@ -19,15 +20,16 @@ public:
 		Matrix4 m4_mul_sse4_1(const Matrix4&) const;
 		Vector4 v4_mul_sse4_1(const Vector4&) const;
 		Vector3 v3_mul_sse4_1(const Vector3&, const float = 1.f) const;
-	// #elif defined(AVX2) // AVX2 version
-	// 	Matrix4 m4_mul_avx2(const Matrix4&) const;
-	// 	Vector4 v4_mul_avx2(const Vector4&) const;
-	// 	Vector3 v3_mul_avx2(const Vector3&, const float = 1.f) const;
-	#else // clear C++ version
-		Matrix4 m4_mul_cpp(const Matrix4&) const;
-		Vector4 v4_mul_cpp(const Vector4&) const;
-		Vector3 v3_mul_cpp(const Vector3&, const float = 1.f) const;
 	#endif
+	// clear C++ version
+	Matrix4 m4_mul_cpp(const Matrix4&) const;
+	Vector4 v4_mul_cpp(const Vector4&) const;
+	Vector3 v3_mul_cpp(const Vector3&, const float = 1.f) const;
 
-	Matrix4 operator*(const Matrix4& other) const;
+	Matrix4 operator*(const Matrix4&) const;
+	Vector4 operator*(const Vector4&) const;
+	Vector3 operator*(const Vector3&) const;
+	float& operator()(int, int);
+
+	friend std::ostream& operator<<(std::ostream& os, const Matrix4&);
 };

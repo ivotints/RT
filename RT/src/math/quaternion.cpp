@@ -1,5 +1,9 @@
 #include "quaternion.hpp"
 
+Quaternion::Quaternion() : w(0.f), x(0.f), y(0.f), z(0.f) {}
+
+Quaternion::Quaternion(float _w, float _x, float _y, float _z) : w(_w), x(_x), y(_y), z(_z) {}
+
 Quaternion::~Quaternion() {}
 
 // Создать кватернион из оси и угла (в радианах)
