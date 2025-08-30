@@ -9,9 +9,9 @@ class Vector4 {
 public:
 	alignas(16) float x, y, z, w;
 
-	Vector4();
-	Vector4(float, float, float, float);
-	virtual ~Vector4();
+	inline CUDA_HOST CUDA_DEVICE Vector4() : x(0.f), y(0.f), z(0.f), w(0.f) {};
+	inline CUDA_HOST CUDA_DEVICE Vector4(float _x, float _y, float _z, float _w) : x(_x), y(_y), z(_z), w(_w) {};
+	inline CUDA_HOST CUDA_DEVICE virtual ~Vector4() {};
 
 	#ifdef SSE4_1 // SSE4.1 version
 		Vector4 add_sse4_1(const Vector4&) const;

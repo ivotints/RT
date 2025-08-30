@@ -1,17 +1,17 @@
 #include <cstring>
 #include "matrix4.hpp"
 
-Matrix4::Matrix4() {
-	std::memset(m4, 0, sizeof(m4));
-}
+// Matrix4::Matrix4() {
+// 	std::memset(m4, 0, sizeof(m4));
+// }
 
-Matrix4::Matrix4(float diag) {
-	std::memset(m4, 0, sizeof(m4));
-	m4[0] = m4[5] = m4[10] = m4[15] = diag;
-}
+// Matrix4::Matrix4(float diag) {
+// 	std::memset(m4, 0, sizeof(m4));
+// 	m4[0] = m4[5] = m4[10] = m4[15] = diag;
+// }
 
-Matrix4::~Matrix4() {
-}
+// Matrix4::~Matrix4() {
+// }
 
 void Matrix4::identity() {
 	std::memset(m4, 0, sizeof(m4));

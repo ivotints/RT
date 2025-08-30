@@ -13,7 +13,7 @@ void printCUDAInfo() {
 		return;
 	}
 
-	Logger::log(INFO, "🛸 Using AVX2 instructions");
+	Logger::log(INFO, "🛸 Using CUDA instructions");
 	std::cout << "---------------====================********** BEGIN **********====================---------------" << std::endl;
 	std::cout << "CUDA devices found: " << deviceCount << std::endl;
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <iostream>
+#include <cstring>
 #include "ANSI_color_codes.hpp"
 #include "cuda_simd.hpp"
 #include "vector3.hpp"
@@ -10,9 +11,16 @@ class Matrix4 {
 public:
 	alignas(16) float m4[16];
 
-	Matrix4();
-	Matrix4(float);
-	virtual ~Matrix4();
+	inline CUDA_HOST CUDA_DEVICE Matrix4()  {
+		std::memset(m4, 0, sizeof(m4));
+	};
+
+	inline CUDA_HOST CUDA_DEVICE Matrix4(float diag) {
+		std::memset(m4, 0, sizeof(m4));
+		m4[0] = m4[5] = m4[10] = m4[15] = diag;
+	};
+
+	inline CUDA_HOST CUDA_DEVICE virtual ~Matrix4() {};
 
 	void identity();
 

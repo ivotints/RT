@@ -1,8 +1,8 @@
 #include "vector3.hpp"
 
-Vector3::Vector3() : x(0.f), y(0.f), z(0.f) {}
-Vector3::Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
-Vector3::~Vector3() {}
+// Vector3::Vector3() : x(0.f), y(0.f), z(0.f) {}
+// Vector3::Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
+// Vector3::~Vector3() {}
 
 #ifdef SSE4_1
 	Vector3 Vector3::add_sse4_1(const Vector3& v) const {
