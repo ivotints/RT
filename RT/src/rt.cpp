@@ -9,14 +9,13 @@
 #include "info.hpp"
 #include "cuda_simd.hpp"
 
+void launch_add_vectors(Vector3*, Vector3*, Vector3*, int);
+
 int main(int argc, char* argv[])
 {
-	if (argc <= 1)
-	{
-		Logger::log(ERROR, "Required an argument (.rt file)");
-		return EXIT_FAILURE;
-	}
- 
+	(void)argc;
+	(void)argv;
+
 	// DEBUG, INFO, WARNING, ERROR, CRITICAL
 	Logger::log(DEBUG, "DEBUG message");
 	Logger::log(INFO, "INFO message");
@@ -24,11 +23,12 @@ int main(int argc, char* argv[])
 	Logger::log(ERROR, "ERROR message");
 	Logger::log(CRITICAL, "CRITICAL message");
 
-	#ifdef CUDACC
-		printCUDAInfo();
+	#ifdef CUDA_AVAILABLE_AT_COMPILE_TIME
+		printCUDAInfo();	
 	#else
 		std::cout << GRN << "[INFO]" << RESET << " 🚧 No CUDA support" << std::endl;
 	#endif
+	
 	printSIMDInfo();
 
 	Vertex v1(1.111f, 2.222f, 3.333f);
@@ -50,8 +50,6 @@ int main(int argc, char* argv[])
 	std::cout << "Vertex: " << v1 << ";" << std::endl;
 	std::cout << "VertexTexture: " << vt2 << ";" << std::endl;
 	std::cout << "VectorNormal: " << vn2 << ";" << std::endl;
-
-	std::cout << "Processing: " << argv[1] << " ..." << std::endl;
 
 	Vector3 vec3_a(1.f, 2.f, 3.f);
 	Vector3 vec3_b(2.f, 1.f, 3.f);
@@ -89,6 +87,32 @@ int main(int argc, char* argv[])
 	// cudaFree(d_data);
 
 	// std::cout << "Kernel launched successfully.\n";
-	
+
+	int n = 100000;
+
+	// Host memory
+	Vector3 *h_a = new Vector3[n];
+	Vector3 *h_b = new Vector3[n];
+	Vector3 *h_c = new Vector3[n];
+
+	// Init test values
+	for (int i = 0; i < n; i++) {
+		h_a[i] = Vector3(1.777f/(i + 1), 2.f, 3.f/(i + 1));
+		h_b[i] = Vector3(4.111f/(i + 1), 5.f, 6.666f/(i + 1));
+	}
+
+	std::cout << GRN << "[INFO]" << RESET << "call launch_add_vectors" << std::endl;
+    // 6. Запуск ядра (выполняется на хосте, запускает код на GPU)
+	launch_add_vectors(h_a, h_b, h_c, n);
+
+    // Проверка результата
+    std::cout << "Результат c[0] = " << h_c[0] << " = " << h_a[0] + h_b[0]  << std::endl; // Ожидаем 3.0
+	std::cout << "Результат c[100] = " << h_c[100] << std::endl; // Ожидаем 3.0
+	std::cout << "Результат c[1000] = " << h_c[1000] << std::endl; // Ожидаем 3.0
+	std::cout << "Результат c[10000] = " << h_c[10000] << std::endl; // Ожидаем 3.0
+	std::cout << "Результат c[50000] = " << h_c[50000] << std::endl; // Ожидаем 3.0
+	std::cout << "Результат c[75000] = " << h_c[75000] << std::endl; // Ожидаем 3.0
+	std::cout << "Результат c[99999] = " << h_c[99999] << " = " << h_a[99999] + h_b[99999] << std::endl; // Ожидаем 3.0
+
 	return EXIT_SUCCESS;
 }

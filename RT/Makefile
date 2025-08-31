@@ -17,6 +17,11 @@ endif
 
 # ===== Main file =====
 MAIN_FILE := rt.cpp
+LAUNCHER_CU := launcher.cu
+
+ifeq ($(HAVE_CUDA),1)
+	MAIN_FILE += $(LAUNCHER_CU)
+endif
 
 # ===== Kernel =====
 KERNEL_DIR := kernel
@@ -90,9 +95,10 @@ SDL2_LIB := $(SDL2_BUILD)/libSDL2.a
 
 # ===== Libraries =====
 LIB_DIRS := $(SDL2_BUILD)
-LIBS := SDL2 m dl glfw
 ifeq ($(HAVE_CUDA),1)
-	LIBS += cuda cudart
+	LIBS := -Xlinker -lSDL2 -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
+else
+	LIBS := -lSDL2 -lm -ldl -lglfw
 endif
 
 # ===== Include paths =====
@@ -110,10 +116,17 @@ SIMD := -msse4.1
 CXX_DEBUGINFO := -g
 NVCC_DEBUGINFO := $(if $(CXX_DEBUGINFO), -g -G)
 CXXFLAGS := -O2 $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
-NVCCFLAGS := -O2 -MMD -MP $(LOGLEVEL)
+NVCCFLAGS := -O2 -MMD -MP -rdc=true $(LOGLEVEL)
 
 # ===== Target =====
 NAME := rt
+
+# ===== Linker =====
+ifeq ($(HAVE_CUDA),1)
+	LINK := $(NVCC) $(NVCC_DEBUGINFO) $(NVCCFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS)
+else
+	LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS)
+endif
 
 # Main target
 all: $(SDL2_LIB) $(NAME)
@@ -132,7 +145,7 @@ $(NAME): $(OBJS)
 	else \
 		echo "$(GREEN)✅ No object files changed, skipping relink$(RESET)"; \
 	fi
-	$(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS:%=-l%) -o $@
+	$(LINK) -o $@
 
 # Compile C++
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
@@ -153,7 +166,7 @@ clean:
 
 fclean: clean
 	rm -f $(NAME)
-	rm -rf $(SDL2_BUILD)
+# 	rm -rf $(SDL2_BUILD)
 
 re: fclean all
 

@@ -1,6 +1,5 @@
 #include <cuda_runtime.h>
 #include "info.hpp"
-#include "cuda_simd.hpp"
 #include "logger.hpp"
 
 // CUDA_HOST

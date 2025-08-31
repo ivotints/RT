@@ -9,9 +9,9 @@ class Vector4 {
 public:
 	alignas(16) float x, y, z, w;
 
-	inline CUDA_HOST CUDA_DEVICE Vector4() : x(0.f), y(0.f), z(0.f), w(0.f) {};
-	inline CUDA_HOST CUDA_DEVICE Vector4(float _x, float _y, float _z, float _w) : x(_x), y(_y), z(_z), w(_w) {};
-	inline CUDA_HOST CUDA_DEVICE virtual ~Vector4() {};
+	CUDA_HOST CUDA_DEVICE inline Vector4() : x(0.f), y(0.f), z(0.f), w(0.f) {};
+	CUDA_HOST CUDA_DEVICE inline Vector4(float _x, float _y, float _z, float _w) : x(_x), y(_y), z(_z), w(_w) {};
+	CUDA_HOST CUDA_DEVICE inline virtual ~Vector4() {};
 
 	#ifdef SSE4_1 // SSE4.1 version
 		Vector4 add_sse4_1(const Vector4&) const;
@@ -41,13 +41,13 @@ public:
 	friend Vector4 operator*(float, const Vector4&);
 
 	#ifdef CUDACC
-		CUDA_DEVICE void add_cu(const Vector4&, Vector4&) const;
-		CUDA_DEVICE void sub_cu(const Vector4&, Vector4&) const;
-		CUDA_DEVICE void mul_cu(float, Vector4&) const;
-		CUDA_DEVICE void div_cu(float, Vector4&) const;
+		CUDA_DEVICE Vector4 add_cu(const Vector4&) const;
+		CUDA_DEVICE Vector4 sub_cu(const Vector4&) const;
+		CUDA_DEVICE Vector4 mul_cu(float) const;
+		CUDA_DEVICE Vector4 div_cu(float) const;
 		CUDA_DEVICE float dot_cu(const Vector4&) const;
 
 		CUDA_DEVICE float length_cu() const;
-		CUDA_DEVICE void normalize_cu(Vector4&) const;
+		CUDA_DEVICE Vector4 normalize_cu() const;
 	#endif
 };

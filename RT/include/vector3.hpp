@@ -9,9 +9,9 @@ class Vector3 {
 public:
 	alignas(16) float x, y, z;
 
-	inline CUDA_HOST CUDA_DEVICE Vector3() : x(0.f), y(0.f), z(0.f) {};
-	inline CUDA_HOST CUDA_DEVICE Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {};
-	inline CUDA_HOST CUDA_DEVICE virtual ~Vector3() {};
+	CUDA_HOST CUDA_DEVICE inline Vector3() : x(0.f), y(0.f), z(0.f) {};
+	CUDA_HOST CUDA_DEVICE inline Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {};
+	CUDA_HOST CUDA_DEVICE inline virtual ~Vector3() {};
 
 	#ifdef SSE4_1 // SSE4.1 version
 		Vector3 add_sse4_1(const Vector3&) const;
@@ -43,15 +43,15 @@ public:
 	friend std::ostream& operator<<(std::ostream& os, const Vector3& v);
 	friend Vector3 operator*(float, const Vector3&);
 
-	#ifdef CUDACC
-		CUDA_DEVICE void add_cu(const Vector3&, Vector3&) const;
-		CUDA_DEVICE void sub_cu(const Vector3&, Vector3&) const;
-		CUDA_DEVICE void mul_cu(float, Vector3&) const;
-		CUDA_DEVICE void div_cu(float, Vector3&) const;
+	#ifdef CUDACC	// CUDA version
+		CUDA_DEVICE Vector3 add_cu(const Vector3&) const;
+		CUDA_DEVICE Vector3 sub_cu(const Vector3&) const;
+		CUDA_DEVICE Vector3 mul_cu(float) const;
+		CUDA_DEVICE Vector3 div_cu(float) const;
 		CUDA_DEVICE float dot_cu(const Vector3&) const;
-		CUDA_DEVICE void cross_cu(const Vector3&, Vector3&) const;
+		CUDA_DEVICE Vector3 cross_cu(const Vector3&) const;
 
 		CUDA_DEVICE float length_cu() const;
-		CUDA_DEVICE void normalize_cu(Vector3&) const;
+		CUDA_DEVICE Vector3 normalize_cu() const;
 	#endif
 };

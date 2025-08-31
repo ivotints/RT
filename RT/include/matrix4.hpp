@@ -11,16 +11,16 @@ class Matrix4 {
 public:
 	alignas(16) float m4[16];
 
-	inline CUDA_HOST CUDA_DEVICE Matrix4()  {
+	CUDA_HOST CUDA_DEVICE inline Matrix4()  {
 		std::memset(m4, 0, sizeof(m4));
 	};
 
-	inline CUDA_HOST CUDA_DEVICE Matrix4(float diag) {
+	CUDA_HOST CUDA_DEVICE inline Matrix4(float diag) {
 		std::memset(m4, 0, sizeof(m4));
 		m4[0] = m4[5] = m4[10] = m4[15] = diag;
 	};
 
-	inline CUDA_HOST CUDA_DEVICE virtual ~Matrix4() {};
+	CUDA_HOST CUDA_DEVICE inline virtual ~Matrix4() {};
 
 	void identity();
 
