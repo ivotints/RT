@@ -2,7 +2,7 @@
 #include <cmath>
 #include <string>
 
-class Vertex
+class alignas(16) Vertex
 {
 private:
 public:
@@ -13,7 +13,7 @@ public:
 	Vertex();
 	Vertex(float, float, float, float = NAN);
 	Vertex(const Vertex &);
-	virtual ~Vertex();
+	~Vertex();
 
 	Vertex &operator=(const Vertex &);
 

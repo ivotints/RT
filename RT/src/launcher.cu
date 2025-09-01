@@ -1,4 +1,5 @@
 #include <iostream>
+#include <vector>
 #include "vector3.hpp"
 
 // CUDA kernel to add two arrays of Vector3
@@ -9,7 +10,7 @@ __global__ void add_vectors_kernel(const Vector3* a, const Vector3* b, Vector3* 
 	}
 }
 
-void launch_add_vectors(Vector3* h_a, Vector3* h_b, Vector3* h_c, int n) {
+void launch_add_vectors(std::vector<Vector3>& h_a, std::vector<Vector3>& h_b, std::vector<Vector3>& h_c, int n) {
 
     // Указатели на память на устройстве (GPU)
     Vector3* d_a;
@@ -24,8 +25,15 @@ void launch_add_vectors(Vector3* h_a, Vector3* h_b, Vector3* h_c, int n) {
     cudaMalloc(&d_b, size);
     cudaMalloc(&d_c, size);
     //	Копирование данных с хоста на устройство
-    cudaMemcpy(d_a, h_a, size, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_b, h_b, size, cudaMemcpyHostToDevice);
+    cudaError_t err = cudaMemcpy(d_a, h_a.data(), size, cudaMemcpyHostToDevice);
+	if (err != cudaSuccess) {
+	    std::cerr << "cudaMemcpy failed: " << cudaGetErrorString(err) << std::endl;
+	}
+
+	err = cudaMemcpy(d_b, h_b.data(), size, cudaMemcpyHostToDevice);
+	if (err != cudaSuccess) {
+	    std::cerr << "cudaMemcpy failed: " << cudaGetErrorString(err) << std::endl;
+	}
 
     //	Настройка параметров запуска ядра
     int threadsPerBlock = 256;
@@ -34,11 +42,23 @@ void launch_add_vectors(Vector3* h_a, Vector3* h_b, Vector3* h_c, int n) {
 	std::cout << GRN << "[INFO]" << RESET << "call add_vectors_kernel" << std::endl;
 
     add_vectors_kernel<<<blocksPerGrid, threadsPerBlock>>>(d_a, d_b, d_c, n);
-    cudaDeviceSynchronize();
+	err = cudaDeviceSynchronize();
+    if (err != cudaSuccess) {
+	    std::cerr << "cudaMemcpy failed: " << cudaGetErrorString(err) << std::endl;
+	}
 
 	//	Вызов CUDA API (выполняется на хосте)
     //	Копирование результата обратно с устройства на хост
-    cudaMemcpy(h_c, d_c, size, cudaMemcpyDeviceToHost);
+    err = cudaMemcpy(h_c.data(), d_c, size, cudaMemcpyDeviceToHost);
+	if (err != cudaSuccess) {
+	    std::cerr << "cudaMemcpy failed: " << cudaGetErrorString(err) << std::endl;
+	}
+
+	err = cudaDeviceSynchronize();
+    if (err != cudaSuccess) {
+	    std::cerr << "cudaMemcpy failed: " << cudaGetErrorString(err) << std::endl;
+	}
+
     //	Освобождение памяти на GPU
     cudaFree(d_a);
     cudaFree(d_b);

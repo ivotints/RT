@@ -1,5 +1,7 @@
 #include <cstdlib>
 #include <iostream>
+#include <chrono>
+#include <vector>
 #include "rt.hpp"
 #include "object.hpp"
 #include "vector3.hpp"
@@ -8,8 +10,10 @@
 #include "process.hpp"
 #include "info.hpp"
 #include "cuda_simd.hpp"
+#include "SDL.h"
+#include "window.hpp"
 
-void launch_add_vectors(Vector3*, Vector3*, Vector3*, int);
+void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
 
 int main(int argc, char* argv[])
 {
@@ -88,12 +92,13 @@ int main(int argc, char* argv[])
 
 	// std::cout << "Kernel launched successfully.\n";
 
-	int n = 100000;
+	int n = 1000000;
 
 	// Host memory
-	Vector3 *h_a = new Vector3[n];
-	Vector3 *h_b = new Vector3[n];
-	Vector3 *h_c = new Vector3[n];
+	std::vector<Vector3> h_a(n);
+	std::vector<Vector3> h_b(n);
+	std::vector<Vector3> h_c(n);
+	// std::cout << GRN << "[INFO]" << RESET << "(1st) address is " << h_c << std::endl;
 
 	// Init test values
 	for (int i = 0; i < n; i++) {
@@ -101,18 +106,102 @@ int main(int argc, char* argv[])
 		h_b[i] = Vector3(4.111f/(i + 1), 5.f, 6.666f/(i + 1));
 	}
 
+	// Timer starts now
+    auto start = chrono::high_resolution_clock::now();
+
+	for (int i = 0; i < n; i++) {
+		h_c[i] = h_a[i].add_cpp(h_b[i]);
+	}
+	
+	// Timer ends now
+    auto stop = chrono::high_resolution_clock::now();
+    // Difference is calculated
+    auto duration
+        = chrono::duration_cast<chrono::microseconds>(stop - start);
+	std::cout << "CPP Time taken in microseconds : " << duration.count() << std::endl;
+
+	start = chrono::high_resolution_clock::now();
+
+	for (int i = 0; i < n; i++) {
+		h_c[i] = h_a[i] + h_b[i];
+	}
+
+	stop = chrono::high_resolution_clock::now();
+	duration
+        = chrono::duration_cast<chrono::microseconds>(stop - start);
+	std::cout << "CPU Time taken in microseconds : " << duration.count() << std::endl;
+
 	std::cout << GRN << "[INFO]" << RESET << "call launch_add_vectors" << std::endl;
     // 6. Запуск ядра (выполняется на хосте, запускает код на GPU)
+	start = chrono::high_resolution_clock::now();
 	launch_add_vectors(h_a, h_b, h_c, n);
+	
+	stop = chrono::high_resolution_clock::now();
+	duration
+        = chrono::duration_cast<chrono::microseconds>(stop - start);
+	std::cout << "GPU Time taken in microseconds : " << duration.count() << std::endl;
 
     // Проверка результата
-    std::cout << "Результат c[0] = " << h_c[0] << " = " << h_a[0] + h_b[0]  << std::endl; // Ожидаем 3.0
-	std::cout << "Результат c[100] = " << h_c[100] << std::endl; // Ожидаем 3.0
-	std::cout << "Результат c[1000] = " << h_c[1000] << std::endl; // Ожидаем 3.0
-	std::cout << "Результат c[10000] = " << h_c[10000] << std::endl; // Ожидаем 3.0
-	std::cout << "Результат c[50000] = " << h_c[50000] << std::endl; // Ожидаем 3.0
-	std::cout << "Результат c[75000] = " << h_c[75000] << std::endl; // Ожидаем 3.0
-	std::cout << "Результат c[99999] = " << h_c[99999] << " = " << h_a[99999] + h_b[99999] << std::endl; // Ожидаем 3.0
+    std::cout << "Результат c[0] = " << h_c[0] << " = " << h_a[0] + h_b[0]  << std::endl;
+	std::cout << "Результат c[100] = " << h_c[100] << std::endl;
+	std::cout << "Результат c[1000] = " << h_c[1000] << std::endl;
+	std::cout << "Результат c[10000] = " << h_c[10000] << std::endl;
+	std::cout << "Результат c[50000] = " << h_c[50000] << std::endl;
+	std::cout << "Результат c[75000] = " << h_c[75000] << std::endl;
+	std::cout << "Результат c[99999] = " << h_c[99999] << " = " << h_a[99999] + h_b[99999] << std::endl;
 
+	// Initialize SDL. SDL_Init will return -1 if it fails.
+	// if ( SDL_Init( SDL_INIT_VIDEO ) < 0 ) {
+	// 		Logger::log(ERROR, "Initializing SDL:");
+	// 	Logger::log(ERROR, SDL_GetError());
+	// 	// (void) std::system("pause");
+	// 	return EXIT_FAILURE;
+	// }
+
+	// Window app_win;
+
+	// if ( !app_win.init() ) {
+	// 	return EXIT_FAILURE;
+	// }
+
+	// // Fill the window with a white rectangle
+	// // SDL_FillRect( app_win.winSurface, NULL, SDL_MapRGB( app_win.winSurface->format, 200, 200, 200 ) );
+
+	// // Update the window display
+	// // SDL_UpdateWindowSurface( app_win.window );
+
+	// // SDL_Renderer* renderer = SDL_CreateRenderer(app_win.window, -1, SDL_RENDERER_ACCELERATED);
+
+	// bool running = true;
+	// SDL_Event e;
+	// // int tick = 0;
+
+	// while (running) {
+	// 	while (SDL_PollEvent(&e)) {
+	// 		if (e.type == SDL_QUIT) running = false;
+	// 	}
+
+	// 	// // CUDA пишет в GPU память
+	// 	// dim3 block(16, 16);
+	// 	// dim3 grid((WIDTH + block.x - 1) / block.x, (HEIGHT + block.y - 1) / block.y);
+	// 	// fill_kernel<<<grid, block>>>(dev_pixels, WIDTH, HEIGHT, tick++);
+	// 	// cudaDeviceSynchronize();
+
+	// 	// // Копия GPU → CPU
+	// 	// cudaMemcpy(host_pixels, dev_pixels, WIDTH * HEIGHT * sizeof(uchar4), cudaMemcpyDeviceToHost);
+
+	// 	// // SDL рисует из CPU памяти
+	// 	// SDL_UpdateTexture(texture, nullptr, host_pixels, WIDTH * sizeof(uchar4));
+	// 	// SDL_RenderClear(renderer);
+	// 	// SDL_RenderCopy(renderer, texture, nullptr, nullptr);
+	// 	// SDL_RenderPresent(renderer);
+	// }
+
+	// app_win.~Window();
+
+	// // Quit SDL
+	// SDL_Quit();
+
+	Logger::log(DEBUG, "EXIT");
 	return EXIT_SUCCESS;
 }

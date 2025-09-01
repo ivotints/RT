@@ -56,6 +56,13 @@ ifeq ($(HAVE_CUDA),1)
 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
 endif
 
+# ===== Graphics =====
+GRATH_DIR := graphics
+## ===== Window =====
+WIN_DIR := $(GRATH_DIR)/window
+WIN_CPP :=	window.cpp
+WIN_SRC := $(addprefix $(WIN_DIR)/, $(WIN_CPP))
+
 # ===== OBJ parser =====
 OBJ_DIR_SRC := obj_file
 OBJ_CPP := vertex.cpp \
@@ -70,6 +77,7 @@ SRC_DIR := ./src
 SRC :=	$(MAIN_FILE) \
 		$(INFO_SRC) \
 		$(MATH_SRC) \
+		$(WIN_SRC) \
 		$(KERNEL_SRC) \
 		$(OBJ_SRC)
 SRCS := $(addprefix $(SRC_DIR)/, $(SRC))

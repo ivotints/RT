@@ -7,9 +7,9 @@
 #include "vector3.hpp"
 #include "vector4.hpp"
 
-class Matrix4 {
+class alignas(16) Matrix4 {
 public:
-	alignas(16) float m4[16];
+	float m4[16];
 
 	CUDA_HOST CUDA_DEVICE inline Matrix4()  {
 		std::memset(m4, 0, sizeof(m4));
@@ -20,7 +20,7 @@ public:
 		m4[0] = m4[5] = m4[10] = m4[15] = diag;
 	};
 
-	CUDA_HOST CUDA_DEVICE inline virtual ~Matrix4() {};
+	CUDA_HOST CUDA_DEVICE inline ~Matrix4() {};
 
 	void identity();
 

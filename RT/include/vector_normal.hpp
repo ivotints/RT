@@ -2,7 +2,7 @@
 #include <cmath>
 #include <string>
 
-class VectorNormal
+class alignas(16) VectorNormal
 {
 private:
 public:
@@ -13,7 +13,7 @@ public:
 	VectorNormal();
 	VectorNormal(float, float, float);
 	VectorNormal(const VectorNormal &);
-	virtual ~VectorNormal();
+	~VectorNormal();
 
 	VectorNormal &operator=(const VectorNormal &);
 

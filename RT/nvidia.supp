@@ -1,0 +1,40 @@
+# ============================
+# CUDA Runtime false leaks
+# ============================
+{
+   CUDA Runtime
+   Memcheck:Leak
+   fun:*
+   obj:/usr/lib/x86_64-linux-gnu/libcuda.so.*
+}
+
+{
+   CUDART init
+   Memcheck:Leak
+   fun:*
+   obj:/usr/lib/x86_64-linux-gnu/libcudart.so.*
+}
+
+# ============================
+# Threads / TLS allocations
+# ============================
+{
+   CUDA pthreads / TLS
+   Memcheck:Leak
+   fun:allocate_dtv
+   obj:/usr/lib/x86_64-linux-gnu/libc.so.*
+}
+
+{
+   CUDA pthreads / TLS
+   Memcheck:Leak
+   fun:allocate_stack
+   obj:/usr/lib/x86_64-linux-gnu/libc.so.*
+}
+
+{
+   CUDA pthreads / TLS
+   Memcheck:Leak
+   fun:pthread_create
+   obj:/usr/lib/x86_64-linux-gnu/libpthread.so.*
+}

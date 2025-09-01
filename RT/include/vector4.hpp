@@ -5,13 +5,13 @@
 #include "ANSI_color_codes.hpp"
 #include "cuda_simd.hpp"
 
-class Vector4 {
+class alignas(16) Vector4 {
 public:
-	alignas(16) float x, y, z, w;
+	float x, y, z, w;
 
 	CUDA_HOST CUDA_DEVICE inline Vector4() : x(0.f), y(0.f), z(0.f), w(0.f) {};
 	CUDA_HOST CUDA_DEVICE inline Vector4(float _x, float _y, float _z, float _w) : x(_x), y(_y), z(_z), w(_w) {};
-	CUDA_HOST CUDA_DEVICE inline virtual ~Vector4() {};
+	CUDA_HOST CUDA_DEVICE inline ~Vector4() {};
 
 	#ifdef SSE4_1 // SSE4.1 version
 		Vector4 add_sse4_1(const Vector4&) const;

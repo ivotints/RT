@@ -6,9 +6,9 @@
 #include "cuda_simd.hpp"
 #include "vector3.hpp"
 
-class Matrix3 {
+class alignas(16) Matrix3 {
 public:
-	alignas(16) float m3[9];
+	float m3[9];
 
 	CUDA_HOST CUDA_DEVICE inline Matrix3()  {
 		std::memset(m3, 0, sizeof(m3));
@@ -19,7 +19,7 @@ public:
 		m3[0] = m3[4] = m3[9] = diag;
 	};
 
-	CUDA_HOST CUDA_DEVICE inline virtual ~Matrix3() {};
+	CUDA_HOST CUDA_DEVICE inline ~Matrix3() {};
 
 	void identity();
 
