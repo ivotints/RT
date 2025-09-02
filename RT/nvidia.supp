@@ -38,3 +38,13 @@
    fun:pthread_create
    obj:/usr/lib/x86_64-linux-gnu/libpthread.so.*
 }
+{
+   ignore-cuda-leaks
+   Memcheck:Leak
+   match-leak-kinds: possible
+   ...
+   obj:*/libcuda.so*
+   fun:calloc
+   fun:allocate_dtv
+   fun:_dl_allocate_tls
+}

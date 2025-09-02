@@ -134,8 +134,11 @@ int main(int argc, char* argv[])
 	std::cout << GRN << "[INFO]" << RESET << "call launch_add_vectors" << std::endl;
     // 6. Запуск ядра (выполняется на хосте, запускает код на GPU)
 	start = chrono::high_resolution_clock::now();
-	launch_add_vectors(h_a, h_b, h_c, n);
 	
+	// dsl2::initialize();
+	launch_add_vectors(h_a, h_b, h_c, n);
+	// dsl2::shutdown();
+
 	stop = chrono::high_resolution_clock::now();
 	duration
         = chrono::duration_cast<chrono::microseconds>(stop - start);
@@ -151,56 +154,56 @@ int main(int argc, char* argv[])
 	std::cout << "Результат c[99999] = " << h_c[99999] << " = " << h_a[99999] + h_b[99999] << std::endl;
 
 	// Initialize SDL. SDL_Init will return -1 if it fails.
-	// if ( SDL_Init( SDL_INIT_VIDEO ) < 0 ) {
-	// 		Logger::log(ERROR, "Initializing SDL:");
-	// 	Logger::log(ERROR, SDL_GetError());
-	// 	// (void) std::system("pause");
-	// 	return EXIT_FAILURE;
-	// }
+	if ( SDL_Init( SDL_INIT_VIDEO | SDL_INIT_EVENTS ) < 0 ) {
+			Logger::log(ERROR, "Initializing SDL:");
+		Logger::log(ERROR, SDL_GetError());
+		// (void) std::system("pause");
+		return EXIT_FAILURE;
+	}
 
-	// Window app_win;
+	Window app_win;
 
-	// if ( !app_win.init() ) {
-	// 	return EXIT_FAILURE;
-	// }
+	if ( !app_win.init() ) {
+		return EXIT_FAILURE;
+	}
 
-	// // Fill the window with a white rectangle
-	// // SDL_FillRect( app_win.winSurface, NULL, SDL_MapRGB( app_win.winSurface->format, 200, 200, 200 ) );
+	// Fill the window with a white rectangle
+	SDL_FillRect( app_win.winSurface, NULL, SDL_MapRGB( app_win.winSurface->format, 200, 200, 200 ) );
 
-	// // Update the window display
-	// // SDL_UpdateWindowSurface( app_win.window );
+	// Update the window display
+	SDL_UpdateWindowSurface( app_win.window );
 
-	// // SDL_Renderer* renderer = SDL_CreateRenderer(app_win.window, -1, SDL_RENDERER_ACCELERATED);
+	// SDL_Renderer* renderer = SDL_CreateRenderer(app_win.window, -1, SDL_RENDERER_ACCELERATED);
 
-	// bool running = true;
-	// SDL_Event e;
-	// // int tick = 0;
+	bool running = true;
+	SDL_Event e;
+	// int tick = 0;
 
-	// while (running) {
-	// 	while (SDL_PollEvent(&e)) {
-	// 		if (e.type == SDL_QUIT) running = false;
-	// 	}
+	while (running) {
+		while (SDL_PollEvent(&e)) {
+			if (e.type == SDL_QUIT) running = false;
+		}
 
-	// 	// // CUDA пишет в GPU память
-	// 	// dim3 block(16, 16);
-	// 	// dim3 grid((WIDTH + block.x - 1) / block.x, (HEIGHT + block.y - 1) / block.y);
-	// 	// fill_kernel<<<grid, block>>>(dev_pixels, WIDTH, HEIGHT, tick++);
-	// 	// cudaDeviceSynchronize();
+		// // CUDA пишет в GPU память
+		// dim3 block(16, 16);
+		// dim3 grid((WIDTH + block.x - 1) / block.x, (HEIGHT + block.y - 1) / block.y);
+		// fill_kernel<<<grid, block>>>(dev_pixels, WIDTH, HEIGHT, tick++);
+		// cudaDeviceSynchronize();
 
-	// 	// // Копия GPU → CPU
-	// 	// cudaMemcpy(host_pixels, dev_pixels, WIDTH * HEIGHT * sizeof(uchar4), cudaMemcpyDeviceToHost);
+		// // Копия GPU → CPU
+		// cudaMemcpy(host_pixels, dev_pixels, WIDTH * HEIGHT * sizeof(uchar4), cudaMemcpyDeviceToHost);
 
-	// 	// // SDL рисует из CPU памяти
-	// 	// SDL_UpdateTexture(texture, nullptr, host_pixels, WIDTH * sizeof(uchar4));
-	// 	// SDL_RenderClear(renderer);
-	// 	// SDL_RenderCopy(renderer, texture, nullptr, nullptr);
-	// 	// SDL_RenderPresent(renderer);
-	// }
+		// // SDL рисует из CPU памяти
+		// SDL_UpdateTexture(texture, nullptr, host_pixels, WIDTH * sizeof(uchar4));
+		// SDL_RenderClear(renderer);
+		// SDL_RenderCopy(renderer, texture, nullptr, nullptr);
+		// SDL_RenderPresent(renderer);
+	}
 
-	// app_win.~Window();
+	SDL_DestroyWindow(app_win.window);
 
-	// // Quit SDL
-	// SDL_Quit();
+	// Quit SDL
+	SDL_Quit();
 
 	Logger::log(DEBUG, "EXIT");
 	return EXIT_SUCCESS;

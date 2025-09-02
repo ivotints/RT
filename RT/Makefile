@@ -178,6 +178,12 @@ fclean: clean
 
 re: fclean all
 
+valg:
+	valgrind --suppressions=nvidia.supp --leak-check=full --track-origins=yes ./rt 
+
+sani:
+	compute-sanitizer ./rt
+
 test:
 #  	@echo Automatic Variables:
 #  	@echo $<
@@ -192,4 +198,4 @@ test:
 	@echo OBJS:
 	@echo $(OBJS)
 
-.PHONY: all clean fclean re test
+.PHONY: all clean fclean re test valg sani
