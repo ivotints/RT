@@ -11,9 +11,12 @@
 #include "info.hpp"
 #include "cuda_simd.hpp"
 #include "SDL.h"
+#include <SDL_ttf.h>
 #include "app_window.hpp"
 
 void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
+
+bool AppWindow::running = true;
 
 int main(int argc, char* argv[])
 {
@@ -164,26 +167,39 @@ int main(int argc, char* argv[])
 
 	AppWindow appWin;
 
-	if ( !appWin.init() ) {
+	if ( !appWin.init()) {
+		Logger::log(ERROR, "AppWindow init - fail");
 		return EXIT_FAILURE;
-	}
+	} else
+		Logger::log(INFO, "AppWindow init - OK");
+	
 
-	// Fill the window with a white rectangle
-	SDL_FillRect( appWin.winSurface, NULL, SDL_MapRGB( appWin.winSurface->format, 200, 200, 200 ) );
+	if ( TTF_Init() == -1) {
+		Logger::log(ERROR, "SDL_ttf init - fail");
+		return EXIT_FAILURE;
+	} else
+		Logger::log(INFO, "SDL_ttf init - OK");
 
-	// Update the window display
-	SDL_UpdateWindowSurface( appWin.window );
+	// // Fill the window with a white rectangle
+	// SDL_FillRect( appWin.p_winSurface, NULL, SDL_MapRGB( appWin.p_winSurface->format, 200, 200, 200 ) );
+
+	// // Update the window display
+	// SDL_UpdateWindowSurface( appWin.p_window );
 
 	// SDL_Renderer* renderer = SDL_CreateRenderer(app_win.window, -1, SDL_RENDERER_ACCELERATED);
 
-	bool running = true;
 	SDL_Event e;
 	// int tick = 0;
 
-	while (running) {
+	while (AppWindow::running) {
 		while (SDL_PollEvent(&e)) {
-			if (e.type == SDL_QUIT) running = false;
+			if (e.type == SDL_QUIT) AppWindow::running = false;
 		}
+
+		// SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
+		SDL_SetRenderDrawColor(appWin.p_renderer, 128, 128, 128, 128); // dark blue
+        SDL_RenderClear(appWin.p_renderer);
+		SDL_RenderPresent(appWin.p_renderer);
 
 		// // CUDA пишет в GPU память
 		// dim3 block(16, 16);
@@ -198,12 +214,14 @@ int main(int argc, char* argv[])
 		// SDL_UpdateTexture(texture, nullptr, host_pixels, WIDTH * sizeof(uchar4));
 		// SDL_RenderClear(renderer);
 		// SDL_RenderCopy(renderer, texture, nullptr, nullptr);
-		// SDL_RenderPresent(renderer);
+		
+		
 	}
 
-	SDL_DestroyWindow(appWin.window);
+	SDL_DestroyWindow(appWin.p_window);
 
 	// Quit SDL
+	TTF_Quit();
 	SDL_Quit();
 
 	Logger::log(DEBUG, "EXIT");

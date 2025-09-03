@@ -66,7 +66,8 @@ WIN_SRC := $(addprefix $(WIN_DIR)/, $(WIN_CPP))
 MENU_DIR := $(GRATH_DIR)/menu
 MENU_CPP :=	main_menu.cpp \
 			sub_menu.cpp \
-			menu_item.cpp
+			menu_item.cpp \
+			menu_f.cpp
 MENU_SRC := $(addprefix $(MENU_DIR)/, $(MENU_CPP))
 
 # ===== OBJ parser =====

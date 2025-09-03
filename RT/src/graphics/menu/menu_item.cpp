@@ -2,7 +2,7 @@
 #include "sub_menu.hpp"
 #include "logger.hpp"
 
-MenuItem::MenuItem(std::string _title, bool (*_F)()) : title(_title), F(_F)
+MenuItem::MenuItem(std::string _title, TTF_Font* _font, bool (*_F)()) : title(_title), font(_font), F(_F)
 {
 	Logger::log(DEBUG, "Create MenuItem");
 }

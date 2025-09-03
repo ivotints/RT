@@ -2,7 +2,7 @@
 #include "sub_menu.hpp"
 #include "logger.hpp"
 
-SubMenu::SubMenu(std::string _title, bool _main) : title(_title), main(_main)
+SubMenu::SubMenu(std::string _title, TTF_Font* _font, bool _main) : title(_title), font(_font), main(_main)
 {
 	Logger::log(DEBUG, "Create Menu");
 }
