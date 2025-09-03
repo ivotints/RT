@@ -59,17 +59,23 @@ endif
 # ===== Graphics =====
 GRATH_DIR := graphics
 ## ===== Window =====
-WIN_DIR := $(GRATH_DIR)/window
-WIN_CPP :=	window.cpp
+WIN_DIR := $(GRATH_DIR)/app_window
+WIN_CPP :=	app_window.cpp
 WIN_SRC := $(addprefix $(WIN_DIR)/, $(WIN_CPP))
+## ===== Menu =====
+MENU_DIR := $(GRATH_DIR)/menu
+MENU_CPP :=	main_menu.cpp \
+			sub_menu.cpp \
+			menu_item.cpp
+MENU_SRC := $(addprefix $(MENU_DIR)/, $(MENU_CPP))
 
 # ===== OBJ parser =====
-OBJ_DIR_SRC := obj_file
-OBJ_CPP := vertex.cpp \
+OBJF_DIR := obj_file
+OBJF_CPP := vertex.cpp \
 		   vertex_texture.cpp \
 		   vector_normal.cpp \
 		   face.cpp
-OBJ_SRC := $(addprefix $(OBJ_DIR_SRC)/, $(OBJ_CPP))
+OBJF_SRC := $(addprefix $(OBJF_DIR)/, $(OBJF_CPP))
 
 
 # ===== Source files =====
@@ -78,8 +84,9 @@ SRC :=	$(MAIN_FILE) \
 		$(INFO_SRC) \
 		$(MATH_SRC) \
 		$(WIN_SRC) \
+		$(MENU_SRC) \
 		$(KERNEL_SRC) \
-		$(OBJ_SRC)
+		$(OBJF_SRC)
 SRCS := $(addprefix $(SRC_DIR)/, $(SRC))
 
 # ===== Split by type =====
@@ -99,19 +106,25 @@ DEPENDS := $(OBJS:.o=.d)
 SDL2_DIR := ./external/SDL2
 SDL2_BUILD := $(SDL2_DIR)/build
 SDL2_INCLUDE := $(SDL2_DIR)/include
-SDL2_LIB := $(SDL2_BUILD)/libSDL2.a
+SDL2_LIB := $(SDL2_BUILD)/libSDL2-2.0.so
+
+# ===== SDL2 =====
+SDL2_TTF_DIR := ./external/SDL2_ttf
+SDL2_TTF_BUILD := $(SDL2_TTF_DIR)/build
+SDL2_TTF_INCLUDE := $(SDL2_TTF_DIR)
+SDL2_TTF_LIB := $(SDL2_TTF_BUILD)/libSDL2_ttf-2.0.so
 
 # ===== Libraries =====
-LIB_DIRS := $(SDL2_BUILD)
+LIB_DIRS := $(SDL2_BUILD) $(SDL2_TTF_BUILD)
 ifeq ($(HAVE_CUDA),1)
-	LIBS := -Xlinker -lSDL2 -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
+	LIBS := -Xlinker -l:libSDL2-2.0.so -Xlinker -l:libSDL2_ttf-2.0.so -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
 else
-	LIBS := -lSDL2 -lm -ldl -lglfw
+	LIBS := -l:libSDL2-2.0.so -l:libSDL2_ttf-2.0.so -lm -ldl -lglfw
 endif
 
 # ===== Include paths =====
 INCLUDE_DIR := ./include
-INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL2_INCLUDE)
+INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL2_INCLUDE) $(SDL2_TTF_INCLUDE)
 
 # ===== Compilers =====
 CXX := g++
@@ -137,12 +150,17 @@ else
 endif
 
 # Main target
-all: $(SDL2_LIB) $(NAME)
+all: $(SDL2_LIB) $(SDL2_TTF_LIB) $(NAME)
 
 # Build SDL2 only if needed
 $(SDL2_LIB):
 	@echo "$(BLUE)🔨 Building SDL2 ...$(RESET)"
 	@mkdir -p $(SDL2_BUILD) && cd $(SDL2_BUILD) && cmake .. && make
+
+# Build SDL2_ttf only if needed
+$(SDL2_TTF_LIB):
+	@echo "$(BLUE)🔨 Building SDL2_ttf ...$(RESET)"
+	@cd $(SDL2_TTF_DIR) && cmake -S . -B build && cmake --build build
 
 # Link program
 $(NAME): $(OBJS)
@@ -175,11 +193,13 @@ clean:
 fclean: clean
 	rm -f $(NAME)
 # 	rm -rf $(SDL2_BUILD)
+# 	rm -rf $(SDL2_TTF_BUILD)
 
 re: fclean all
 
 valg:
 	valgrind --suppressions=nvidia.supp --leak-check=full --track-origins=yes ./rt 
+# 	valgrind --suppressions=nvidia.supp --leak-check=full --show-leak-kinds=all --track-origins=yes ./rt 
 
 sani:
 	compute-sanitizer ./rt

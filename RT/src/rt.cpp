@@ -11,7 +11,7 @@
 #include "info.hpp"
 #include "cuda_simd.hpp"
 #include "SDL.h"
-#include "window.hpp"
+#include "app_window.hpp"
 
 void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
 
@@ -131,6 +131,7 @@ int main(int argc, char* argv[])
         = chrono::duration_cast<chrono::microseconds>(stop - start);
 	std::cout << "CPU Time taken in microseconds : " << duration.count() << std::endl;
 
+#ifdef CUDACC
 	std::cout << GRN << "[INFO]" << RESET << "call launch_add_vectors" << std::endl;
     // 6. Запуск ядра (выполняется на хосте, запускает код на GPU)
 	start = chrono::high_resolution_clock::now();
@@ -143,7 +144,7 @@ int main(int argc, char* argv[])
 	duration
         = chrono::duration_cast<chrono::microseconds>(stop - start);
 	std::cout << "GPU Time taken in microseconds : " << duration.count() << std::endl;
-
+#endif
     // Проверка результата
     std::cout << "Результат c[0] = " << h_c[0] << " = " << h_a[0] + h_b[0]  << std::endl;
 	std::cout << "Результат c[100] = " << h_c[100] << std::endl;
@@ -161,17 +162,17 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 	}
 
-	Window app_win;
+	AppWindow appWin;
 
-	if ( !app_win.init() ) {
+	if ( !appWin.init() ) {
 		return EXIT_FAILURE;
 	}
 
 	// Fill the window with a white rectangle
-	SDL_FillRect( app_win.winSurface, NULL, SDL_MapRGB( app_win.winSurface->format, 200, 200, 200 ) );
+	SDL_FillRect( appWin.winSurface, NULL, SDL_MapRGB( appWin.winSurface->format, 200, 200, 200 ) );
 
 	// Update the window display
-	SDL_UpdateWindowSurface( app_win.window );
+	SDL_UpdateWindowSurface( appWin.window );
 
 	// SDL_Renderer* renderer = SDL_CreateRenderer(app_win.window, -1, SDL_RENDERER_ACCELERATED);
 
@@ -200,7 +201,7 @@ int main(int argc, char* argv[])
 		// SDL_RenderPresent(renderer);
 	}
 
-	SDL_DestroyWindow(app_win.window);
+	SDL_DestroyWindow(appWin.window);
 
 	// Quit SDL
 	SDL_Quit();

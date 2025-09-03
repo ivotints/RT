@@ -1,17 +1,17 @@
-#include "window.hpp"
+#include "app_window.hpp"
 #include "graphics.hpp"
 #include "logger.hpp"
 
-Window::Window(const char* _title, int _w, int _h, SDL_WindowFlags _flags): title(_title), w(_w), h(_h), flags(_flags) {
+AppWindow::AppWindow(const char* _title, int _w, int _h, SDL_WindowFlags _flags): title(_title), w(_w), h(_h), flags(_flags) {
 }
 
-Window::~Window() {
+AppWindow::~AppWindow() {
 	// Destroy the window. This will also destroy the surface
 	if ( this->window )
 		SDL_DestroyWindow( this->window );
 }
 
-bool Window::init() {
+bool AppWindow::init() {
 	// Create window
 	this->window = SDL_CreateWindow( this->title,
 		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
