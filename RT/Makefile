@@ -107,7 +107,8 @@ DEPENDS := $(OBJS:.o=.d)
 SDL2_DIR := ./external/SDL2
 SDL2_BUILD := $(SDL2_DIR)/build
 SDL2_INCLUDE := $(SDL2_DIR)/include
-SDL2_LIB := $(SDL2_BUILD)/libSDL2-2.0.so
+SDL2_LIB := $(SDL2_BUILD)/libSDL2.a
+# SDL2_LIB := $(SDL2_BUILD)/libSDL2-2.0.so
 
 # ===== SDL2 =====
 SDL2_TTF_DIR := ./external/SDL2_ttf
@@ -118,9 +119,9 @@ SDL2_TTF_LIB := $(SDL2_TTF_BUILD)/libSDL2_ttf-2.0.so
 # ===== Libraries =====
 LIB_DIRS := $(SDL2_BUILD) $(SDL2_TTF_BUILD)
 ifeq ($(HAVE_CUDA),1)
-	LIBS := -Xlinker -l:libSDL2-2.0.so -Xlinker -l:libSDL2_ttf-2.0.so -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
+	LIBS := -Xlinker -l:libSDL2.a -Xlinker -l:libSDL2_ttf-2.0.so -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
 else
-	LIBS := -l:libSDL2-2.0.so -l:libSDL2_ttf-2.0.so -lm -ldl -lglfw
+	LIBS := -l:libSDL2.a -l:libSDL2_ttf-2.0.so -lm -ldl -lglfw
 endif
 
 # ===== Include paths =====
@@ -145,9 +146,9 @@ NAME := rt
 
 # ===== Linker =====
 ifeq ($(HAVE_CUDA),1)
-	LINK := $(NVCC) $(NVCC_DEBUGINFO) $(NVCCFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS)
+	LINK := $(NVCC) $(NVCC_DEBUGINFO) $(NVCCFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS) -lcudart -Xlinker -rpath,'$$ORIGIN/lib'
 else
-	LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS)
+	LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS) -rpath,'$$ORIGIN/lib'
 endif
 
 # Main target
@@ -158,7 +159,7 @@ $(SDL2_LIB):
 	@echo "$(BLUE)🔨 Building SDL2 ...$(RESET)"
 	@mkdir -p $(SDL2_BUILD) && cd $(SDL2_BUILD) && cmake .. && make
 
-# Build SDL2_ttf only if needed
+# Build SDL2_ttf only if needed (requared sudo apt-get install libsdl2-dev)
 $(SDL2_TTF_LIB):
 	@echo "$(BLUE)🔨 Building SDL2_ttf ...$(RESET)"
 	@cd $(SDL2_TTF_DIR) && cmake -S . -B build && cmake --build build

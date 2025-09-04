@@ -1,4 +1,5 @@
 rt
+RT/lib
 .vscode-portable/**
 !.vscode-portable/
 !.vscode-portable/user-data/
