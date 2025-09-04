@@ -104,13 +104,14 @@ OBJS := $(CPP_OBJS) $(CU_OBJS)
 DEPENDS := $(OBJS:.o=.d)
 
 # ===== SDL2 =====
+SDL2_NAME := libSDL2.a
+# SDL2_NAME := libSDL2-2.0.so
 SDL2_DIR := ./external/SDL2
 SDL2_BUILD := $(SDL2_DIR)/build
 SDL2_INCLUDE := $(SDL2_DIR)/include
-SDL2_LIB := $(SDL2_BUILD)/libSDL2.a
-# SDL2_LIB := $(SDL2_BUILD)/libSDL2-2.0.so
+SDL2_LIB := $(SDL2_BUILD)/$(SDL2_NAME)
 
-# ===== SDL2 =====
+# ===== SDL2_TTF =====
 SDL2_TTF_NAME := libSDL2_ttf-2.0.so
 SDL2_TTF_FULL_NAME := libSDL2_ttf-2.0.so.0.2400.0
 SDL2_TTF_DIR := ./external/SDL2_ttf
@@ -118,21 +119,28 @@ SDL2_TTF_BUILD := $(SDL2_TTF_DIR)/build
 SDL2_TTF_INCLUDE := $(SDL2_TTF_DIR)
 SDL2_TTF_LIB := $(SDL2_TTF_BUILD)/$(SDL2_TTF_NAME)
 
+# ===== SDL2_IMAGE =====
+SDL2_IMAGE_NAME := libSDL2_image.a
+SDL2_IMAGE_DIR := ./external/SDL2_image
+SDL2_IMAGE_BUILD := $(SDL2_IMAGE_DIR)/build
+SDL2_IMAGE_INCLUDE := $(SDL2_IMAGE_DIR)
+SDL2_IMAGE_LIB := $(SDL2_IMAGE_BUILD)/$(SDL2_IMAGE_NAME)
+
 # ===== Dynamic local lib =====
 LOCAL_LIB_DIR := ./lib
 LOCAL_LIB_SDL2_TTF := $(LOCAL_LIB_DIR)/$(SDL2_TTF_NAME).0
 
 # ===== Libraries =====
-LIB_DIRS := $(SDL2_BUILD) $(SDL2_TTF_BUILD)
+LIB_DIRS := $(SDL2_BUILD) $(SDL2_TTF_BUILD) $(SDL2_IMAGE_BUILD)
 ifeq ($(HAVE_CUDA),1)
-	LIBS := -Xlinker -l:libSDL2.a -Xlinker -l:$(SDL2_TTF_NAME) -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
+	LIBS := -Xlinker -l:libSDL2.a -Xlinker -l:libSDL2_image.a -Xlinker -l:$(SDL2_TTF_NAME) -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
 else
-	LIBS := -l:libSDL2.a -l:$(SDL2_TTF_NAME) -lm -ldl -lglfw
+	LIBS := -l:libSDL2.a -l:libSDL2_image.a -l:$(SDL2_TTF_NAME) -lm -ldl -lglfw
 endif
 
 # ===== Include paths =====
 INCLUDE_DIR := ./include
-INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL2_INCLUDE) $(SDL2_TTF_INCLUDE)
+INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL2_INCLUDE) $(SDL2_TTF_INCLUDE) $(SDL2_IMAGE_INCLUDE)
 
 # ===== Compilers =====
 CXX := g++
@@ -158,7 +166,7 @@ else
 endif
 
 # Main target
-all: $(SDL2_LIB) $(SDL2_TTF_LIB) $(LOCAL_LIB_SDL2_TTF) $(NAME)
+all: $(SDL2_LIB) $(SDL2_TTF_LIB) $(LOCAL_LIB_SDL2_TTF) $(SDL2_IMAGE_LIB) $(NAME)
 
 # Build SDL2 only if needed
 $(SDL2_LIB):
@@ -169,7 +177,12 @@ $(SDL2_LIB):
 $(SDL2_TTF_LIB):
 	@echo "$(BLUE)🔨 Building SDL2_ttf ...$(RESET)"
 	@cd $(SDL2_TTF_DIR) && cmake -S . -B build && cmake --build build
-	
+
+$(SDL2_IMAGE_LIB):
+	@echo "$(BLUE)🔨 Building SDL2_image ...$(RESET)"
+	@mkdir -p $(SDL2_IMAGE_BUILD) && cd $(SDL2_IMAGE_BUILD) && \
+	cmake .. -DBUILD_SHARED_LIBS=OFF && make
+
 $(LOCAL_LIB_SDL2_TTF):
 	@echo "$(GREEN)🗂️ Copying SDL2_ttf to local lib directory...$(RESET)"
 	mkdir $(LOCAL_LIB_DIR)

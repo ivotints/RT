@@ -4,3 +4,6 @@
 [submodule "RT/external/SDL2_ttf"]
 	path = RT/external/SDL2_ttf
 	url = https://github.com/libsdl-org/SDL_ttf.git
+[submodule "RT/external/SDL2_image"]
+	path = RT/external/SDL2_image
+	url = https://github.com/libsdl-org/SDL_image.git
