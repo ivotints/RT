@@ -8,7 +8,6 @@
 class AppWindow
 {
 private:
-	MainMenu mainMenu;
 public:
 	static bool running;
 	const char* title;
@@ -19,6 +18,8 @@ public:
 	// SDL_Surface* p_winSurface = NULL;
 	SDL_Window* p_window = NULL;
 	SDL_Renderer* p_renderer = NULL;
+
+	MainMenu mainMenu;
 
 	AppWindow(const char* = "RT", int = WIDTH, int = HEIGHT, SDL_WindowFlags = SDL_WINDOW_SHOWN);
 	~AppWindow();

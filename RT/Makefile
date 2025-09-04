@@ -111,17 +111,23 @@ SDL2_LIB := $(SDL2_BUILD)/libSDL2.a
 # SDL2_LIB := $(SDL2_BUILD)/libSDL2-2.0.so
 
 # ===== SDL2 =====
+SDL2_TTF_NAME := libSDL2_ttf-2.0.so
+SDL2_TTF_FULL_NAME := libSDL2_ttf-2.0.so.0.2400.0
 SDL2_TTF_DIR := ./external/SDL2_ttf
 SDL2_TTF_BUILD := $(SDL2_TTF_DIR)/build
 SDL2_TTF_INCLUDE := $(SDL2_TTF_DIR)
-SDL2_TTF_LIB := $(SDL2_TTF_BUILD)/libSDL2_ttf-2.0.so
+SDL2_TTF_LIB := $(SDL2_TTF_BUILD)/$(SDL2_TTF_NAME)
+
+# ===== Dynamic local lib =====
+LOCAL_LIB_DIR := ./lib
+LOCAL_LIB_SDL2_TTF := $(LOCAL_LIB_DIR)/$(SDL2_TTF_NAME).0
 
 # ===== Libraries =====
 LIB_DIRS := $(SDL2_BUILD) $(SDL2_TTF_BUILD)
 ifeq ($(HAVE_CUDA),1)
-	LIBS := -Xlinker -l:libSDL2.a -Xlinker -l:libSDL2_ttf-2.0.so -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
+	LIBS := -Xlinker -l:libSDL2.a -Xlinker -l:$(SDL2_TTF_NAME) -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
 else
-	LIBS := -l:libSDL2.a -l:libSDL2_ttf-2.0.so -lm -ldl -lglfw
+	LIBS := -l:libSDL2.a -l:$(SDL2_TTF_NAME) -lm -ldl -lglfw
 endif
 
 # ===== Include paths =====
@@ -152,7 +158,7 @@ else
 endif
 
 # Main target
-all: $(SDL2_LIB) $(SDL2_TTF_LIB) $(NAME)
+all: $(SDL2_LIB) $(SDL2_TTF_LIB) $(LOCAL_LIB_SDL2_TTF) $(NAME)
 
 # Build SDL2 only if needed
 $(SDL2_LIB):
@@ -163,6 +169,12 @@ $(SDL2_LIB):
 $(SDL2_TTF_LIB):
 	@echo "$(BLUE)🔨 Building SDL2_ttf ...$(RESET)"
 	@cd $(SDL2_TTF_DIR) && cmake -S . -B build && cmake --build build
+	
+$(LOCAL_LIB_SDL2_TTF):
+	@echo "$(GREEN)🗂️ Copying SDL2_ttf to local lib directory...$(RESET)"
+	mkdir $(LOCAL_LIB_DIR)
+	cp $(SDL2_TTF_BUILD)/$(SDL2_TTF_FULL_NAME) $(LOCAL_LIB_DIR)/
+	cd $(LOCAL_LIB_DIR) && ln -sf $(SDL2_TTF_FULL_NAME) $(SDL2_TTF_NAME).0
 
 # Link program
 $(NAME): $(OBJS)
@@ -194,6 +206,7 @@ clean:
 
 fclean: clean
 	rm -f $(NAME)
+	rm -rf $(LOCAL_LIB_DIR)
 # 	rm -rf $(SDL2_BUILD)
 # 	rm -rf $(SDL2_TTF_BUILD)
 

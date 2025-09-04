@@ -27,11 +27,14 @@ bool MainMenu::draw() {
 
 bool MainMenu::create(AppWindow* _p_appWin) {
 	this->p_appWin = _p_appWin;
-	this->font = TTF_OpenFont("assets/ubuntu.mono.ttf", 16); // font size = 16px
+	this->font = TTF_OpenFont("./assets/ubuntu.mono.ttf", 16); // font size = 16px
 	if (!this->font) {
-    	Logger::log(ERROR, "Can't open ubuntu.mono.ttf");
+    	Logger::log(ERROR, "Can't open ubuntu.mono.ttf:");
+		Logger::log(ERROR, TTF_GetError());
+		SDL_Log("TTF_OpenFont failed: %s", TTF_GetError());
     	return false;
-	}
+	} else
+		Logger::log(DEBUG, "Open ubuntu.mono.ttf");
 
 	// Render text into a surface (CPU memory)
     SDL_Color white = {255, 255, 255, 255};
@@ -40,7 +43,8 @@ bool MainMenu::create(AppWindow* _p_appWin) {
 		Logger::log(ERROR, "TTF_RenderText_Solid: ");
 		Logger::log(ERROR, TTF_GetError());
         return false;
-    }
+    } else
+		Logger::log(DEBUG, "TTF_RenderText_Solid - OK");
 
     // Convert surface → texture (GPU memory)
     SDL_Texture* textTexture = SDL_CreateTextureFromSurface(this->p_appWin->p_renderer, this->p_surface);

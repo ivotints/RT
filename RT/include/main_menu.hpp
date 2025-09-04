@@ -25,6 +25,7 @@ class AppWindow;
 class MainMenu
 {
 private:
+public:
 	std::vector<SubMenu*> menus;
 	TTF_Font* font = NULL;
 	SDL_Rect rect;
@@ -32,7 +33,7 @@ private:
 	SDL_Texture* p_texture = NULL;
 	AppWindow* p_appWin = NULL;
 	bool show = true;
-public:
+
 	MainMenu();
 	~MainMenu();
 

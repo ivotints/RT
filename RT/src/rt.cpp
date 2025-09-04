@@ -180,6 +180,8 @@ int main(int argc, char* argv[])
 	} else
 		Logger::log(INFO, "SDL_ttf init - OK");
 
+	appWin.initMenu();
+
 	// // Fill the window with a white rectangle
 	// SDL_FillRect( appWin.p_winSurface, NULL, SDL_MapRGB( appWin.p_winSurface->format, 200, 200, 200 ) );
 
@@ -199,6 +201,8 @@ int main(int argc, char* argv[])
 		// SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 		SDL_SetRenderDrawColor(appWin.p_renderer, 128, 128, 128, 128); // dark blue
         SDL_RenderClear(appWin.p_renderer);
+		SDL_RenderCopy(appWin.p_renderer, appWin.mainMenu.p_texture, nullptr, &appWin.mainMenu.rect);
+
 		SDL_RenderPresent(appWin.p_renderer);
 
 		// // CUDA пишет в GPU память
