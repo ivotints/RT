@@ -12,6 +12,7 @@
 #include "cuda_simd.hpp"
 #include "SDL.h"
 #include <SDL_ttf.h>
+#include <SDL_image.h>
 #include "app_window.hpp"
 
 void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
@@ -171,14 +172,32 @@ int main(int argc, char* argv[])
 		Logger::log(ERROR, "AppWindow init - fail");
 		return EXIT_FAILURE;
 	} else
-		Logger::log(INFO, "AppWindow init - OK");
+		Logger::log(INFO, "AppWindow initialize - OK");
 	
 
 	if ( TTF_Init() == -1) {
-		Logger::log(ERROR, "SDL_ttf init - fail");
+		Logger::log(ERROR, "SDL_ttf could not initialize!");
 		return EXIT_FAILURE;
 	} else
-		Logger::log(INFO, "SDL_ttf init - OK");
+		Logger::log(INFO, "SDL_ttf initialize - OK");
+
+	if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG)) {
+		Logger::log(ERROR, "SDL_image could not initialize! IMG_Error:");
+		Logger::log(ERROR, IMG_GetError());
+		return EXIT_FAILURE;
+	} else
+		Logger::log(INFO, "SDL_image initialize - OK");
+
+	SDL_Surface* surface = IMG_Load("./assets/_bg_2.png");
+	if (!surface) {
+		Logger::log(ERROR, "Unable to load image! IMG_Error:");
+		Logger::log(ERROR, IMG_GetError());
+		return EXIT_FAILURE;
+	}
+
+	appWin.p_background = SDL_CreateTextureFromSurface(appWin.p_renderer, surface);
+	SDL_FreeSurface(surface); // surface больше не нужна
+
 
 	appWin.initMenu();
 
@@ -201,6 +220,7 @@ int main(int argc, char* argv[])
 		// SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 		SDL_SetRenderDrawColor(appWin.p_renderer, 128, 128, 128, 128); // dark blue
         SDL_RenderClear(appWin.p_renderer);
+		SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL); 
 		SDL_RenderCopy(appWin.p_renderer, appWin.mainMenu.p_texture, nullptr, &appWin.mainMenu.rect);
 
 		SDL_RenderPresent(appWin.p_renderer);

@@ -18,6 +18,7 @@ public:
 	// SDL_Surface* p_winSurface = NULL;
 	SDL_Window* p_window = NULL;
 	SDL_Renderer* p_renderer = NULL;
+	SDL_Texture* p_background = NULL;
 
 	MainMenu mainMenu;
 

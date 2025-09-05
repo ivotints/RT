@@ -2,6 +2,7 @@
 	"C_Cpp.default.includePath": [
 		"${workspaceRoot}/include",
 		"${workspaceRoot}/external/SDL2/include",
-		"${workspaceRoot}/external/SDL2_ttf"
+		"${workspaceRoot}/external/SDL2_ttf",
+		"${workspaceRoot}/external/SDL2_image/include"
 	]
 }
