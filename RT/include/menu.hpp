@@ -5,12 +5,12 @@
 #include "SDL.h"
 #include "SDL_ttf.h"
 
-#define FLAG_MENU_SHOW 0b00000001
+#define FLAG_MENU_VISIBLE 0b00000001
 #define FLAG_MENU_ITEM 0b00000010
 #define FLAG_MENU_VERTICAL 0b00000100
 
-#define MENU_BG_COLOR 0x7F7F7F7F
-#define MENU_FONT_COLOR 0xFFFFFFFF
+#define MENU_BG_COLOR 0x7F7F7F5F
+#define MENU_FONT_COLOR 0xFFFFFF5F
 #define MENU_BG_COLOR_CLICK 0x7F7F7FBF
 #define MENU_FONT_COLOR_CLICK 0x0000FFFF
 #define MENU_HORIZONTAL_PADDING 12
@@ -34,7 +34,6 @@ private:
 	SDL_Rect rect;
 	SDL_Texture* p_texture = NULL;
 	SDL_Texture* p_texture_click = NULL;
-	// AppWindow* p_appWin = NULL;
 	char flags;
 	bool (*F)();
 public:
@@ -43,8 +42,8 @@ public:
 	~Menu();
 
 	void add(Menu*);
-	bool draw();
-	SDL_Texture* getTexture();
+	bool draw(SDL_Renderer*);
 	SDL_Rect* getRect();
+	bool checkFlag(char);
 	void togglingFlag(char);
 };

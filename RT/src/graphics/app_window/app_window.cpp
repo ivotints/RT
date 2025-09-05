@@ -50,11 +50,11 @@ bool AppWindow::initMenu() {
 		Logger::log(ERROR, "Can't open ttf", TTF_GetError());
 		return false;
 	} else
-		Logger::log(DEBUG, "Open ubuntu.mono.ttf");
+		Logger::log(DEBUG, "Open ttf", TTF);
 
 	SDL_Rect _rect;
 	_rect.x = _rect.y = _rect.w = _rect.h = 0;
-	Menu* p_menu = new Menu(MENU_FILE, this, _rect, p_font, FLAG_MENU_SHOW | FLAG_MENU_VERTICAL);
+	Menu* p_menu = new Menu(MENU_FILE, this, _rect, p_font, FLAG_MENU_VISIBLE | FLAG_MENU_VERTICAL);
 	this->menu.push_back(p_menu);
 	
 	TTF_CloseFont(p_font);
@@ -64,14 +64,13 @@ bool AppWindow::initMenu() {
 void AppWindow::drawMenu() {
 	std::vector<Menu*>::iterator it = this->menu.begin();
 	for (; it != this->menu.end(); ++it) {
-		if ( (Menu*)(*it)->getTexture() )
-			SDL_RenderCopy(this->p_renderer, ((Menu*)*it)->getTexture(), nullptr, ((Menu*)*it)->getRect());
+		((Menu*)*it)->draw(this->p_renderer);
 	}
 }
 
 void AppWindow::togglingMenu() {
 	std::vector<Menu*>::iterator it = this->menu.begin();
 	for (; it != this->menu.end(); ++it) {
-		((Menu*)*it)->togglingFlag(FLAG_MENU_SHOW);
+		((Menu*)*it)->togglingFlag(FLAG_MENU_VISIBLE);
 	}
 }

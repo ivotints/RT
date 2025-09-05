@@ -77,28 +77,22 @@ void Menu::add(Menu* p_menu) {
 	this->menu.push_back(p_menu);
 }
 
-bool Menu::draw() {
-	if (this->flags & FLAG_MENU_SHOW)
-		return false;	
+bool Menu::draw(SDL_Renderer* p_renderer) {
+	if (this->flags & FLAG_MENU_VISIBLE && this->p_texture)
+		SDL_RenderCopy(p_renderer, this->p_texture, nullptr, &this->rect);
 	return true;
-}
-
-SDL_Texture* Menu::getTexture() {
-	if (this->flags & FLAG_MENU_SHOW)
-		return this->p_texture;
-	return NULL;
 }
 
 SDL_Rect* Menu::getRect() {
 	return &this->rect;
 }
 
-void Menu::togglingFlag(char _flag) {
-	this->flags = this->flags ^ _flag;
-	if ( !(this->flags & FLAG_MENU_SHOW) ) {
+void Menu::togglingFlag(char _flags) {
+	this->flags = this->flags ^ _flags;
+	if ( !(this->flags & FLAG_MENU_VISIBLE) ) {
 		std::vector<Menu*>::iterator it = this->menu.begin();
 		for (; it != this->menu.end(); ++it) {
-			((Menu*)*it)->togglingFlag(FLAG_MENU_SHOW);
+			((Menu*)*it)->togglingFlag(FLAG_MENU_VISIBLE);
 		}
 	}
 }

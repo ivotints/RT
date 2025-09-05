@@ -204,7 +204,7 @@ int main(int argc, char* argv[])
 			if (e.type == SDL_QUIT) AppWindow::running = false;
 		}
 
-		// SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
+		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 		SDL_SetRenderDrawColor(appWin.p_renderer,
 								BACKGROUND_COLOR >> 24 & 0XFF,
 								BACKGROUND_COLOR >> 16 & 0XFF,
@@ -213,6 +213,7 @@ int main(int argc, char* argv[])
         SDL_RenderClear(appWin.p_renderer);
 		if (appWin.p_background)
 			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL);
+		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_BLEND);
 		appWin.drawMenu();
 
 		SDL_RenderPresent(appWin.p_renderer);

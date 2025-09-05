@@ -1,0 +1,8 @@
+{
+	"extensions.ignoreRecommendations": true,
+	"C_Cpp.default.includePath": [
+		"${workspaceRoot}../RT/external/SDL2/include",
+		"${workspaceRoot}../RT/external/SDL2_ttf",
+		"${workspaceRoot}../RT/external/SDL2_image/include"
+	]
+}
