@@ -8,8 +8,10 @@ AppWindow::AppWindow(const char* _title, int _w, int _h, SDL_WindowFlags _flags)
 
 AppWindow::~AppWindow() {
 	// Destroy the menu
-	if ( this->p_mainMenu )
-		delete p_mainMenu;
+	std::vector<Menu*>::iterator it = this->menu.begin();
+	for (; it != this->menu.end(); ++it) {
+		delete *it;
+	}
 
 	// Destroy the renderer
 	if ( this->p_renderer )
@@ -43,17 +45,33 @@ bool AppWindow::init() {
 }
 
 bool AppWindow::initMenu() {
-	TTF_Font* p_font = TTF_OpenFont("./assets/ubuntu.mono.ttf", 16); // font size = 16px
+	TTF_Font* p_font = TTF_OpenFont(TTF, TTF_SIZE);
 	if (!p_font) {
-		Logger::log(ERROR, "Can't open ubuntu.mono.ttf", TTF_GetError());
+		Logger::log(ERROR, "Can't open ttf", TTF_GetError());
 		return false;
 	} else
 		Logger::log(DEBUG, "Open ubuntu.mono.ttf");
 
 	SDL_Rect _rect;
 	_rect.x = _rect.y = _rect.w = _rect.h = 0;
-	this->p_mainMenu = new Menu(MENU_FILE, this, _rect, p_font, FLAG_MENU_SHOW | FLAG_MENU_VERTICAL);
+	Menu* p_menu = new Menu(MENU_FILE, this, _rect, p_font, FLAG_MENU_SHOW | FLAG_MENU_VERTICAL);
+	this->menu.push_back(p_menu);
 	
 	TTF_CloseFont(p_font);
 	return true;
+}
+
+void AppWindow::drawMenu() {
+	std::vector<Menu*>::iterator it = this->menu.begin();
+	for (; it != this->menu.end(); ++it) {
+		if ( (Menu*)(*it)->getTexture() )
+			SDL_RenderCopy(this->p_renderer, ((Menu*)*it)->getTexture(), nullptr, ((Menu*)*it)->getRect());
+	}
+}
+
+void AppWindow::togglingMenu() {
+	std::vector<Menu*>::iterator it = this->menu.begin();
+	for (; it != this->menu.end(); ++it) {
+		((Menu*)*it)->togglingFlag(FLAG_MENU_SHOW);
+	}
 }

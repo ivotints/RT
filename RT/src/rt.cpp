@@ -212,10 +212,8 @@ int main(int argc, char* argv[])
 								BACKGROUND_COLOR & 0XFF);
         SDL_RenderClear(appWin.p_renderer);
 		if (appWin.p_background)
-			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL); 
-		// SDL_RenderCopy(appWin.p_renderer, appWin.mainMenu.p_texture, nullptr, &appWin.mainMenu.rect);
-		if ( appWin.p_mainMenu->getTexture() )
-			SDL_RenderCopy(appWin.p_renderer, appWin.p_mainMenu->getTexture(), nullptr, appWin.p_mainMenu->getRect());
+			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL);
+		appWin.drawMenu();
 
 		SDL_RenderPresent(appWin.p_renderer);
 

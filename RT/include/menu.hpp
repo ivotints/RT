@@ -9,10 +9,10 @@
 #define FLAG_MENU_ITEM 0b00000010
 #define FLAG_MENU_VERTICAL 0b00000100
 
-#define MENU_BG_COLOR 0x7F7F7FA0
-#define MENU_FONT_COLOR 0xFFFFFFA0
-#define MENU_BG_COLOR_CLICK 0x7F7F7FC0
-#define MENU_FONT_COLOR_CLICK 0x0000FFC0
+#define MENU_BG_COLOR 0x7F7F7F7F
+#define MENU_FONT_COLOR 0xFFFFFFFF
+#define MENU_BG_COLOR_CLICK 0x7F7F7FBF
+#define MENU_FONT_COLOR_CLICK 0x0000FFFF
 #define MENU_HORIZONTAL_PADDING 12
 #define MENU_VERTICAL_PADDING_Y 6
 
@@ -30,7 +30,7 @@ class Menu
 {
 private:
 	const std::string title;
-	std::vector<Menu*> menus;
+	std::vector<Menu*> menu;
 	SDL_Rect rect;
 	SDL_Texture* p_texture = NULL;
 	SDL_Texture* p_texture_click = NULL;
@@ -46,6 +46,5 @@ public:
 	bool draw();
 	SDL_Texture* getTexture();
 	SDL_Rect* getRect();
-	
-	// bool create(AppWindow*);
+	void togglingFlag(char);
 };
