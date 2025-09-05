@@ -29,19 +29,16 @@ bool MainMenu::create(AppWindow* _p_appWin) {
 	this->p_appWin = _p_appWin;
 	this->font = TTF_OpenFont("./assets/ubuntu.mono.ttf", 16); // font size = 16px
 	if (!this->font) {
-    	Logger::log(ERROR, "Can't open ubuntu.mono.ttf:");
-		Logger::log(ERROR, TTF_GetError());
-		SDL_Log("TTF_OpenFont failed: %s", TTF_GetError());
+    	Logger::log(ERROR, "Can't open ubuntu.mono.ttf", TTF_GetError());
     	return false;
 	} else
-		Logger::log(DEBUG, "Open ubuntu.mono.ttf");
+		Logger::log(DEBUG, "Open ubuntu.mono.ttf - OK");
 
 	// Render text into a surface (CPU memory)
     SDL_Color white = {255, 255, 255, 255};
     this->p_surface = TTF_RenderText_Solid(font, M_FILE, white);
     if (!this->p_surface) {
-		Logger::log(ERROR, "TTF_RenderText_Solid: ");
-		Logger::log(ERROR, TTF_GetError());
+		Logger::log(ERROR, "TTF_RenderText_Solid", TTF_GetError());
         return false;
     } else
 		Logger::log(DEBUG, "TTF_RenderText_Solid - OK");

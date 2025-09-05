@@ -1,6 +1,6 @@
 #pragma once
 #include "SDL.h"
-#include "main_menu.hpp"
+#include "menu.hpp"
 
 #define WIDTH 1280
 #define HEIGHT 720
@@ -20,7 +20,7 @@ public:
 	SDL_Renderer* p_renderer = NULL;
 	SDL_Texture* p_background = NULL;
 
-	MainMenu mainMenu;
+	Menu* p_mainMenu = NULL;
 
 	AppWindow(const char* = "RT", int = WIDTH, int = HEIGHT, SDL_WindowFlags = SDL_WINDOW_SHOWN);
 	~AppWindow();

@@ -7,6 +7,10 @@ AppWindow::AppWindow(const char* _title, int _w, int _h, SDL_WindowFlags _flags)
 }
 
 AppWindow::~AppWindow() {
+	// Destroy the menu
+	if ( this->p_mainMenu )
+		delete p_mainMenu;
+
 	// Destroy the renderer
 	if ( this->p_renderer )
 		SDL_DestroyRenderer(p_renderer);
@@ -23,33 +27,33 @@ bool AppWindow::init() {
 		this->w, this->h, flags );
 	// Make sure creating the window succeeded
 	if ( !this->p_window ) {
-		Logger::log(ERROR, "SDL Create Window:");
-		Logger::log(ERROR, SDL_GetError());
+		Logger::log(ERROR, "SDL reate window", SDL_GetError());
 		return false;
 	} else
-		Logger::log(DEBUG, "SDL Create Window");
+		Logger::log(DEBUG, "SDL create window");
 	
-	// // Get the surface from the window
-	// this->p_winSurface = SDL_GetWindowSurface( this->p_window );
-	// // Make sure getting the surface succeeded
-	// if ( !this->p_winSurface ) {
-	// 	Logger::log(ERROR, "RDL Getting Window Surface:");
-	// 	Logger::log(ERROR, SDL_GetError());
-	// 	return false;
-	// } else
-	// 	Logger::log(DEBUG, "SDL Get Window Surface");
-
 	this->p_renderer = SDL_CreateRenderer( this->p_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC );
-    if (!this->p_renderer) {
-		Logger::log(ERROR, "SDL Create Renderer:");
-		Logger::log(ERROR, SDL_GetError());
+	if (!this->p_renderer) {
+		Logger::log(ERROR, "SDL create renderer", SDL_GetError());
 		return false;
-    } else
-		Logger::log(DEBUG, "SDL Create Renderer");
+	} else
+		Logger::log(DEBUG, "SDL rreate renderer");
 
 	return true;
 }
 
 bool AppWindow::initMenu() {
-	return this->mainMenu.create(this);
+	TTF_Font* p_font = TTF_OpenFont("./assets/ubuntu.mono.ttf", 16); // font size = 16px
+	if (!p_font) {
+		Logger::log(ERROR, "Can't open ubuntu.mono.ttf", TTF_GetError());
+		return false;
+	} else
+		Logger::log(DEBUG, "Open ubuntu.mono.ttf");
+
+	SDL_Rect _rect;
+	_rect.x = _rect.y = _rect.w = _rect.h = 0;
+	this->p_mainMenu = new Menu(MENU_FILE, this, _rect, p_font, FLAG_MENU_SHOW | FLAG_MENU_VERTICAL);
+	
+	TTF_CloseFont(p_font);
+	return true;
 }

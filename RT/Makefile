@@ -64,9 +64,7 @@ WIN_CPP :=	app_window.cpp
 WIN_SRC := $(addprefix $(WIN_DIR)/, $(WIN_CPP))
 ## ===== Menu =====
 MENU_DIR := $(GRATH_DIR)/menu
-MENU_CPP :=	main_menu.cpp \
-			sub_menu.cpp \
-			menu_item.cpp \
+MENU_CPP :=	menu.cpp \
 			menu_f.cpp
 MENU_SRC := $(addprefix $(MENU_DIR)/, $(MENU_CPP))
 
@@ -162,7 +160,7 @@ NAME := rt
 ifeq ($(HAVE_CUDA),1)
 	LINK := $(NVCC) $(NVCC_DEBUGINFO) $(NVCCFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS) -lcudart -Xlinker -rpath,'$$ORIGIN/lib'
 else
-	LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS) -rpath,'$$ORIGIN/lib'
+	LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS) -Wl,-rpath,'$$ORIGIN/lib'
 endif
 
 # Main target
@@ -171,7 +169,8 @@ all: $(SDL2_LIB) $(SDL2_TTF_LIB) $(LOCAL_LIB_SDL2_TTF) $(SDL2_IMAGE_LIB) $(NAME)
 # Build SDL2 only if needed
 $(SDL2_LIB):
 	@echo "$(BLUE)🔨 Building SDL2 ...$(RESET)"
-	@mkdir -p $(SDL2_BUILD) && cd $(SDL2_BUILD) && cmake .. && make
+	@mkdir -p $(SDL2_BUILD) && cd $(SDL2_BUILD) && \
+	cmake .. -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
 
 # Build SDL2_ttf only if needed (requared sudo apt-get install libsdl2-dev)
 $(SDL2_TTF_LIB):
@@ -181,7 +180,7 @@ $(SDL2_TTF_LIB):
 $(SDL2_IMAGE_LIB):
 	@echo "$(BLUE)🔨 Building SDL2_image ...$(RESET)"
 	@mkdir -p $(SDL2_IMAGE_BUILD) && cd $(SDL2_IMAGE_BUILD) && \
-	cmake .. -DBUILD_SHARED_LIBS=OFF && make
+	cmake .. -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
 
 $(LOCAL_LIB_SDL2_TTF):
 	@echo "$(GREEN)🗂️ Copying SDL2_ttf to local lib directory...$(RESET)"
@@ -220,8 +219,9 @@ clean:
 fclean: clean
 	rm -f $(NAME)
 	rm -rf $(LOCAL_LIB_DIR)
-# 	rm -rf $(SDL2_BUILD)
-# 	rm -rf $(SDL2_TTF_BUILD)
+	rm -rf $(SDL2_BUILD)
+	rm -rf $(SDL2_TTF_BUILD)
+	rm -rf $(SDL2_IMAGE_BUILD)
 
 re: fclean all
 

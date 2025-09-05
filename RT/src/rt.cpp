@@ -10,10 +10,7 @@
 #include "process.hpp"
 #include "info.hpp"
 #include "cuda_simd.hpp"
-#include "SDL.h"
-#include <SDL_ttf.h>
-#include <SDL_image.h>
-#include "app_window.hpp"
+#include "graphics.hpp"
 
 void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
 
@@ -23,13 +20,6 @@ int main(int argc, char* argv[])
 {
 	(void)argc;
 	(void)argv;
-
-	// DEBUG, INFO, WARNING, ERROR, CRITICAL
-	Logger::log(DEBUG, "DEBUG message");
-	Logger::log(INFO, "INFO message");
-	Logger::log(WARNING, "WARNING message");
-	Logger::log(ERROR, "ERROR message");
-	Logger::log(CRITICAL, "CRITICAL message");
 
 	#ifdef CUDA_AVAILABLE_AT_COMPILE_TIME
 		printCUDAInfo();	
@@ -160,44 +150,41 @@ int main(int argc, char* argv[])
 
 	// Initialize SDL. SDL_Init will return -1 if it fails.
 	if ( SDL_Init( SDL_INIT_VIDEO | SDL_INIT_EVENTS ) < 0 ) {
-			Logger::log(ERROR, "Initializing SDL:");
-		Logger::log(ERROR, SDL_GetError());
-		// (void) std::system("pause");
+		Logger::log(ERROR, "SDL could not initialize", SDL_GetError());
 		return EXIT_FAILURE;
-	}
+	} else
+		Logger::log(INFO, "SDL initialize - OK");
 
 	AppWindow appWin;
 
 	if ( !appWin.init()) {
-		Logger::log(ERROR, "AppWindow init - fail");
+		Logger::log(ERROR, "AppWindow could not initialize");
 		return EXIT_FAILURE;
 	} else
 		Logger::log(INFO, "AppWindow initialize - OK");
 	
 
 	if ( TTF_Init() == -1) {
-		Logger::log(ERROR, "SDL_ttf could not initialize!");
+		Logger::log(ERROR, "SDL_ttf could not initialize", TTF_GetError());
 		return EXIT_FAILURE;
 	} else
 		Logger::log(INFO, "SDL_ttf initialize - OK");
 
 	if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG)) {
-		Logger::log(ERROR, "SDL_image could not initialize! IMG_Error:");
-		Logger::log(ERROR, IMG_GetError());
+		Logger::log(ERROR, "SDL_image could not initialize", IMG_GetError());
 		return EXIT_FAILURE;
 	} else
 		Logger::log(INFO, "SDL_image initialize - OK");
 
-	SDL_Surface* surface = IMG_Load("./assets/_bg_2.png");
-	if (!surface) {
-		Logger::log(ERROR, "Unable to load image! IMG_Error:");
-		Logger::log(ERROR, IMG_GetError());
-		return EXIT_FAILURE;
+	SDL_Surface* p_surface = IMG_Load(BACKGROUND_IMG);
+	if (!p_surface) {
+		Logger::log(ERROR, "Unable to load backgroud image", IMG_GetError());
+	} else{
+		Logger::log(DEBUG, "Load backgroud image", BACKGROUND_IMG);
+		appWin.p_background = SDL_CreateTextureFromSurface(appWin.p_renderer, p_surface);
+		SDL_FreeSurface(p_surface); // surface больше не нужна
+		p_surface = NULL;
 	}
-
-	appWin.p_background = SDL_CreateTextureFromSurface(appWin.p_renderer, surface);
-	SDL_FreeSurface(surface); // surface больше не нужна
-
 
 	appWin.initMenu();
 
@@ -218,10 +205,17 @@ int main(int argc, char* argv[])
 		}
 
 		// SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
-		SDL_SetRenderDrawColor(appWin.p_renderer, 128, 128, 128, 128); // dark blue
+		SDL_SetRenderDrawColor(appWin.p_renderer,
+								BACKGROUND_COLOR >> 24 & 0XFF,
+								BACKGROUND_COLOR >> 16 & 0XFF,
+								BACKGROUND_COLOR >> 8 & 0XFF,
+								BACKGROUND_COLOR & 0XFF);
         SDL_RenderClear(appWin.p_renderer);
-		SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL); 
-		SDL_RenderCopy(appWin.p_renderer, appWin.mainMenu.p_texture, nullptr, &appWin.mainMenu.rect);
+		if (appWin.p_background)
+			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL); 
+		// SDL_RenderCopy(appWin.p_renderer, appWin.mainMenu.p_texture, nullptr, &appWin.mainMenu.rect);
+		if ( appWin.p_mainMenu->getTexture() )
+			SDL_RenderCopy(appWin.p_renderer, appWin.p_mainMenu->getTexture(), nullptr, appWin.p_mainMenu->getRect());
 
 		SDL_RenderPresent(appWin.p_renderer);
 

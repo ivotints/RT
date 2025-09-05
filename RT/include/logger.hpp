@@ -16,7 +16,7 @@ public:
 	~Logger() {}
 
 	// Logs a message with a given log level
-	static void log(LogLevel level, const string& message)
+	static void log(LogLevel level, const string& message, const string& detail = "")
 	{
 		#ifdef LOG_LEVEL
 			if (level < static_cast<LogLevel>(LOG_LEVEL))
@@ -31,8 +31,11 @@ public:
 			// Create log entry
 			ostringstream logEntry;
 			logEntry << "[" << timestamp << "] "
-					<< levelToString(level) << ": " << message
-					<< endl;
+					<< levelToString(level) << ": " << message;
+			if (detail.empty())
+				logEntry << endl;
+			else
+				logEntry << " - " << detail << endl;
 
 			// Output to console
 			if (level < ERROR)

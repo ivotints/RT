@@ -2,8 +2,8 @@
 
 #include <string>
 #include <vector>
-#include "SDL.h"
-#include "SDL_ttf.h"
+#include <SDL.h>
+#include <SDL_ttf.h>
 
 #define M_BG_COLOR 0xfffffff0
 #define M_FONT_COLOR 0xffffffff
