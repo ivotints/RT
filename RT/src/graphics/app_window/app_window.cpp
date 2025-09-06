@@ -1,7 +1,8 @@
 #include "SDL_ttf.h"
-#include "app_window.hpp"
-#include "graphics.hpp"
 #include "logger.hpp"
+#include "graphics.hpp"
+#include "app_window.hpp"
+
 
 AppWindow::AppWindow(const char* _title, int _w, int _h, SDL_WindowFlags _flags): title(_title), w(_w), h(_h), flags(_flags) {
 }
@@ -56,7 +57,7 @@ bool AppWindow::initMenu() {
 	_rect.x = _rect.y = _rect.w = _rect.h = 0;
 	Menu* p_menu = new Menu(MENU_FILE, this, _rect, p_font, FLAG_MENU_VISIBLE | FLAG_MENU_VERTICAL);
 	this->menu.push_back(p_menu);
-	_rect.x = 100;
+	_rect.x = p_menu->getRect()->w;
 	p_menu = new Menu(MENU_HELP, this, _rect, p_font, FLAG_MENU_VISIBLE | FLAG_MENU_VERTICAL);
 	this->menu.push_back(p_menu);
 	TTF_CloseFont(p_font);

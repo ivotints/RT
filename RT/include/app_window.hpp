@@ -1,13 +1,7 @@
 #pragma once
-#include "SDL.h"
+#include "graphics.hpp"
+#include "app_window.hpp"
 #include "menu.hpp"
-
-#define WIDTH 1280
-#define HEIGHT 720
-
-// #define TTF "./assets/ubuntu.mono.ttf"
-#define TTF "./assets/OpenSans_Condensed-SemiBold.ttf"
-#define TTF_SIZE 32
 
 class AppWindow
 {

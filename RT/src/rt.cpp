@@ -11,6 +11,7 @@
 #include "info.hpp"
 #include "cuda_simd.hpp"
 #include "graphics.hpp"
+#include "app_window.hpp"
 #include "key_mouse.hpp"
 
 void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
