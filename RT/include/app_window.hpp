@@ -7,7 +7,7 @@
 
 // #define TTF "./assets/ubuntu.mono.ttf"
 #define TTF "./assets/OpenSans_Condensed-SemiBold.ttf"
-#define TTF_SIZE 16
+#define TTF_SIZE 32
 
 class AppWindow
 {

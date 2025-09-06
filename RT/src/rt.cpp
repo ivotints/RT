@@ -184,6 +184,7 @@ int main(int argc, char* argv[])
 		appWin.p_background = SDL_CreateTextureFromSurface(appWin.p_renderer, p_surface);
 		SDL_FreeSurface(p_surface); // surface больше не нужна
 		p_surface = NULL;
+		SDL_SetTextureBlendMode(appWin.p_background, SDL_BLENDMODE_NONE);
 	}
 
 	appWin.initMenu();
@@ -199,17 +200,26 @@ int main(int argc, char* argv[])
 	SDL_Event e;
 	// int tick = 0;
 
+	RGBA _color;
+	_color.RGBA = BACKGROUND_COLOR;
 	while (AppWindow::running) {
 		while (SDL_PollEvent(&e)) {
-			if (e.type == SDL_QUIT) AppWindow::running = false;
+			switch (e.type)
+			{
+			case SDL_QUIT:
+				AppWindow::running = false;
+				break;
+			case SDL_KEYUP:
+				if (e.key.type == SDL_KEYUP && e.key.keysym.mod & KMOD_CTRL && e.key.keysym.scancode == SDL_SCANCODE_M)
+					appWin.togglingMenu();
+				break;
+			default:
+				break;
+			}
 		}
 
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
-		SDL_SetRenderDrawColor(appWin.p_renderer,
-								BACKGROUND_COLOR >> 24 & 0XFF,
-								BACKGROUND_COLOR >> 16 & 0XFF,
-								BACKGROUND_COLOR >> 8 & 0XFF,
-								BACKGROUND_COLOR & 0XFF);
+		SDL_SetRenderDrawColor(appWin.p_renderer, _color.ABGR_4[3], _color.ABGR_4[2], _color.ABGR_4[1], _color.ABGR_4[0]);
         SDL_RenderClear(appWin.p_renderer);
 		if (appWin.p_background)
 			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL);

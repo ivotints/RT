@@ -2,15 +2,15 @@
 #include "menu.hpp"
 #include "logger.hpp"
 #include "app_window.hpp"
+#include "graphics.hpp"
 
-Menu::Menu(const std::string& _title, AppWindow* p_appWin, SDL_Rect _rect, TTF_Font* p_font, char _flags, bool (*_F)()) : title(_title), rect(_rect), flags(_flags), F(_F)
+Menu::Menu(const std::string& _title, AppWindow* p_appWin, SDL_Rect _rect, TTF_Font* p_font, Uint8 _flags, bool (*_F)()) : title(_title), rect(_rect), flags(_flags), F(_F)
 {
 	Logger::log(DEBUG, "Create Menu", _title);
 	// Render text into a surface (CPU memory)
-	SDL_Color color = { MENU_FONT_COLOR >> 24 & 0XFF,	// R
-						MENU_FONT_COLOR >> 16 & 0XFF,	// G
-						MENU_FONT_COLOR >> 8 & 0XFF,	// B
-						MENU_FONT_COLOR & 0XFF };		// A
+	RGBA _color;
+	_color.RGBA = MENU_FONT_COLOR;
+	SDL_Color color = { _color.ABGR_4[3], _color.ABGR_4[2], _color.ABGR_4[1], _color.ABGR_4[0] };
 
 	SDL_Surface* p_surface = TTF_RenderText_Solid(p_font, MENU_FILE, color);
 	if (!p_surface) {
@@ -45,12 +45,9 @@ Menu::Menu(const std::string& _title, AppWindow* p_appWin, SDL_Rect _rect, TTF_F
 	// Switch renderer target to menuTexture
 	SDL_SetRenderTarget(p_appWin->p_renderer, this->p_texture);
 	// Clear it with transparent background
-	SDL_SetRenderDrawBlendMode(p_appWin->p_renderer, SDL_BLENDMODE_ADD);
-	SDL_SetRenderDrawColor( p_appWin->p_renderer,
-							MENU_BG_COLOR >> 24 & 0xFF,
-							MENU_BG_COLOR >> 16 & 0xFF,
-							MENU_BG_COLOR >> 8 & 0xFF,
-							MENU_BG_COLOR & 0xFF );
+	SDL_SetRenderDrawBlendMode(p_appWin->p_renderer, SDL_BLENDMODE_NONE);
+	_color.RGBA = MENU_BG_COLOR;
+	SDL_SetRenderDrawColor( p_appWin->p_renderer, _color.ABGR_4[3], _color.ABGR_4[2], _color.ABGR_4[1], _color.ABGR_4[0] );
 	SDL_RenderFillRect(p_appWin->p_renderer, nullptr);
 	
 	// Draw text items into this->p_texture
@@ -101,7 +98,7 @@ void Menu::visible(bool b) {
 		this->flags = this->flags & (0b11111111 ^ FLAG_MENU_VISIBLE);
 }
 
-void Menu::togglingFlag(char _flags) {
+void Menu::togglingFlag(Uint8 _flags) {
 	this->flags = this->flags ^ _flags;
 	// if ( !(this->flags & FLAG_MENU_VISIBLE) ) {
 	// 	std::vector<Menu*>::iterator it = this->menu.begin();

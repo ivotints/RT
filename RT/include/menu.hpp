@@ -9,10 +9,10 @@
 #define FLAG_MENU_ITEM 0b00000010
 #define FLAG_MENU_VERTICAL 0b00000100
 
-#define MENU_BG_COLOR 0x7F7F7FAF // 0xAFAFAFAF
-#define MENU_FONT_COLOR 0xFFFFFFFF
-#define MENU_BG_COLOR_CLICK 0x7F7F7FBF
-#define MENU_FONT_COLOR_CLICK 0x0000FFFF
+#define MENU_BG_COLOR 0x7F7F7F5F
+#define MENU_FONT_COLOR 0xFFFFFF9F
+#define MENU_BG_COLOR_CLICK 0x7F7F7F9F
+#define MENU_FONT_COLOR_CLICK 0x0000FFCF
 #define MENU_HORIZONTAL_PADDING 12
 #define MENU_VERTICAL_PADDING_Y 6
 
@@ -34,16 +34,16 @@ private:
 	SDL_Rect rect;
 	SDL_Texture* p_texture = NULL;
 	SDL_Texture* p_texture_click = NULL;
-	char flags;
+	Uint8 flags;
 	bool (*F)();
 public:
 
-	Menu(const std::string&, AppWindow*, SDL_Rect, TTF_Font*, char, bool (*)() = NULL);
+	Menu(const std::string&, AppWindow*, SDL_Rect, TTF_Font*, Uint8, bool (*)() = NULL);
 	~Menu();
 
 	void add(Menu*);
 	bool draw(SDL_Renderer*);
 	SDL_Rect* getRect();
 	void visible(bool);
-	void togglingFlag(char);
+	void togglingFlag(Uint8);
 };
