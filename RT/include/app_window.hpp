@@ -1,27 +1,24 @@
 #pragma once
 #include "graphics.hpp"
 #include "app_window.hpp"
-#include "menu.hpp"
+#include "main_menu.hpp"
 
 class AppWindow
 {
 private:
-	std::vector<Menu*> menu;
 public:
 	static bool running;
 	const char* title;
 	int w, h;
-	SDL_WindowFlags flags;
+	Uint32 flags;
 
-	SDL_Window* p_window = NULL;
-	SDL_Renderer* p_renderer = NULL;
-	SDL_Texture* p_background = NULL;
+	SDL_Window* p_window = nullptr;
+	SDL_Renderer* p_renderer = nullptr;
+	SDL_Texture* p_background = nullptr;
+	MainMenu menu;
 	
-	AppWindow(const char* = "RT", int = WIDTH, int = HEIGHT, SDL_WindowFlags = SDL_WINDOW_SHOWN);
+	AppWindow(const char* = "RT", int = WIDTH, int = HEIGHT, Uint32 = SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE );
 	~AppWindow();
 
 	bool init();
-	bool initMenu();
-	void drawMenu();
-	void togglingMenu();
 };

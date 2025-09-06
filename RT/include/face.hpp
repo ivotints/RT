@@ -7,9 +7,9 @@ class Face
 {
 private:
 public:
-	Vertex *v[3] = {NULL, NULL, NULL};
-	VertexTexture *vt[3] = {NULL, NULL, NULL};
-	VectorNormal *vn[3] = {NULL, NULL, NULL};
+	Vertex *v[3] = {nullptr, nullptr, nullptr};
+	VertexTexture *vt[3] = {nullptr, nullptr, nullptr};
+	VectorNormal *vn[3] = {nullptr, nullptr, nullptr};
 	Face();
 	Face(Vertex *, Vertex *, Vertex *, VectorNormal *, VectorNormal *, VectorNormal *, VertexTexture *, VertexTexture *, VertexTexture *);
 	Face(Vertex *[3], VectorNormal *[3], VertexTexture *[3]);

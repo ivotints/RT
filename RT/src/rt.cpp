@@ -185,14 +185,14 @@ int main(int argc, char* argv[])
 		Logger::log(DEBUG, "Load backgroud image", BACKGROUND_IMG);
 		appWin.p_background = SDL_CreateTextureFromSurface(appWin.p_renderer, p_surface);
 		SDL_FreeSurface(p_surface); // surface больше не нужна
-		p_surface = NULL;
+		p_surface = nullptr;
 		SDL_SetTextureBlendMode(appWin.p_background, SDL_BLENDMODE_NONE);
 	}
 
-	appWin.initMenu();
+	appWin.menu.init(&appWin);
 
 	// // Fill the window with a white rectangle
-	// SDL_FillRect( appWin.p_winSurface, NULL, SDL_MapRGB( appWin.p_winSurface->format, 200, 200, 200 ) );
+	// SDL_FillRect( appWin.p_winSurface, nullptr, SDL_MapRGB( appWin.p_winSurface->format, 200, 200, 200 ) );
 
 	// // Update the window display
 	// SDL_UpdateWindowSurface( appWin.p_window );
@@ -225,9 +225,17 @@ int main(int argc, char* argv[])
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 		SDL_SetRenderDrawColor(appWin.p_renderer, _color.ABGR_4[3], _color.ABGR_4[2], _color.ABGR_4[1], _color.ABGR_4[0]);
         SDL_RenderClear(appWin.p_renderer);
-		if (appWin.p_background)
-			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL);
-		appWin.drawMenu();
+		if (appWin.p_background) {
+			// int w, h;
+			// SDL_GetRendererOutputSize(appWin.p_renderer, &w, &h);
+			// SDL_Rect dstRect = { 0, 0, w, h };
+			// SDL_RenderCopyEx(appWin.p_renderer, appWin.p_background, nullptr, &dstRect,
+			// 					0.0,          // угол в градусах
+    		// 					nullptrptr,        // центр вращения (nullptrptr = центр dstRect)
+    		// 					SDL_FLIP_HORIZONTAL);
+			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, nullptr, nullptr);
+			}
+		appWin.menu.draw();
 
 		SDL_RenderPresent(appWin.p_renderer);
 
@@ -241,9 +249,9 @@ int main(int argc, char* argv[])
 		// cudaMemcpy(host_pixels, dev_pixels, WIDTH * HEIGHT * sizeof(uchar4), cudaMemcpyDeviceToHost);
 
 		// // SDL рисует из CPU памяти
-		// SDL_UpdateTexture(texture, nullptr, host_pixels, WIDTH * sizeof(uchar4));
+		// SDL_UpdateTexture(texture, nullptrptr, host_pixels, WIDTH * sizeof(uchar4));
 		// SDL_RenderClear(renderer);
-		// SDL_RenderCopy(renderer, texture, nullptr, nullptr);
+		// SDL_RenderCopy(renderer, texture, nullptrptr, nullptrptr);
 		
 		
 	}

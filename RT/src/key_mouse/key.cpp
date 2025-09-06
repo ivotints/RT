@@ -2,7 +2,14 @@
 #include "app_window.hpp"
 
 void ctrl_m(AppWindow& appWin) {
-	appWin.togglingMenu();
+	appWin.menu.toggling();
+}
+
+void esc(AppWindow& appWin) {
+	if (appWin.menu.isVisible())
+		appWin.menu.toggling();
+	else
+		AppWindow::running = false;
 }
 
 void key_handler(AppWindow& appWin, SDL_Event& e) {
@@ -11,6 +18,19 @@ void key_handler(AppWindow& appWin, SDL_Event& e) {
 		{
 		case SDL_SCANCODE_M:
 				ctrl_m(appWin);
+			break;
+		case SDL_SCANCODE_ESCAPE:
+			break;
+		default:
+			break;
+		}
+	else
+		switch (e.key.keysym.scancode)
+		{
+		case SDL_SCANCODE_M:
+			break;
+		case SDL_SCANCODE_ESCAPE:
+				esc(appWin);
 			break;
 		default:
 			break;

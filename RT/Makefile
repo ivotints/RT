@@ -70,7 +70,8 @@ WIN_CPP :=	app_window.cpp
 WIN_SRC := $(addprefix $(WIN_DIR)/, $(WIN_CPP))
 ## ===== Menu =====
 MENU_DIR := $(GRATH_DIR)/menu
-MENU_CPP :=	menu.cpp \
+MENU_CPP :=	main_menu.cpp \
+			menu.cpp \
 			menu_f.cpp
 MENU_SRC := $(addprefix $(MENU_DIR)/, $(MENU_CPP))
 
@@ -237,7 +238,7 @@ clean:
 
 fclean: clean
 	rm -f $(NAME)
-	rm -rf $(LOCAL_LIB_DIR)
+# 	rm -rf $(LOCAL_LIB_DIR)
 	rm -rf $(SDL2_BUILD)
 	rm -rf $(SDL2_TTF_BUILD)
 	rm -rf $(SDL2_IMAGE_BUILD)

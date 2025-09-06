@@ -4,10 +4,12 @@
 #include <vector>
 #include "graphics.hpp"
 
-#define FLAG_MENU_VISIBLE 0b00000001
-#define FLAG_MENU_ITEM 0b00000010
-#define FLAG_MENU_VERTICAL 0b00000100
-#define FLAG_MENU_SELECTED 0b00001000
+// #define FLAG_MENU_EMPTY			0b00000000
+#define FLAG_MENU_VISIBLE		0b00000001
+#define FLAG_MENU_ITEM			0b00000010
+#define FLAG_MENU_MAIN			0b00000100
+#define FLAG_MENU_VERTICAL		0b00001000
+#define FLAG_MENU_SELECTED		0b00010000
 
 #define MENU_BG_COLOR 0xFFFFFF1F
 #define MENU_FONT_COLOR 0x101010AF
@@ -17,10 +19,12 @@
 #define MENU_VERTICAL_PADDING 1
 
 #define MENU_FILE "File"
+#define MENU_SETTTINGS "Settings"
 #define MENU_HELP "Help"
 #define MENU_FILE_OPEN "Open"
 #define MENU_FILE_SAVE "Save"
 #define MENU_FILE_EXIT "Exit"
+#define MENU_SETTTINGS_WINDOW "Settings123"
 #define MENU_HELP_VERSION "Version"
 #define MENU_HELP_ABOUT "About"
 
@@ -29,23 +33,43 @@ class AppWindow;
 class Menu
 {
 private:
+	Menu* p_parent = nullptr;
 	const std::string title;
 	std::vector<Menu*> menu;
+	SDL_Renderer* p_renderer = nullptr;
 	SDL_Rect rect;
-	SDL_Texture* p_texture = NULL;
-	SDL_Texture* p_texture_click = NULL;
+	SDL_Texture* p_texture = nullptr;
+	SDL_Texture* p_texture_select = nullptr;
+	
+	SDL_Texture* p_texture_text = nullptr;
+	SDL_Texture* p_texture_select_text = nullptr;
+	
 	Uint8 flags;
 	bool (*F)();
 public:
 
-	Menu(const std::string&, AppWindow*, SDL_Rect, TTF_Font*, Uint8, bool (*)() = NULL);
+	Menu();
+	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_Rect, TTF_Font*, Uint8, bool (*)() = nullptr);
 	~Menu();
 
-	SDL_Texture* createTexture(TTF_Font*, RGBA&, RGBA&, SDL_Renderer*);
+	SDL_Texture* createTexture(TTF_Font*, RGBA&, RGBA&);
 	void add(Menu*);
-	bool draw(SDL_Renderer*);
+	bool draw();
 	SDL_Rect* getRect();
+	
+	bool click(SDL_Point*);
+	bool clickAll(SDL_Point*);
+
 	void visible(bool);
+	bool isVisible();
+	
+	void setFlag(Uint8);
+	void unsetFlag(Uint8);
 	bool checkFlag(Uint8);
 	void togglingFlag(Uint8);
+
+	void selected(bool);
+	bool isSelected();
+	void showSubmenu();
+	void hideAll();
 };

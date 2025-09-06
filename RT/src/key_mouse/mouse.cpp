@@ -1,8 +1,15 @@
+#include <vector>
 #include "key_mouse.hpp"
 #include "app_window.hpp"
+#include "menu.hpp"
 
-void right_clik(AppWindow& appWin) {
-	appWin.togglingMenu();
+void ctrl_right_clik(AppWindow& appWin) {
+	appWin.menu.toggling();
+}
+
+void left_clik(AppWindow& appWin, SDL_Event& e) {
+	SDL_Point point = { e.button.x, e.button.y };
+	appWin.menu.click(&point);
 }
 
 void mouse_handler(AppWindow& appWin, SDL_Event& e) {
@@ -11,7 +18,20 @@ void mouse_handler(AppWindow& appWin, SDL_Event& e) {
 		switch (e.button.button)
 		{
 		case SDL_BUTTON_RIGHT:
-				right_clik(appWin);
+				ctrl_right_clik(appWin);
+			break;
+		case SDL_BUTTON_LEFT:
+			break;
+		default:
+			break;
+		}
+	else
+		switch (e.button.button)
+		{
+		case SDL_BUTTON_RIGHT:
+			break;
+		case SDL_BUTTON_LEFT:
+				left_clik(appWin, e);
 			break;
 		default:
 			break;

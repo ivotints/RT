@@ -4,19 +4,19 @@
 
 Face::Face()
 {
-	this->setVertex(NULL, NULL, NULL);
-	this->setVectorNormal(NULL, NULL, NULL);
-	this->setVertexTexture(NULL, NULL, NULL);
+	this->setVertex(nullptr, nullptr, nullptr);
+	this->setVectorNormal(nullptr, nullptr, nullptr);
+	this->setVertexTexture(nullptr, nullptr, nullptr);
 }
 
-Face::Face(Vertex *v1, Vertex *v2, Vertex *v3, VectorNormal *vn1 = NULL, VectorNormal *vn2 = NULL, VectorNormal *vn3 = NULL, VertexTexture *vt1 = NULL, VertexTexture *vt2 = NULL, VertexTexture *vt3 = NULL)
+Face::Face(Vertex *v1, Vertex *v2, Vertex *v3, VectorNormal *vn1 = nullptr, VectorNormal *vn2 = nullptr, VectorNormal *vn3 = nullptr, VertexTexture *vt1 = nullptr, VertexTexture *vt2 = nullptr, VertexTexture *vt3 = nullptr)
 {
 	this->setVertex(v1, v2, v3);
 	this->setVectorNormal(vn1, vn2, vn3);
 	this->setVertexTexture(vt1, vt2, vt3);
 }
 
-Face::Face(Vertex *v_[3], VectorNormal *vn_[3] = NULL,  VertexTexture *vt_[3] = NULL)
+Face::Face(Vertex *v_[3], VectorNormal *vn_[3] = nullptr,  VertexTexture *vt_[3] = nullptr)
 {
 	this->setVertex(v_);
 	if (vn_)
