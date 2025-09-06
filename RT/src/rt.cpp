@@ -213,7 +213,6 @@ int main(int argc, char* argv[])
         SDL_RenderClear(appWin.p_renderer);
 		if (appWin.p_background)
 			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, NULL, NULL);
-		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_BLEND);
 		appWin.drawMenu();
 
 		SDL_RenderPresent(appWin.p_renderer);

@@ -9,15 +9,15 @@
 #define FLAG_MENU_ITEM 0b00000010
 #define FLAG_MENU_VERTICAL 0b00000100
 
-#define MENU_BG_COLOR 0x7F7F7F5F
-#define MENU_FONT_COLOR 0xFFFFFF5F
+#define MENU_BG_COLOR 0x7F7F7FAF // 0xAFAFAFAF
+#define MENU_FONT_COLOR 0xFFFFFFFF
 #define MENU_BG_COLOR_CLICK 0x7F7F7FBF
 #define MENU_FONT_COLOR_CLICK 0x0000FFFF
 #define MENU_HORIZONTAL_PADDING 12
 #define MENU_VERTICAL_PADDING_Y 6
 
 #define MENU_FILE "File"
-#define MEMU_HELP "Help"
+#define MENU_HELP "Help"
 #define MENU_FILE_OPEN "Open"
 #define MENU_FILE_SAVE "Save"
 #define MENU_FILE_EXIT "Exit"
@@ -44,6 +44,6 @@ public:
 	void add(Menu*);
 	bool draw(SDL_Renderer*);
 	SDL_Rect* getRect();
-	bool checkFlag(char);
+	void visible(bool);
 	void togglingFlag(char);
 };

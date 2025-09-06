@@ -56,7 +56,9 @@ bool AppWindow::initMenu() {
 	_rect.x = _rect.y = _rect.w = _rect.h = 0;
 	Menu* p_menu = new Menu(MENU_FILE, this, _rect, p_font, FLAG_MENU_VISIBLE | FLAG_MENU_VERTICAL);
 	this->menu.push_back(p_menu);
-	
+	_rect.x = 100;
+	p_menu = new Menu(MENU_HELP, this, _rect, p_font, FLAG_MENU_VISIBLE | FLAG_MENU_VERTICAL);
+	this->menu.push_back(p_menu);
 	TTF_CloseFont(p_font);
 	return true;
 }
