@@ -1,4 +1,5 @@
 {
+	"extensions.showRecommendationsOnlyOnDemand": true,
 	"folders": [
 		{	// корень с .vscode и другими файлами
 			"name": "root",
@@ -8,9 +9,9 @@
 			"name": "RT",
 			"path": "./RT"
 		},
-		// {
-		// 	"name": "Experiment",
-		// 	"path": "./Experiment"
-		// }
+		{
+			"name": "Experiment",
+			"path": "./Experiment"
+		}
 	]
 }

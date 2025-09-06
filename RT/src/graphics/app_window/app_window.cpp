@@ -72,7 +72,8 @@ void AppWindow::drawMenu() {
 
 void AppWindow::togglingMenu() {
 	std::vector<Menu*>::iterator it = this->menu.begin();
+	Logger::log(DEBUG, "Toggling main menu");
 	for (; it != this->menu.end(); ++it) {
-		((Menu*)*it)->togglingFlag(FLAG_MENU_VISIBLE);
+		((Menu*)*it)->visible(!((Menu*)*it)->checkFlag(FLAG_MENU_VISIBLE));
 	}
 }

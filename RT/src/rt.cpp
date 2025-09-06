@@ -11,6 +11,7 @@
 #include "info.hpp"
 #include "cuda_simd.hpp"
 #include "graphics.hpp"
+#include "key_mouse.hpp"
 
 void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
 
@@ -207,11 +208,13 @@ int main(int argc, char* argv[])
 			switch (e.type)
 			{
 			case SDL_QUIT:
-				AppWindow::running = false;
+					AppWindow::running = false;
 				break;
 			case SDL_KEYUP:
-				if (e.key.type == SDL_KEYUP && e.key.keysym.mod & KMOD_CTRL && e.key.keysym.scancode == SDL_SCANCODE_M)
-					appWin.togglingMenu();
+					key_handler(appWin, e);
+				break;
+			case SDL_MOUSEBUTTONUP:
+					mouse_handler(appWin, e);
 				break;
 			default:
 				break;

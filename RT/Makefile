@@ -42,6 +42,12 @@ ifeq ($(HAVE_CUDA),1)
 	INFO_SRC += $(addprefix $(INFO_DIR)/, $(INFO_CU))
 endif
 
+# ===== Key & Mouse =====
+KEY_MOUSE_DIR := key_mouse
+KEY_MOUSE_CPP :=	key.cpp \
+					mouse.cpp
+KEY_MOUSE_SRC := $(addprefix $(KEY_MOUSE_DIR)/, $(KEY_MOUSE_CPP))
+
 # ===== Math =====
 MATH_DIR := math
 MATH_CPP := vector3.cpp \
@@ -81,6 +87,7 @@ OBJF_SRC := $(addprefix $(OBJF_DIR)/, $(OBJF_CPP))
 SRC_DIR := ./src
 SRC :=	$(MAIN_FILE) \
 		$(INFO_SRC) \
+		$(KEY_MOUSE_SRC) \
 		$(MATH_SRC) \
 		$(WIN_SRC) \
 		$(MENU_SRC) \

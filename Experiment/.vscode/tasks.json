@@ -1,5 +1,10 @@
 {
 	"tasks": [
+		 {
+			"label": "Show workspace root",
+			"type": "shell",
+			"command": "echo ${workspaceFolder}"
+		},
 		{
 			"type": "cppbuild",
 			"label": "make Experiment project",

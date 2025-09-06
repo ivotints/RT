@@ -54,7 +54,7 @@ Menu::Menu(const std::string& _title, AppWindow* p_appWin, SDL_Rect _rect, TTF_F
 	this->rect.w = 100;
 	this->rect.h = 50;
 
-	SDL_RenderCopy(p_appWin->p_renderer, p_textTexture, nullptr, &this->rect);
+	SDL_RenderCopy(p_appWin->p_renderer, p_textTexture, nullptr, NULL);
 	SDL_DestroyTexture( p_textTexture );
 
 	// Switch back to default target (the window)
@@ -94,15 +94,20 @@ SDL_Rect* Menu::getRect() {
 void Menu::visible(bool b) {
 	if (b)
 		this->flags = this->flags | FLAG_MENU_VISIBLE;
-	else
+	else {
 		this->flags = this->flags & (0b11111111 ^ FLAG_MENU_VISIBLE);
+		if ( !(this->flags & FLAG_MENU_VISIBLE) ) {
+		std::vector<Menu*>::iterator it = this->menu.begin();
+		for (; it != this->menu.end(); ++it)
+			((Menu*)*it)->visible(false);
+		}
+	}
+}
+
+bool Menu::checkFlag(Uint8 _flags) {
+	return this->flags & _flags;
 }
 
 void Menu::togglingFlag(Uint8 _flags) {
 	this->flags = this->flags ^ _flags;
-	// if ( !(this->flags & FLAG_MENU_VISIBLE) ) {
-	// 	std::vector<Menu*>::iterator it = this->menu.begin();
-	// 	for (; it != this->menu.end(); ++it)
-	// 		((Menu*)*it)->togglingFlag(FLAG_MENU_VISIBLE);
-	// }
 }

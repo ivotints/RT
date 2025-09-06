@@ -45,5 +45,6 @@ public:
 	bool draw(SDL_Renderer*);
 	SDL_Rect* getRect();
 	void visible(bool);
+	bool checkFlag(Uint8);
 	void togglingFlag(Uint8);
 };
