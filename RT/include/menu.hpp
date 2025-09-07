@@ -45,11 +45,11 @@ private:
 	SDL_Texture* p_texture_select_text = nullptr;
 	
 	Uint8 flags;
-	bool (*F)(void *);
+	bool (*F)(void*);
 public:
 
 	Menu();
-	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_Rect, TTF_Font*, Uint8, bool (*)(void *) = nullptr);
+	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_Rect, TTF_Font*, Uint8, bool (*)(void*) = nullptr);
 	~Menu();
 
 	SDL_Texture* createTextTexture(TTF_Font*, RGBA&);
@@ -65,6 +65,7 @@ public:
 	void setMaxW();
 	
 	bool click(SDL_Point*);
+	bool checkF();
 
 	void visible(bool);
 	bool isVisible();

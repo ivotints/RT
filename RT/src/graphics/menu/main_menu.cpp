@@ -89,7 +89,7 @@ bool MainMenu::initHelp(SDL_Renderer* _p_renderer, SDL_Rect& _rect, TTF_Font* p_
 }
 
 void MainMenu::draw() {
-	this->menu.drawSubmenu();
+	this->menu.draw();
 }
 
 bool MainMenu::isVisible() {
@@ -97,25 +97,14 @@ bool MainMenu::isVisible() {
 }
 
 void MainMenu::click(SDL_Point* p_point) {
-	if ( !this->menu.click(p_point) ) {
+	if ( !this->menu.click(p_point) )
 		this->menu.reset();
-	}
 }
 
 void MainMenu::toggling() {
 	Logger::log(DEBUG, "Toggling main menu");
-	this->menu.togglingFlag(FLAG_MENU_VISIBLE);
-	if (this->menu.isVisible())
-		this->menu.drawSubmenu();
+	if (this->menu.isSelected())
+		this->menu.unselect();
 	else
-		this->menu.hideSubmenu();
-}
-
-void MainMenu::reset() {
-	Logger::log(DEBUG, "Reset main menu");
-	// this->visible = !this->visible;
-	// if (this->visible)
-	// 	this->menu.showSubmenu();
-	// else
-	// 	this->menu.hideAll();
+		this->menu.select();
 }

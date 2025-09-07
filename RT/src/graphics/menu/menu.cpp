@@ -12,7 +12,7 @@ Menu::Menu() : title(".")
 	this->F = nullptr;
 }
 
-Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer, SDL_Rect _rect, TTF_Font* p_font, Uint8 _flags, bool (*_F)(void *)) :
+Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer, SDL_Rect _rect, TTF_Font* p_font, Uint8 _flags, bool (*_F)(void*)) :
 	p_parent(_p_parent), title(_title), p_renderer(_p_renderer), rect(_rect), flags(_flags), F(_F)
 {
 	Logger::log(DEBUG, "Create Menu", _title);
@@ -140,15 +140,14 @@ void Menu::setMaxW() {
 
 bool Menu::draw() {
 	SDL_Texture* p_tmpTexture ;
-	if ( p_texture && p_texture_select ) {
-		if (this->checkFlag(FLAG_MENU_SELECTED))
-			p_tmpTexture = this->p_texture_select;
-		else
-			p_tmpTexture = this->p_texture;
+	if (this->checkFlag(FLAG_MENU_SELECTED))
+		p_tmpTexture = this->p_texture_select;
+	else
+		p_tmpTexture = this->p_texture;
+	if (p_tmpTexture)
 		SDL_RenderCopy(this->p_renderer, p_tmpTexture, nullptr, &this->rect);
-		if (this->isSelected())
-			this->drawSubmenu();
-	}
+	if (this->isSelected())
+		this->drawSubmenu();
 	return true;
 }
 
@@ -196,8 +195,8 @@ bool Menu::click(SDL_Point* p_point) {
 						tmp_p_menu->unselect();
 					}
 					p_menu->select();
-					// if (p_menu->checkFlag(FLAG_MENU_ITEM))
-					// 	this->F();
+					if (p_menu->checkFlag(FLAG_MENU_ITEM) && p_menu->checkF())
+						p_menu->F(nullptr);
 				}
 				return true;
 			} else {
@@ -207,6 +206,12 @@ bool Menu::click(SDL_Point* p_point) {
 			}
 		}
 	}
+	return false;
+}
+
+bool Menu::checkF() {
+	if (this->F)
+		return true;
 	return false;
 }
 
