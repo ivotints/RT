@@ -1,3 +1,19 @@
+# CXX := g++
+# CXXFLAGS := -Wall -O2 $(shell sdl2-config --cflags)
+# LDFLAGS := $(shell sdl2-config --libs) -lSDL2_image -lSDL2_ttf
+
+# TARGET := 00
+# SRC_FILE := test$(TARGET).cpp
+# SRC_PATH := ./src
+# SRC := $(addprefix $(SRC_PATH)/, $(SRC_FILE))
+
+# $(TARGET): $(SRC)
+# 	$(CXX) $(CXXFLAGS) $(SRC) $(LDFLAGS) -o $(TARGET).app
+
+# clean:
+# 	rm -f $(TARGET).app
+
+
 CXX := g++
 CXXFLAGS := -Wall -O2
 LDFLAGS := -l:libSDL2.a
