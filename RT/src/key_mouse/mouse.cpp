@@ -4,12 +4,12 @@
 #include "menu.hpp"
 
 void ctrl_right_clik(AppWindow& appWin) {
-	appWin.menu.toggling();
+	appWin.main_menu.toggling();
 }
 
 void left_clik(AppWindow& appWin, SDL_Event& e) {
 	SDL_Point point = { e.button.x, e.button.y };
-	appWin.menu.click(&point);
+	appWin.main_menu.click(&point);
 }
 
 void mouse_handler(AppWindow& appWin, SDL_Event& e) {

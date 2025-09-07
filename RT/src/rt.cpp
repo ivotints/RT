@@ -189,7 +189,7 @@ int main(int argc, char* argv[])
 		SDL_SetTextureBlendMode(appWin.p_background, SDL_BLENDMODE_NONE);
 	}
 
-	appWin.menu.init(&appWin);
+	appWin.main_menu.init(&appWin);
 
 	// // Fill the window with a white rectangle
 	// SDL_FillRect( appWin.p_winSurface, nullptr, SDL_MapRGB( appWin.p_winSurface->format, 200, 200, 200 ) );
@@ -235,7 +235,7 @@ int main(int argc, char* argv[])
     		// 					SDL_FLIP_HORIZONTAL);
 			SDL_RenderCopy(appWin.p_renderer, appWin.p_background, nullptr, nullptr);
 			}
-		appWin.menu.draw();
+		appWin.main_menu.draw();
 
 		SDL_RenderPresent(appWin.p_renderer);
 

@@ -1,3 +1,3 @@
 #pragma once
 
-bool m_exit();
+bool m_exit(void *);

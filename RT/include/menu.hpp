@@ -4,12 +4,11 @@
 #include <vector>
 #include "graphics.hpp"
 
-// #define FLAG_MENU_EMPTY			0b00000000
 #define FLAG_MENU_VISIBLE		0b00000001
 #define FLAG_MENU_ITEM			0b00000010
 #define FLAG_MENU_MAIN			0b00000100
-#define FLAG_MENU_VERTICAL		0b00001000
-#define FLAG_MENU_SELECTED		0b00010000
+#define FLAG_MENU_SELECTED		0b00001000
+#define FLAG_MENU_HORIZONTAL	0b00010000
 
 #define MENU_BG_COLOR 0xFFFFFF1F
 #define MENU_FONT_COLOR 0x101010AF
@@ -41,24 +40,31 @@ private:
 	SDL_Texture* p_texture = nullptr;
 	SDL_Texture* p_texture_select = nullptr;
 	
+	SDL_Rect text_rect;
 	SDL_Texture* p_texture_text = nullptr;
 	SDL_Texture* p_texture_select_text = nullptr;
 	
 	Uint8 flags;
-	bool (*F)();
+	bool (*F)(void *);
 public:
 
 	Menu();
-	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_Rect, TTF_Font*, Uint8, bool (*)() = nullptr);
+	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_Rect, TTF_Font*, Uint8, bool (*)(void *) = nullptr);
 	~Menu();
 
-	SDL_Texture* createTexture(TTF_Font*, RGBA&, RGBA&);
+	SDL_Texture* createTextTexture(TTF_Font*, RGBA&);
+	SDL_Texture* createTexture(SDL_Texture*, RGBA&);
+	bool createTextures();
+
 	void add(Menu*);
 	bool draw();
-	SDL_Rect* getRect();
+	bool hide();
+	void drawSubmenu();
+	void hideSubmenu();
+	SDL_Rect* getRectPtr();
+	void setMaxW();
 	
 	bool click(SDL_Point*);
-	bool clickAll(SDL_Point*);
 
 	void visible(bool);
 	bool isVisible();
@@ -68,8 +74,9 @@ public:
 	bool checkFlag(Uint8);
 	void togglingFlag(Uint8);
 
-	void selected(bool);
+	void select();
+	void unselect();
+	Menu* getSelectedSubmenu();
 	bool isSelected();
-	void showSubmenu();
-	void hideAll();
+	void reset();
 };

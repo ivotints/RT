@@ -2,12 +2,12 @@
 #include "app_window.hpp"
 
 void ctrl_m(AppWindow& appWin) {
-	appWin.menu.toggling();
+	appWin.main_menu.toggling();
 }
 
 void esc(AppWindow& appWin) {
-	if (appWin.menu.isVisible())
-		appWin.menu.toggling();
+	if (appWin.main_menu.isVisible())
+		appWin.main_menu.toggling();
 	else
 		AppWindow::running = false;
 }

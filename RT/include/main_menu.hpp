@@ -8,7 +8,6 @@ class MainMenu
 private:
 	Menu menu;
 	AppWindow* p_appWin = nullptr;
-	bool visible = true;
 public:
 	MainMenu();
 	~MainMenu();
@@ -19,7 +18,9 @@ public:
 	bool initHelp(SDL_Renderer*, SDL_Rect&, TTF_Font*);
 
 	void draw();
+	void hide();
 	bool isVisible();
 	void click(SDL_Point*);
 	void toggling();
+	void reset();
 };

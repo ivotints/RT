@@ -32,62 +32,64 @@ bool MainMenu::init(AppWindow* _p_appWin) {
 }
 
 bool MainMenu::initFile(SDL_Renderer* _p_renderer, SDL_Rect& _rect, TTF_Font* p_font) {
-	Menu* p_menu = new Menu(&this->menu, MENU_FILE, _p_renderer, _rect, p_font, FLAG_MENU_VISIBLE);
+	Menu* p_menu = new Menu(&this->menu, MENU_FILE, _p_renderer, _rect, p_font, FLAG_MENU_VISIBLE | FLAG_MENU_HORIZONTAL);
 	this->menu.add(p_menu);
 	SDL_Rect tmp_rect = _rect;
-	// tmp_rect.x = tmp_rect.y = tmp_rect.w = tmp_rect.h = 0;
-	tmp_rect.y += p_menu->getRect()->h;
-	_rect.x += p_menu->getRect()->w;
+	tmp_rect.y += p_menu->getRectPtr()->h;
+	_rect.x += p_menu->getRectPtr()->w;
 	Menu* next_menu = new Menu(p_menu, MENU_FILE_OPEN, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
-	tmp_rect.y += next_menu->getRect()->h;
+	tmp_rect.y += next_menu->getRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_FILE_SAVE, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
-	tmp_rect.y += next_menu->getRect()->h;
+	tmp_rect.y += next_menu->getRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_FILE_EXIT, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, &m_exit);
 	p_menu->add(next_menu);
+	p_menu->setMaxW();
 	return true;
 }
 
 bool MainMenu::initSettings(SDL_Renderer* _p_renderer, SDL_Rect& _rect, TTF_Font* p_font) {
-	Menu* p_menu = new Menu(&this->menu, MENU_SETTTINGS, _p_renderer, _rect, p_font, FLAG_MENU_VISIBLE);
+	Menu* p_menu = new Menu(&this->menu, MENU_SETTTINGS, _p_renderer, _rect, p_font, FLAG_MENU_VISIBLE | FLAG_MENU_HORIZONTAL);
 	this->menu.add(p_menu);
 	SDL_Rect tmp_rect = _rect;
-	_rect.x += p_menu->getRect()->w;
-	tmp_rect.y += p_menu->getRect()->h;
+	_rect.x += p_menu->getRectPtr()->w;
+	tmp_rect.y += p_menu->getRectPtr()->h;
 	Menu* next_menu = new Menu(p_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
-	tmp_rect.y += next_menu->getRect()->h;
+	tmp_rect.y += next_menu->getRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
-	tmp_rect.y += next_menu->getRect()->h;
+	tmp_rect.y += next_menu->getRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
-	tmp_rect.y += next_menu->getRect()->h;
+	tmp_rect.y += next_menu->getRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
-	tmp_rect.y += next_menu->getRect()->h;
+	tmp_rect.y += next_menu->getRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
+	p_menu->setMaxW();
 	return true;
 }
 
 bool MainMenu::initHelp(SDL_Renderer* _p_renderer, SDL_Rect& _rect, TTF_Font* p_font) {
-	Menu* p_menu = new Menu(&this->menu, MENU_HELP, _p_renderer, _rect, p_font, FLAG_MENU_VISIBLE);
+	Menu* p_menu = new Menu(&this->menu, MENU_HELP, _p_renderer, _rect, p_font, FLAG_MENU_VISIBLE | FLAG_MENU_HORIZONTAL);
 	this->menu.add(p_menu);
 	SDL_Rect tmp_rect = _rect;
-	_rect.x += p_menu->getRect()->w;
-	tmp_rect.y += p_menu->getRect()->h;
+	_rect.x += p_menu->getRectPtr()->w;
+	tmp_rect.y += p_menu->getRectPtr()->h;
 	Menu* next_menu = new Menu(p_menu, MENU_HELP_ABOUT, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
-	tmp_rect.y += next_menu->getRect()->h;
+	tmp_rect.y += next_menu->getRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_HELP_VERSION, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
+	p_menu->setMaxW();
 	return true;
 }
 
 void MainMenu::draw() {
-	this->menu.draw();
+	this->menu.drawSubmenu();
 }
 
 bool MainMenu::isVisible() {
@@ -95,15 +97,25 @@ bool MainMenu::isVisible() {
 }
 
 void MainMenu::click(SDL_Point* p_point) {
-	this->menu.hideAll();
-	this->menu.clickAll(p_point);
+	if ( !this->menu.click(p_point) ) {
+		this->menu.reset();
+	}
 }
 
 void MainMenu::toggling() {
 	Logger::log(DEBUG, "Toggling main menu");
-	this->visible = !this->visible;
-	if (this->visible)
-		this->menu.showSubmenu();
+	this->menu.togglingFlag(FLAG_MENU_VISIBLE);
+	if (this->menu.isVisible())
+		this->menu.drawSubmenu();
 	else
-		this->menu.hideAll();
+		this->menu.hideSubmenu();
+}
+
+void MainMenu::reset() {
+	Logger::log(DEBUG, "Reset main menu");
+	// this->visible = !this->visible;
+	// if (this->visible)
+	// 	this->menu.showSubmenu();
+	// else
+	// 	this->menu.hideAll();
 }
