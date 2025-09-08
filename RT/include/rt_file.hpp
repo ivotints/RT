@@ -1,13 +1,14 @@
 #pragma once
 
 #include <vector>
-#include "shape.hpp"
+#include "object.hpp"
 
-class rt_file
+class RT_File
 {
 private:
-	std::vector<Shape> emelents;
 public:
-	rt_file();
-	~rt_file();
+	std::vector<Object*> objects;
+
+	RT_File();
+	~RT_File();
 };

@@ -1,5 +1,11 @@
 #include "vector3.hpp"
 
+void Vector3::set(float _x, float _y, float _z) {
+	this->x = _x;
+	this->y = _y;
+	this->z = _z;
+}
+
 #ifdef SSE4_1
 	Vector3 Vector3::add_sse4_1(const Vector3& v) const {
 		__m128 a = _mm_set_ps(0.0f, z, y, x);

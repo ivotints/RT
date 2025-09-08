@@ -1,11 +1,11 @@
 #include "rt_file.hpp"
 
+RT_File::RT_File()
+{}
 
-
-rt_file::rt_file()
+RT_File::~RT_File()
 {
-}
-
-rt_file::~rt_file()
-{
+	std::vector<Object*>::iterator it = this->objects.begin();
+	for (; it != this->objects.end(); ++it)
+		delete *it;
 }

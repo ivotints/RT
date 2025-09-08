@@ -13,6 +13,8 @@ public:
 	CUDA_HOST CUDA_DEVICE inline Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {};
 	CUDA_HOST CUDA_DEVICE inline ~Vector3() {};
 
+	void set(float, float, float);
+
 	#ifdef SSE4_1 // SSE4.1 version
 		Vector3 add_sse4_1(const Vector3&) const;
 		Vector3 sub_sse4_1(const Vector3&) const;

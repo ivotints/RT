@@ -74,6 +74,32 @@ MENU_CPP :=	main_menu.cpp \
 			menu.cpp \
 			menu_f.cpp
 MENU_SRC := $(addprefix $(MENU_DIR)/, $(MENU_CPP))
+## ===== Basis =====
+BASIS_DIR := $(GRATH_DIR)/basis
+BASIS_CPP :=	basis.cpp
+BASIS_SRC := $(addprefix $(BASIS_DIR)/, $(BASIS_CPP))
+## ===== Object =====
+OBJECT_DIR := $(GRATH_DIR)/object
+OBJECT_CPP :=	object.cpp
+OBJECT_SRC := $(addprefix $(OBJECT_DIR)/, $(OBJECT_CPP))
+## ===== Camera =====
+CAMERA_DIR := $(GRATH_DIR)/camera
+CAMERA_CPP :=	camera.cpp
+CAMERA_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
+## ===== Shape =====
+SHAPE_DIR := $(GRATH_DIR)/shape
+SHAPE_CPP :=	shape.cpp
+SHAPE_SRC := $(addprefix $(CAMERA_DIR)/, $(SHAPE_SRC))
+## ===== Light =====
+LIGHT_DIR := $(GRATH_DIR)/light
+LIGHT_CPP :=	light.cpp
+LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_SRC))
+
+## ===== RT file =====
+RT_FILE_DIR := /rt_file
+RT_FILE_CPP :=	rt_file.cpp \
+				rt_parser.cpp
+RT_FILE_SRC := $(addprefix $(RT_FILE_DIR)/, $(RT_FILE_CPP))
 
 # ===== OBJ parser =====
 OBJF_DIR := obj_file
@@ -92,6 +118,12 @@ SRC :=	$(MAIN_FILE) \
 		$(MATH_SRC) \
 		$(WIN_SRC) \
 		$(MENU_SRC) \
+		$(BASIS_SRC) \
+		$(OBJECT_SRC) \
+		$(CAMERA_SRC) \
+		$(SHAPE_SRC) \
+		$(LIGHT_SRC) \
+		$(RT_FILE_SRC) \
 		$(KERNEL_SRC) \
 		$(OBJF_SRC)
 SRCS := $(addprefix $(SRC_DIR)/, $(SRC))

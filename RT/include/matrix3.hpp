@@ -16,7 +16,7 @@ public:
 
 	CUDA_HOST CUDA_DEVICE inline Matrix3(float diag) {
 		std::memset(m3, 0, sizeof(m3));
-		m3[0] = m3[4] = m3[9] = diag;
+		m3[0] = m3[3] = m3[8] = diag;
 	};
 
 	CUDA_HOST CUDA_DEVICE inline ~Matrix3() {};
