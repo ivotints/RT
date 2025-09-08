@@ -20,3 +20,14 @@ union RGBA
 	Uint8 ABGR_4[4];
 	int RGBA;
 };
+
+union Coordinates
+{
+	struct
+	{
+		float x;
+		float y;
+		float z;
+	};
+	float xyz[3];
+};

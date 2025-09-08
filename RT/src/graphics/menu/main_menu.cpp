@@ -67,9 +67,25 @@ bool MainMenu::initSettings(SDL_Renderer* _p_renderer, SDL_Rect& _rect, TTF_Font
 	next_menu = new Menu(p_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
 	tmp_rect.y += next_menu->getRectPtr()->h;
-	next_menu = new Menu(p_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_rect, p_font, FLAG_MENU_ITEM, nullptr);
+	next_menu = new Menu(p_menu, "MENU_SETTTINGS_WINDOW", _p_renderer, tmp_rect, p_font, 0);
 	p_menu->add(next_menu);
 	p_menu->setMaxW();
+	// ======================================== Sun sub menu ========================================
+	SDL_Rect tmp_subRect = tmp_rect;
+	tmp_subRect.x += next_menu->getRectPtr()->w;
+	Menu* sub_menu = new Menu(next_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_subRect, p_font, FLAG_MENU_ITEM);
+	next_menu->add(sub_menu);
+	tmp_subRect.y += sub_menu->getRectPtr()->h;
+	sub_menu = new Menu(next_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_subRect, p_font, FLAG_MENU_ITEM);
+	next_menu->add(sub_menu);
+	tmp_subRect.y += sub_menu->getRectPtr()->h;
+	sub_menu = new Menu(next_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_subRect, p_font, FLAG_MENU_ITEM);
+	next_menu->add(sub_menu);
+	tmp_subRect.y += sub_menu->getRectPtr()->h;
+	sub_menu = new Menu(next_menu, MENU_SETTTINGS_WINDOW, _p_renderer, tmp_subRect, p_font, FLAG_MENU_ITEM);
+	next_menu->add(sub_menu);
+	next_menu->setMaxW();
+	// ====================================== End sun sub menu ======================================
 	return true;
 }
 

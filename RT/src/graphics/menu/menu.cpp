@@ -179,6 +179,7 @@ void Menu::hideSubmenu() {
 }
 
 bool Menu::click(SDL_Point* p_point) {
+	Logger::log(DEBUG, "Menu click check", this->title);
 	Menu* p_menu, * tmp_p_menu;
 	std::vector<Menu*>::iterator it = this->menu.begin();
 	for (; it != this->menu.end(); ++it) {
