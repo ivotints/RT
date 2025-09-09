@@ -13,6 +13,8 @@
 #include "graphics.hpp"
 #include "app_window.hpp"
 #include "key_mouse.hpp"
+#include "rt_file.hpp"
+#include "rt_parser.hpp"
 
 void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
 
@@ -20,9 +22,22 @@ bool AppWindow::running = true;
 
 int main(int argc, char* argv[])
 {
-	(void)argc;
-	(void)argv;
-
+	RT_File rt_file;
+	RT_Parser rt_parser(rt_file);
+	switch (argc)
+	{
+	case 1:
+		break;
+	case 2:
+		if (!rt_parser.open(argv[1]) || !rt_parser.read())
+			return EXIT_FAILURE;
+		break;
+	default:
+		Logger::log(ERROR, "Wrong number of arguments");
+		return EXIT_FAILURE;
+		break;
+	}
+	
 	#ifdef CUDA_AVAILABLE_AT_COMPILE_TIME
 		printCUDAInfo();	
 	#else

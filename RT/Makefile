@@ -190,8 +190,8 @@ SIMD := -msse4.1
 # SIMD :=
 CXX_DEBUGINFO := -g
 NVCC_DEBUGINFO := $(if $(CXX_DEBUGINFO), -g -G)
-CXXFLAGS := -O2 $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
-NVCCFLAGS := -O2 -MMD -MP -rdc=true $(LOGLEVEL)
+CXXFLAGS := -O0 $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
+NVCCFLAGS := -O0 -MMD -MP -rdc=true $(LOGLEVEL)
 
 # ===== Target =====
 NAME := rt
