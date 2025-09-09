@@ -9,7 +9,7 @@
 			"type": "cppdbg",
 			"request": "launch",
 			"program": "${workspaceRoot}/rt",
-			"args": ["./files.rt/room.rt"],
+			"args": ["${workspaceRoot}/files.rt/room.rt"],
 			"stopAtEntry": false,
 			"cwd": "${workspaceRoot}",
 			"environment": [],
