@@ -19,9 +19,6 @@ public:
 	bool open(std::string);
 	bool read();
 
-	static std::vector<float> getOneFlat(std::stringstream&);
-	static std::vector<float> getThreeFlat(std::stringstream&);
-
 	static bool createCamera(std::stringstream&, RT_Parser&);
 
 	static bool createAmbianceLight(std::stringstream&, RT_Parser&);

@@ -48,6 +48,12 @@ KEY_MOUSE_CPP :=	key.cpp \
 					mouse.cpp
 KEY_MOUSE_SRC := $(addprefix $(KEY_MOUSE_DIR)/, $(KEY_MOUSE_CPP))
 
+# ===== Utils =====
+UTILS_DIR := utils
+UTILS_CPP :=	string.cpp \
+				stringstream.cpp
+UTILS_SRC := $(addprefix $(UTILS_DIR)/, $(UTILS_CPP))
+
 # ===== Math =====
 MATH_DIR := math
 MATH_CPP := vector3.cpp \
@@ -115,6 +121,7 @@ SRC_DIR := ./src
 SRC :=	$(MAIN_FILE) \
 		$(INFO_SRC) \
 		$(KEY_MOUSE_SRC) \
+		$(UTILS_SRC) \
 		$(MATH_SRC) \
 		$(WIN_SRC) \
 		$(MENU_SRC) \

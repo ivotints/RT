@@ -1,8 +1,8 @@
 #include <cstdio>
 #include <fstream>
 #include <sstream>
-#include <algorithm>
 #include "rt_parser.hpp"
+#include "utils.hpp"
 #include "logger.hpp"
 #include "camera.hpp"
 #include "light.hpp"
@@ -38,81 +38,27 @@ bool RT_Parser::read() {
 
 	while (std::getline(this->file, line)) {
 		Logger::log(DEBUG, "Line", line.c_str());
-		std::replace(line.begin(), line.end(), '\a', ' ');
-		std::replace(line.begin(), line.end(), '\b', ' ');
-		std::replace(line.begin(), line.end(), '\t', ' ');
-		std::replace(line.begin(), line.end(), '\v', ' ');
-		std::replace(line.begin(), line.end(), '\f', ' ');
+		space(line);
+		trim(line);
+		Logger::log(DEBUG, "Line (space & trim)", line.c_str());
 		
 		std::stringstream line_s(line);
 		std::getline(line_s, word, ' ');
+		trim(word);
 		if (word.empty() || word == "#")
 			continue;
 		Func = this->map_str_f[word];
-		if ( Func && Func(line_s, *this))
-			Logger::log(DEBUG, "Object type", word.c_str());
-		else {
-			Logger::log(ERROR, "Object type not found", word.c_str());
+		Logger::log(DEBUG, "Oject type is", word.c_str());
+		if ( !Func ) {
+			Logger::log(ERROR, "Object function not found");
+			return false;
+		}
+		if ( !Func(line_s, *this) ) {
+			Logger::log(ERROR, "Object bad format");
 			return false;
 		}
 	}
 	return true;
-}
-
-std::vector<float> RT_Parser::getOneFlat(std::stringstream& line_s) {
-	std::vector<float> arr;
-	std::string word;
-	std::stringstream word_s;
-	float f;
-	std::getline(line_s, word, ' ');
-	if (word.empty())
-		return arr;
-	word_s << word;
-	word_s >> f;
-	if (!word_s.eof())
-		return arr;
-	arr.push_back(f);
-	return arr;
-}
-
-std::vector<float> RT_Parser::getThreeFlat(std::stringstream& line_s) {
-	std::vector<float> arr;
-	std::string word;
-	std::stringstream word_s;
-	float f;
-	std::getline(line_s, word, ',');
-	if (word.empty())
-		return arr;
-	word_s << word;
-	word_s >> f;
-	if (!word_s.eof())
-		return arr;
-	arr.push_back(f);
-
-	std::getline(line_s, word, ',');
-	if (word.empty())
-		return arr;
-	word_s.clear();
-	word_s << word;
-	word_s >> f;
-	if (!word_s.eof()) {
-		arr.clear();
-		return arr;
-	}
-	arr.push_back(f);
-
-	std::getline(line_s, word, ' ');
-	if (word.empty())
-		return arr;
-	word_s.clear();
-	word_s << word;
-	word_s >> f;
-	if (!word_s.eof()) {
-		arr.clear();
-		return arr;
-	}
-	arr.push_back(f);
-	return arr;
 }
 
 bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
@@ -120,7 +66,7 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	Camera* p_element = new Camera();
 
 	// get coordinates
-	std::vector<float> arr = RT_Parser::getThreeFlat(line_s);
+	std::vector<float> arr = getThreeFlat(line_s);
 	if (arr.size() != 3) {
 		delete p_element;
 		return false;
@@ -129,7 +75,7 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	arr.clear();
 
 	// get direction vector
-	arr = RT_Parser::getThreeFlat(line_s);
+	arr = getThreeFlat(line_s);
 	if (arr.size() != 3) {
 		delete p_element;
 		return false;
@@ -139,7 +85,7 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	p_element->basis = tmp_basis;
 	arr.clear();
 
-	arr = RT_Parser::getOneFlat(line_s);
+	arr = getOneFlat(line_s);
 	if (arr.size() != 1) {
 		delete p_element;
 		return false;

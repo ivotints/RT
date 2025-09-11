@@ -1,5 +1,6 @@
 {
 	"extensions.ignoreRecommendations": true,
+	"C_Cpp.autoAddFileAssociations": false,
 	"C_Cpp.default.includePath": [
 		"${workspaceRoot}/include",
 		"${workspaceRoot}/external/SDL2/include",

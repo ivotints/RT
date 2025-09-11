@@ -13,5 +13,9 @@
 			"name": "Experiment",
 			"path": "./Experiment"
 		}
-	]
+	],
+	"settings": {
+		"extensions.ignoreRecommendations": true,
+		"C_Cpp.autoAddFileAssociations": false
+	}
 }

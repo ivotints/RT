@@ -3,5 +3,6 @@
 	"editor.insertSpaces": false,
 	"editor.detectIndentation": false,
 	"editor.tabSize": 4,
-	"workbench.editor.languageDetection": false
+	"workbench.editor.languageDetection": false,
+	"C_Cpp.autoAddFileAssociations": false
 }
