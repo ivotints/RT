@@ -13,12 +13,14 @@ bool RT_Parser::createAmbianceLight(std::stringstream& line_s, RT_Parser& parser
 	Logger::log(DEBUG, "Create ambiance light");
 	AmbianceLight* p_element = new AmbianceLight();
 
+	// Get ratio
 	p_element->ratio = getFlat(line_s);
 	if (p_element->ratio == NAN) {
 		delete p_element;
 		return false;
 	}
 
+	// Get color
 	if (!getColor(p_element->color, line_s)) {
 		delete p_element;
 		return false;
@@ -51,7 +53,7 @@ bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) 
 		return false;
 	}
 
-	// get color
+	// Get color
 	if (!getColor(p_element->color, line_s)) {
 		delete p_element;
 		return false;
@@ -83,14 +85,14 @@ bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser
 		return false;
 	}
 
-		// Get ratio
+	// Get ratio
 	p_element->ratio = getFlat(line_s);
 	if (p_element->ratio == NAN) {
 		delete p_element;
 		return false;
 	}
 
-	// get color
+	// Get color
 	if (!getColor(p_element->color, line_s)) {
 		delete p_element;
 		return false;

@@ -31,5 +31,5 @@ public:
 	static bool createConeShape(std::stringstream&, RT_Parser&);
 	static bool createCubeShape(std::stringstream&, RT_Parser&);
 	static bool createPyramidShape(std::stringstream&, RT_Parser&);
-	static bool createHemisphereShape(std::stringstream&, RT_Parser&);
+	static bool createHalfSphereShape(std::stringstream&, RT_Parser&);
 };

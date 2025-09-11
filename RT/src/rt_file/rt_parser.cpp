@@ -20,7 +20,7 @@ RT_Parser::RT_Parser(RT_File& _rt_file) : rt_file(_rt_file)
 	this->map_str_f["co"] = &RT_Parser::createConeShape;
 	this->map_str_f["cu"] = &RT_Parser::createCubeShape;
 	this->map_str_f["py"] = &RT_Parser::createPyramidShape;
-	this->map_str_f["hs"] = &RT_Parser::createHemisphereShape;
+	this->map_str_f["hs"] = &RT_Parser::createHalfSphereShape;
 }
 
 RT_Parser::~RT_Parser()

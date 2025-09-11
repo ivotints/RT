@@ -90,7 +90,8 @@ COLOR_CPP :=	color.cpp
 COLOR_SRC := $(addprefix $(COLOR_DIR)/, $(COLOR_CPP))
 ## ===== Object =====
 OBJECT_DIR := $(GRATH_DIR)/object
-OBJECT_CPP :=	object.cpp
+OBJECT_CPP :=	object.cpp \
+				material.cpp
 OBJECT_SRC := $(addprefix $(OBJECT_DIR)/, $(OBJECT_CPP))
 ## ===== Camera =====
 CAMERA_DIR := $(GRATH_DIR)/camera
@@ -98,7 +99,10 @@ CAMERA_CPP :=	camera.cpp
 CAMERA_SRC := $(addprefix $(CAMERA_DIR)/, $(CAMERA_CPP))
 ## ===== Shape =====
 SHAPE_DIR := $(GRATH_DIR)/shape
-SHAPE_CPP :=	shape.cpp
+SHAPE_CPP :=	shape.cpp \
+				plane.cpp \
+				sphere.cpp \
+				cylinder.cpp
 SHAPE_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
 ## ===== Light =====
 LIGHT_DIR := $(GRATH_DIR)/light
