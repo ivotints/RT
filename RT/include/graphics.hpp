@@ -15,19 +15,20 @@
 #define BACKGROUND_IMG "./assets/_bg_2.png"
 #define BACKGROUND_COLOR 0x7F7F7FFF
 
+#define R 3
+#define G 2
+#define B 1
+#define A 0
+
 union RGBA
 {
 	Uint8 ABGR_4[4];
-	int RGBA;
-};
-
-union Coordinates
-{
 	struct
 	{
-		float x;
-		float y;
-		float z;
-	};
-	float xyz[3];
+		Uint8 a;
+		Uint8 r;
+		Uint8 g;
+		Uint8 b;
+	} ;
+	Uint32 RGBA;
 };

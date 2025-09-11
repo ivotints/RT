@@ -1,9 +1,13 @@
 #pragma once
 
-class Light
+#include "object.hpp"
+
+class Light : public Object
 {
 private:
 public:
+	float ratio = 0.f;
+	
 	Light();
-	~Light();
+	virtual ~Light();
 };

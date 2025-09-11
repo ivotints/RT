@@ -10,15 +10,17 @@ public:
 	Vector3 i;
 	Vector3 j;
 	Vector3 k;
-	Coordinates coord;
-	Coordinates w_coord;
-	Coordinates c_coord;
+	Vector3 coord;
+	Vector3 w_coord;
+	Vector3 c_coord;
 
 	Basis();
 	Basis(float, float, float);
 	Basis(Vector3&);
+	Basis(Vector3);
 	Basis(Vector3&, float, float, float);
 	~Basis();
 
+	void create(Vector3&);
 	void rotate(Vector3&, float);
 };

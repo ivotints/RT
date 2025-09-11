@@ -84,6 +84,10 @@ MENU_SRC := $(addprefix $(MENU_DIR)/, $(MENU_CPP))
 BASIS_DIR := $(GRATH_DIR)/basis
 BASIS_CPP :=	basis.cpp
 BASIS_SRC := $(addprefix $(BASIS_DIR)/, $(BASIS_CPP))
+## ===== Color =====
+COLOR_DIR := $(GRATH_DIR)/color
+COLOR_CPP :=	color.cpp
+COLOR_SRC := $(addprefix $(COLOR_DIR)/, $(COLOR_CPP))
 ## ===== Object =====
 OBJECT_DIR := $(GRATH_DIR)/object
 OBJECT_CPP :=	object.cpp
@@ -98,13 +102,20 @@ SHAPE_CPP :=	shape.cpp
 SHAPE_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
 ## ===== Light =====
 LIGHT_DIR := $(GRATH_DIR)/light
-LIGHT_CPP :=	light.cpp
-LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_SRC))
+LIGHT_CPP :=	light.cpp \
+				ambiance_light.cpp \
+				direct_light.cpp \
+				parallel_light.cpp
+LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_CPP))
 
 ## ===== RT file =====
 RT_FILE_DIR := /rt_file
 RT_FILE_CPP :=	rt_file.cpp \
-				rt_parser.cpp
+				rt_parser.cpp \
+				rt_parser_utils.cpp \
+				rt_parser_camera_plane.cpp \
+				rt_parser_light.cpp \
+				rt_parser_shape.cpp
 RT_FILE_SRC := $(addprefix $(RT_FILE_DIR)/, $(RT_FILE_CPP))
 
 # ===== OBJ parser =====
@@ -126,6 +137,7 @@ SRC :=	$(MAIN_FILE) \
 		$(WIN_SRC) \
 		$(MENU_SRC) \
 		$(BASIS_SRC) \
+		$(COLOR_SRC) \
 		$(OBJECT_SRC) \
 		$(CAMERA_SRC) \
 		$(SHAPE_SRC) \

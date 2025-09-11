@@ -14,6 +14,13 @@ RT_Parser::RT_Parser(RT_File& _rt_file) : rt_file(_rt_file)
 	this->map_str_f["A"] = &RT_Parser::createAmbianceLight;
 	this->map_str_f["L"] = &RT_Parser::createDirectLight;
 	this->map_str_f["PL"] = &RT_Parser::createParallelLight;
+	this->map_str_f["pl"] = &RT_Parser::createPlane;
+	this->map_str_f["sp"] = &RT_Parser::createSphereShape;
+	this->map_str_f["cy"] = &RT_Parser::createCylinderShape;
+	this->map_str_f["co"] = &RT_Parser::createConeShape;
+	this->map_str_f["cu"] = &RT_Parser::createCubeShape;
+	this->map_str_f["py"] = &RT_Parser::createPyramidShape;
+	this->map_str_f["hs"] = &RT_Parser::createHemisphereShape;
 }
 
 RT_Parser::~RT_Parser()
@@ -58,67 +65,5 @@ bool RT_Parser::read() {
 			return false;
 		}
 	}
-	return true;
-}
-
-bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
-	Logger::log(DEBUG, "Create camera object");
-	Camera* p_element = new Camera();
-
-	// get coordinates
-	std::vector<float> arr = getThreeFlat(line_s);
-	if (arr.size() != 3) {
-		delete p_element;
-		return false;
-	}
-	std::copy(arr.begin(), arr.end(), p_element->coord.xyz);
-	arr.clear();
-
-	// get direction vector
-	arr = getThreeFlat(line_s);
-	if (arr.size() != 3) {
-		delete p_element;
-		return false;
-	}
-	Vector3 v3(arr[0], arr[1], arr[2]);
-	Basis tmp_basis(v3);
-	p_element->basis = tmp_basis;
-	arr.clear();
-
-	arr = getOneFlat(line_s);
-	if (arr.size() != 1) {
-		delete p_element;
-		return false;
-	}
-	p_element->angle = arr[0];
-	arr.clear();
-
-	if (!line_s.eof()) {
-		delete p_element;
-		return false;
-	}
-
-	parser.rt_file.objects.push_back(p_element);
-	return true;
-}
-
-bool RT_Parser::createAmbianceLight(std::stringstream& line_s, RT_Parser& parser) {
-	Logger::log(DEBUG, "Create ambiance light");
-	(void)line_s;
-	(void)parser;
-	return true;
-}
-
-bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) {
-	Logger::log(DEBUG, "Create direct light");
-	(void)line_s;
-	(void)parser;
-	return true;
-}
-
-bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser) {
-	Logger::log(DEBUG, "Create parallel light");
-	(void)line_s;
-	(void)parser;
 	return true;
 }

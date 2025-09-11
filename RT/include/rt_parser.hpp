@@ -20,8 +20,16 @@ public:
 	bool read();
 
 	static bool createCamera(std::stringstream&, RT_Parser&);
+	static bool createPlane(std::stringstream&, RT_Parser&);
 
 	static bool createAmbianceLight(std::stringstream&, RT_Parser&);
 	static bool createDirectLight(std::stringstream&, RT_Parser&);
 	static bool createParallelLight(std::stringstream&, RT_Parser&);
+
+	static bool createSphereShape(std::stringstream&, RT_Parser&);
+	static bool createCylinderShape(std::stringstream&, RT_Parser&);
+	static bool createConeShape(std::stringstream&, RT_Parser&);
+	static bool createCubeShape(std::stringstream&, RT_Parser&);
+	static bool createPyramidShape(std::stringstream&, RT_Parser&);
+	static bool createHemisphereShape(std::stringstream&, RT_Parser&);
 };
