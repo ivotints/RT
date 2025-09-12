@@ -15,20 +15,35 @@
 #define BACKGROUND_IMG "./assets/_bg_2.png"
 #define BACKGROUND_COLOR 0x7F7F7FFF
 
-#define R 3
-#define G 2
-#define B 1
-#define A 0
+// #define RGB_R 0
+// #define RGB_G 1
+// #define RGB_B 2
 
-union RGBA
+// struct alignas(16) RGB8
+// {
+// 	union {
+// 		Uint8 rgb_m3[3];
+// 		struct { Uint8 r, g, b; };
+// 	};
+
+// 	RGB8() : r(0), g(0), b(0) {}
+// 	RGB8(float _r, float _g, float _b)
+// 		: r(_r), g(_g), b(_b) {}
+// };
+
+#define RGBA_R 0
+#define RGBA_G 8
+#define RGBA_B 16
+#define RGBA_A 24
+
+struct alignas(16) RGBA8
 {
-	Uint8 ABGR_4[4];
-	struct
-	{
-		Uint8 a;
-		Uint8 r;
-		Uint8 g;
-		Uint8 b;
-	} ;
-	Uint32 RGBA;
+	union {
+		struct { Uint8 a, b, g, r; };
+		Uint32 rgba;
+	};
+
+	RGBA8() : a(1.f), b(0.f), g(0.f), r(0.f) {}
+	RGBA8(float _r, float _g, float _b, float _a = 1.0f)
+		: a(_a), b(_b), g(_g), r(_r) {}
 };

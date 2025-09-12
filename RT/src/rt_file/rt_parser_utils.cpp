@@ -30,7 +30,7 @@ bool getBasis(Basis& basis, std::stringstream& line_s) {
 	return true;
 }
 
-bool getColor(Color& color, std::stringstream& line_s) {
+bool getColor(RGBA8& color, std::stringstream& line_s) {
 	std::string word;
 	std::getline(line_s, word, ' ');
 	trim(word);
@@ -45,9 +45,9 @@ bool getColor(Color& color, std::stringstream& line_s) {
 		arr.clear();
 		if (!getN_T(arr, 3, word_s))
 			return false;
-		color = Color(arr[0], arr[1], arr[2], 0xFF);
+		color = RGBA8(arr[0], arr[1], arr[2], 0xFF);
 		return true;
 	}
-	color = Color(arr[0], arr[1], arr[2], arr[3]);
+	color = RGBA8(arr[0], arr[1], arr[2], arr[3]);
 	return true;
 }

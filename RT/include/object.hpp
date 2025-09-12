@@ -2,7 +2,7 @@
 
 #include "graphics.hpp"
 #include "basis.hpp"
-#include "color.hpp"
+
 #include "material.hpp"
 
 enum ObjectType { CAMERA = 0, PLANE = 10,
@@ -19,7 +19,7 @@ public:
 	Vector3 w_coord;
 	Vector3 c_coord;
 	Material* p_material = NULL;
-	Color color;
+	RGBA8 color;
 
 	Object();
 	virtual ~Object();

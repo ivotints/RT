@@ -16,10 +16,10 @@ Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer
 	p_parent(_p_parent), title(_title), p_renderer(_p_renderer), rect(_rect), flags(_flags), F(_F)
 {
 	Logger::log(DEBUG, "Create Menu", _title);
-	RGBA f_color;
-	f_color.RGBA = MENU_FONT_COLOR;
+	RGBA8 f_color;
+	f_color.rgba = MENU_FONT_COLOR;
 	this->p_texture_text = this->createTextTexture(p_font, f_color);
-	f_color.RGBA = MENU_FONT_COLOR_CLICK;
+	f_color.rgba = MENU_FONT_COLOR_CLICK;
 	this->p_texture_select_text = this->createTextTexture(p_font, f_color);
 	if(this->checkFlag(FLAG_MENU_HORIZONTAL))
 		this->createTextures();
@@ -39,15 +39,15 @@ Menu::~Menu()
 }
 
 bool Menu::createTextures() {
-	RGBA bg_color;
-	bg_color.RGBA = MENU_BG_COLOR;
+	RGBA8 bg_color;
+	bg_color.rgba = MENU_BG_COLOR;
 	this->p_texture = this->createTexture(this->p_texture_text, bg_color);
-	bg_color.RGBA = MENU_BG_COLOR_CLICK;
+	bg_color.rgba = MENU_BG_COLOR_CLICK;
 	this->p_texture_select = this->createTexture(this->p_texture_select_text, bg_color);
 	return true;
 }
 
-SDL_Texture* Menu::createTexture(SDL_Texture* _p_text_texture, RGBA& bg_color) {
+SDL_Texture* Menu::createTexture(SDL_Texture* _p_text_texture, RGBA8& bg_color) {
 	SDL_Texture* _p_texture;
 
 	// Create render target texture once (same size as menu bar)
@@ -69,7 +69,7 @@ SDL_Texture* Menu::createTexture(SDL_Texture* _p_text_texture, RGBA& bg_color) {
 	SDL_SetRenderTarget(p_renderer, _p_texture);
 	// Clear it with transparent background
 	// SDL_SetRenderDrawBlendMode(p_renderer, SDL_BLENDMODE_NONE);
-	SDL_SetRenderDrawColor( p_renderer, bg_color.ABGR_4[3], bg_color.ABGR_4[2], bg_color.ABGR_4[1], bg_color.ABGR_4[0] );
+	SDL_SetRenderDrawColor( p_renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a );
 	SDL_RenderFillRect(p_renderer, nullptr);
 	
 	// Draw text items into this->p_texture
@@ -83,11 +83,11 @@ SDL_Texture* Menu::createTexture(SDL_Texture* _p_text_texture, RGBA& bg_color) {
 	return _p_texture;
 }
 
-SDL_Texture* Menu::createTextTexture(TTF_Font* p_font, RGBA& f_color) {
+SDL_Texture* Menu::createTextTexture(TTF_Font* p_font, RGBA8& f_color) {
 	SDL_Texture* _p_texture;
 
 	// Render text into a surface (CPU memory)
-	SDL_Color color = { f_color.ABGR_4[3], f_color.ABGR_4[2], f_color.ABGR_4[1], f_color.ABGR_4[0] };
+	SDL_Color color = { f_color.r, f_color.g, f_color.b, f_color.a };
 	SDL_Surface* p_surface = TTF_RenderText_Solid(p_font, this->title.c_str(), color);
 	if (!p_surface) {
 		Logger::log(ERROR, "TTF_RenderText_Solid", SDL_GetError());

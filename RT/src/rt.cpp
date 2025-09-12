@@ -217,8 +217,8 @@ int main(int argc, char* argv[])
 	SDL_Event e;
 	// int tick = 0;
 
-	RGBA _color;
-	_color.RGBA = BACKGROUND_COLOR;
+	RGBA8 _color;
+	_color.rgba = BACKGROUND_COLOR;
 	while (AppWindow::running) {
 		while (SDL_PollEvent(&e)) {
 			switch (e.type)
@@ -238,7 +238,7 @@ int main(int argc, char* argv[])
 		}
 
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
-		SDL_SetRenderDrawColor(appWin.p_renderer, _color.ABGR_4[3], _color.ABGR_4[2], _color.ABGR_4[1], _color.ABGR_4[0]);
+		SDL_SetRenderDrawColor(appWin.p_renderer, _color.r, _color.g, _color.b, _color.a);
         SDL_RenderClear(appWin.p_renderer);
 		if (appWin.p_background) {
 			// int w, h;
