@@ -43,10 +43,10 @@ Grayscale (0..1)
 
 ⚠️ Typically binary, but grayscale is used for dirt, rust, or blends.
 
-Roughness
 --------------------------------------------------------------------------
 
-#3 Grayscale (0..1)
+#3 Roughness
+Grayscale (0..1)
 
 0 → Perfectly smooth (sharp mirror reflection).
 
@@ -109,25 +109,16 @@ Sheen → cloth/fabric fresnel effect.
 Transmission → thin translucency (glass, thin plastic).
 */
 
-// struct alignas(16) material_RGB {
-// 	union {
-// 		float rgb[3];
-// 		struct { float r, g, b; };
-// 	};
+#include "texture.hpp"
 
-// 	material_RGB() : r(0), g(0), b(0) {}
-// 	material_RGB(float _r, float _g, float _b)
-// 		: r(_r), g(_g), b(_b) {}
-// };
-
-struct alignas(16) material_RGBA {
+struct alignas(16) ColorRGBA {
 	union {
 		float rgba_4[4];
 		struct { float r, g, b, a; };
 	};
 
-	material_RGBA() : r(0), g(0), b(0), a(1.0f) {}
-	material_RGBA(float _r, float _g, float _b, float _a = 1.0f)
+	ColorRGBA() : r(0), g(0), b(0), a(1.0f) {}
+	ColorRGBA(float _r, float _g, float _b, float _a = 1.0f)
 		: r(_r), g(_g), b(_b), a(_a) {}
 };
 
@@ -135,16 +126,31 @@ class Material
 {
 private:
 public:
-	material_RGBA albedo;
-	float normal;
-	float roughness;
-	float metalness;
-	float specular;
-	float height;
-	float opacity;
-	float ambient_occlusion;
-	float refraction;
-	float emissive;
+	ColorRGBA albedo {1.f,1.f,1.f,1.f};	// linear RGB, a = opacity optionally;
+	ColorRGBA emissive {0.f,0.f,0.f,1.f};
+	
+	float metalness	= 0.f;	// [0..1]
+	float roughness	= .5f;	// [0..1]
+	float opacity	= 1.f;	// [0..1]
+	float ao		= 1.f;	// Ambient Occlusion multiplier [0..1]
+	
+	float ior		= 1.f;	// index of refraction (1.0 = air), typical glass ~1.5
+	float height	= 0.f;	// displacement / parallax scale
+	float padding0	= 0.f;
+	float padding1	= 0.f;
+	
+	// Texture maps (nullptr if not used)
+	Texture* albedoMap		= nullptr;
+	Texture* emissiveMap	= nullptr;
+
+	Texture* metalnessMap	= nullptr;
+	Texture* roughnessMap	= nullptr;
+	Texture* opacityMap		= nullptr;
+	Texture* aoMap			= nullptr;
+	
+	Texture* iorMap			= nullptr;
+	Texture* heightMap		= nullptr;
+	Texture* normalMap		= nullptr;
 
 	Material();
 	~Material();

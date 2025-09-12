@@ -52,7 +52,7 @@ bool RT_Parser::read() {
 		std::stringstream line_s(line);
 		std::getline(line_s, word, ' ');
 		trim(word);
-		if (word.empty() || word == "#")
+		if (word.empty() || word[0] == '#')
 			continue;
 		Func = this->map_str_f[word];
 		Logger::log(DEBUG, "Oject type is", word.c_str());

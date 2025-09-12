@@ -1,4 +1,54 @@
-# M	 0.25
+##### Identifiers for compatibility with miniRT files #####
+
+# C		Camera
+# C		coordinates	normal	angle
+# C		-14,5,0		-1,0,0	70
+
+# A		Ambiance light
+# A		ratio	color
+# A		0.2		255,155,55
+
+# L		Direct light
+# L		coordinates ratio	color
+# L		-10,7,0		0.3		255,255,255
+
+# pl	Plane
+# pl	point	normal	color
+# pl	0,10,0	0,0,0	128,0,0
+
+# sp	Sphere
+# sp	coordinates	diameter	color
+# sp	-1,1,0		1.2			125,25,25
+
+# cy	Cylinder
+# cy	coordinates normal	height	diameter	color
+# cy	-2,0,-5		0,0,0	2.8		20			140,140,140
+
+##### add identifiers for RT files #####
+
+# PL	Parallel light
+# PL	10,5,0 0,-1,0 0.6 255,255,255
+# PL	10,5,0 0,-1,0 0.6 255,255,255
+
+# T		Texture
+# T		name	file_path
+# T		Wall	./textures/wall.bmp
+
+# MC	Material Constant
+# MC	name	albedo			emissive	metalness	roughness	opacity	ao	ior height
+# MC	Gold	1,0.8,0.1,1		0,0,0		1			0.2			1		1	1	0
+
+# MT	Material Texture
+# MT	name	texture
+# MT	Wall	Wall
+
+# _sp_	Sphere
+# _sp_	coordinates normal		diameter	material
+# _sp_	-1,1,0		0.2,0.5,0	1.2			Gold
+
+# _cy_	Cylinder
+# _cy_	coordinates normal	height	diameter	material
+# _cy_	-2,0,-5		0,0,0	2.8		20			Wall
 
 C	-14,5,0 -1,0,0	70
 
