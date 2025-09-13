@@ -168,7 +168,7 @@ DEPENDS := $(OBJS:.o=.d)
 LOCAL_LIB_DIR := ./lib
 
 # ===== SDL2 =====
-SDL2_NAME := libSDL2.a
+SDL2_NAME := libSDL3.a
 SDL2_DIR := ./external/SDL2
 SDL2_BUILD := $(SDL2_DIR)/build
 SDL2_INCLUDE := $(SDL2_DIR)/include
@@ -176,7 +176,7 @@ SDL2_LIB := $(SDL2_BUILD)/$(SDL2_NAME)
 SDL2_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL2_NAME)
 
 # ===== SDL2_IMAGE =====
-SDL2_IMAGE_NAME := libSDL2_image.a
+SDL2_IMAGE_NAME := libSDL3_image.a
 SDL2_IMAGE_DIR := ./external/SDL2_image
 SDL2_IMAGE_BUILD := $(SDL2_IMAGE_DIR)/build
 SDL2_IMAGE_INCLUDE := $(SDL2_IMAGE_DIR)/include
@@ -184,10 +184,10 @@ SDL2_IMAGE_LIB := $(SDL2_IMAGE_BUILD)/$(SDL2_IMAGE_NAME)
 SDL2_IMAGE_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL2_IMAGE_NAME)
 
 # ===== SDL2_TTF =====
-SDL2_TTF_NAME := libSDL2_ttf.a
+SDL2_TTF_NAME := libSDL3_ttf.a
 SDL2_TTF_DIR := ./external/SDL2_ttf
 SDL2_TTF_BUILD := $(SDL2_TTF_DIR)/build
-SDL2_TTF_INCLUDE := $(SDL2_TTF_DIR)
+SDL2_TTF_INCLUDE := $(SDL2_TTF_DIR)/include
 SDL2_TTF_LIB := $(SDL2_TTF_BUILD)/$(SDL2_TTF_NAME)
 SDL2_TTF_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL2_TTF_NAME)
 
@@ -237,25 +237,26 @@ $(SDL2_LOCAL_LIB):
 	@mkdir -p $(SDL2_BUILD) && cd $(SDL2_BUILD) && \
 	cmake .. -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
 	@cp $(SDL2_LIB) $(LOCAL_LIB_DIR)/
-	@rm -rf $(SDL2_BUILD)
+# 	@rm -rf $(SDL2_BUILD)
 
+# Build SDL2_image only if needed
 $(SDL2_IMAGE_LOCAL_LIB):
 	@echo "$(BLUE)🔨 Building SDL2_image ...$(RESET)"
 	@mkdir -p $(LOCAL_LIB_DIR)
 	@mkdir -p $(SDL2_IMAGE_BUILD) && cd $(SDL2_IMAGE_BUILD) && \
-	cmake .. -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
+	cmake .. -DSDL3_DIR=../../$(SDL2_BUILD) -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
 	@cp $(SDL2_IMAGE_LIB) $(LOCAL_LIB_DIR)/
-	@rm -rf $(SDL2_IMAGE_BUILD)
+# 	@rm -rf $(SDL2_IMAGE_BUILD)
 
-# Build SDL2_ttf only if needed (requared sudo apt-get install libsdl2-dev)
+# Build SDL2_ttf only if needed
 $(SDL2_TTF_LOCAL_LIB):
 	@echo "$(BLUE)🔨 Building SDL2_ttf ...$(RESET)"
 	@mkdir -p $(LOCAL_LIB_DIR)
 # 	@cd $(SDL2_TTF_DIR) && cmake -S . -B build && cmake --build build
 	@mkdir -p $(SDL2_TTF_BUILD) && cd $(SDL2_TTF_BUILD) && \
-	cmake .. -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
+	cmake .. -DSDL3_DIR=../../$(SDL2_BUILD) -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
 	@cp $(SDL2_TTF_LIB) $(LOCAL_LIB_DIR)/
-	@rm -rf $(SDL2_TTF_BUILD)
+# 	@rm -rf $(SDL2_TTF_BUILD)
 
 # $(LOCAL_LIB_SDL2_TTF):
 # 	@echo "$(GREEN)🗂️ Copying SDL2_ttf to local lib directory...$(RESET)"
