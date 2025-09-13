@@ -167,41 +167,41 @@ DEPENDS := $(OBJS:.o=.d)
 # ===== Local lib =====
 LOCAL_LIB_DIR := ./lib
 
-# ===== SDL2 =====
-SDL2_NAME := libSDL3.a
-SDL2_DIR := ./external/SDL2
-SDL2_BUILD := $(SDL2_DIR)/build
-SDL2_INCLUDE := $(SDL2_DIR)/include
-SDL2_LIB := $(SDL2_BUILD)/$(SDL2_NAME)
-SDL2_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL2_NAME)
+# ===== SDL =====
+SDL_NAME := libSDL3.a
+SDL_DIR := ./external/SDL
+SDL_BUILD := $(SDL_DIR)/build
+SDL_INCLUDE := $(SDL_DIR)/include
+SDL_LIB := $(SDL_BUILD)/$(SDL_NAME)
+SDL_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_NAME)
 
-# ===== SDL2_IMAGE =====
-SDL2_IMAGE_NAME := libSDL3_image.a
-SDL2_IMAGE_DIR := ./external/SDL2_image
-SDL2_IMAGE_BUILD := $(SDL2_IMAGE_DIR)/build
-SDL2_IMAGE_INCLUDE := $(SDL2_IMAGE_DIR)/include
-SDL2_IMAGE_LIB := $(SDL2_IMAGE_BUILD)/$(SDL2_IMAGE_NAME)
-SDL2_IMAGE_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL2_IMAGE_NAME)
+# ===== SDL_IMAGE =====
+SDL_IMAGE_NAME := libSDL3_image.a
+SDL_IMAGE_DIR := ./external/SDL_image
+SDL_IMAGE_BUILD := $(SDL_IMAGE_DIR)/build
+SDL_IMAGE_INCLUDE := $(SDL_IMAGE_DIR)/include
+SDL_IMAGE_LIB := $(SDL_IMAGE_BUILD)/$(SDL_IMAGE_NAME)
+SDL_IMAGE_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_IMAGE_NAME)
 
-# ===== SDL2_TTF =====
-SDL2_TTF_NAME := libSDL3_ttf.a
-SDL2_TTF_DIR := ./external/SDL2_ttf
-SDL2_TTF_BUILD := $(SDL2_TTF_DIR)/build
-SDL2_TTF_INCLUDE := $(SDL2_TTF_DIR)/include
-SDL2_TTF_LIB := $(SDL2_TTF_BUILD)/$(SDL2_TTF_NAME)
-SDL2_TTF_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL2_TTF_NAME)
+# ===== SDL_TTF =====
+SDL_TTF_NAME := libSDL3_ttf.a
+SDL_TTF_DIR := ./external/SDL_ttf
+SDL_TTF_BUILD := $(SDL_TTF_DIR)/build
+SDL_TTF_INCLUDE := $(SDL_TTF_DIR)/include
+SDL_TTF_LIB := $(SDL_TTF_BUILD)/$(SDL_TTF_NAME)
+SDL_TTF_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_TTF_NAME)
 
 # ===== Libraries =====
 LIB_DIRS := $(LOCAL_LIB_DIR)
 ifeq ($(HAVE_CUDA),1)
-	LIBS := -Xlinker -l:$(SDL2_NAME) -Xlinker -l:$(SDL2_IMAGE_NAME) -Xlinker -l:$(SDL2_TTF_NAME) -Xlinker -lfreetype -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
+	LIBS := -Xlinker -l:$(SDL_NAME) -Xlinker -l:$(SDL_IMAGE_NAME) -Xlinker -l:$(SDL_TTF_NAME) -Xlinker -lfreetype -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
 else
-	LIBS := -l:$(SDL2_NAME) -l:$(SDL2_IMAGE_NAME) -l:$(SDL2_TTF_NAME) -lfreetype -lm -ldl -lglfw
+	LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw
 endif
 
 # ===== Include paths =====
 INCLUDE_DIR := ./include
-INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL2_INCLUDE) $(SDL2_TTF_INCLUDE) $(SDL2_IMAGE_INCLUDE)
+INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL_INCLUDE) $(SDL_TTF_INCLUDE) $(SDL_IMAGE_INCLUDE)
 
 # ===== Compilers =====
 CXX := g++
@@ -228,41 +228,34 @@ else
 endif
 
 # Main target
-all: $(SDL2_LOCAL_LIB) $(SDL2_TTF_LOCAL_LIB) $(SDL2_IMAGE_LOCAL_LIB) $(NAME)
+all: $(SDL_LOCAL_LIB) $(SDL_TTF_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB) $(NAME)
 
-# Build SDL2 only if needed
-$(SDL2_LOCAL_LIB):
-	@echo "$(BLUE)🔨 Building SDL2 ...$(RESET)"
+# Build SDL only if needed
+$(SDL_LOCAL_LIB):
+	@echo "$(BLUE)🔨 Building SDL ...$(RESET)"
 	@mkdir -p $(LOCAL_LIB_DIR)
-	@mkdir -p $(SDL2_BUILD) && cd $(SDL2_BUILD) && \
+	@mkdir -p $(SDL_BUILD) && cd $(SDL_BUILD) && \
 	cmake .. -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
-	@cp $(SDL2_LIB) $(LOCAL_LIB_DIR)/
-# 	@rm -rf $(SDL2_BUILD)
+	@cp $(SDL_LIB) $(LOCAL_LIB_DIR)/
+# 	@rm -rf $(SDL_BUILD)
 
-# Build SDL2_image only if needed
-$(SDL2_IMAGE_LOCAL_LIB):
-	@echo "$(BLUE)🔨 Building SDL2_image ...$(RESET)"
+# Build SDL_image only if needed
+$(SDL_IMAGE_LOCAL_LIB):
+	@echo "$(BLUE)🔨 Building SDL_image ...$(RESET)"
 	@mkdir -p $(LOCAL_LIB_DIR)
-	@mkdir -p $(SDL2_IMAGE_BUILD) && cd $(SDL2_IMAGE_BUILD) && \
-	cmake .. -DSDL3_DIR=../../$(SDL2_BUILD) -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
-	@cp $(SDL2_IMAGE_LIB) $(LOCAL_LIB_DIR)/
-# 	@rm -rf $(SDL2_IMAGE_BUILD)
+	@mkdir -p $(SDL_IMAGE_BUILD) && cd $(SDL_IMAGE_BUILD) && \
+	cmake .. -DSDL3_DIR=../../$(SDL_BUILD) -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
+	@cp $(SDL_IMAGE_LIB) $(LOCAL_LIB_DIR)/
+# 	@rm -rf $(SDL_IMAGE_BUILD)
 
-# Build SDL2_ttf only if needed
-$(SDL2_TTF_LOCAL_LIB):
-	@echo "$(BLUE)🔨 Building SDL2_ttf ...$(RESET)"
+# Build SDL_ttf only if needed
+$(SDL_TTF_LOCAL_LIB):
+	@echo "$(BLUE)🔨 Building SDL_ttf ...$(RESET)"
 	@mkdir -p $(LOCAL_LIB_DIR)
-# 	@cd $(SDL2_TTF_DIR) && cmake -S . -B build && cmake --build build
-	@mkdir -p $(SDL2_TTF_BUILD) && cd $(SDL2_TTF_BUILD) && \
-	cmake .. -DSDL3_DIR=../../$(SDL2_BUILD) -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
-	@cp $(SDL2_TTF_LIB) $(LOCAL_LIB_DIR)/
-# 	@rm -rf $(SDL2_TTF_BUILD)
-
-# $(LOCAL_LIB_SDL2_TTF):
-# 	@echo "$(GREEN)🗂️ Copying SDL2_ttf to local lib directory...$(RESET)"
-# 	@mkdir -p $(LOCAL_LIB_DIR)
-# 	cp $(SDL2_TTF_BUILD)/$(SDL2_TTF_FULL_NAME) $(LOCAL_LIB_DIR)/
-# 	cd $(LOCAL_LIB_DIR) && ln -sf $(SDL2_TTF_FULL_NAME) $(SDL2_TTF_NAME).0
+	@mkdir -p $(SDL_TTF_BUILD) && cd $(SDL_TTF_BUILD) && \
+	cmake .. -DSDL3_DIR=../../$(SDL_BUILD) -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
+	@cp $(SDL_TTF_LIB) $(LOCAL_LIB_DIR)/
+# 	@rm -rf $(SDL_TTF_BUILD)
 
 # Link program
 $(NAME): $(OBJS)
@@ -295,9 +288,9 @@ clean:
 fclean: clean
 	rm -f $(NAME)
 # 	rm -rf $(LOCAL_LIB_DIR)
-	rm -rf $(SDL2_BUILD)
-	rm -rf $(SDL2_TTF_BUILD)
-	rm -rf $(SDL2_IMAGE_BUILD)
+	rm -rf $(SDL_BUILD)
+	rm -rf $(SDL_TTF_BUILD)
+	rm -rf $(SDL_IMAGE_BUILD)
 
 re: fclean all
 
