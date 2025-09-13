@@ -17,7 +17,7 @@ public:
 	SDL_Texture* p_background = nullptr;
 	MainMenu main_menu;
 	
-	AppWindow(const char* = "RT", int = WIDTH, int = HEIGHT, Uint32 = SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE );
+	AppWindow(const char* = "RT", int = WIDTH, int = HEIGHT, Uint32 = SDL_WINDOW_RESIZABLE );
 	~AppWindow();
 
 	bool init();

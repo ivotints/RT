@@ -13,14 +13,14 @@ public:
 	~MainMenu();
 
 	bool init(AppWindow*);
-	bool initFile(SDL_Renderer*, SDL_Rect&, TTF_Font*);
-	bool initSettings(SDL_Renderer*, SDL_Rect&, TTF_Font*);
-	bool initHelp(SDL_Renderer*, SDL_Rect&, TTF_Font*);
+	bool initFile(SDL_Renderer*, SDL_FRect&, TTF_Font*);
+	bool initSettings(SDL_Renderer*, SDL_FRect&, TTF_Font*);
+	bool initHelp(SDL_Renderer*, SDL_FRect&, TTF_Font*);
 
 	void draw();
 	void hide();
 	bool isVisible();
-	void click(SDL_Point*);
+	void click(SDL_FPoint*);
 	void toggling();
 	void reset();
 };

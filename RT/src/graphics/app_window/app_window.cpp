@@ -1,4 +1,3 @@
-#include "SDL_ttf.h"
 #include "logger.hpp"
 #include "graphics.hpp"
 #include "app_window.hpp"
@@ -18,23 +17,11 @@ AppWindow::~AppWindow() {
 }
 
 bool AppWindow::init() {
-	// Create window
-	this->p_window = SDL_CreateWindow( this->title,
-		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-		this->w, this->h, flags );
-	// Make sure creating the window succeeded
-	if ( !this->p_window ) {
+
+	if (!SDL_CreateWindowAndRenderer("Hello World", this->w, this->h, flags, &this->p_window, &this->p_renderer)) {
 		Logger::log(ERROR, "SDL reate window", SDL_GetError());
 		return false;
-	} else
-		Logger::log(DEBUG, "SDL create window");
-	
-	this->p_renderer = SDL_CreateRenderer( this->p_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC );
-	if (!this->p_renderer) {
-		Logger::log(ERROR, "SDL create renderer", SDL_GetError());
-		return false;
-	} else
-		Logger::log(DEBUG, "SDL rreate renderer");
-
+	}
+	Logger::log(DEBUG, "SDL create windoe and renderer");
 	return true;
 }

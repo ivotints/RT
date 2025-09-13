@@ -36,11 +36,11 @@ private:
 	const std::string title;
 	std::vector<Menu*> menu;
 	SDL_Renderer* p_renderer = nullptr;
-	SDL_Rect rect;
+	SDL_FRect frect;
 	SDL_Texture* p_texture = nullptr;
 	SDL_Texture* p_texture_select = nullptr;
 	
-	SDL_Rect text_rect;
+	SDL_FRect text_frect;
 	SDL_Texture* p_texture_text = nullptr;
 	SDL_Texture* p_texture_select_text = nullptr;
 	
@@ -49,7 +49,7 @@ private:
 public:
 
 	Menu();
-	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_Rect, TTF_Font*, Uint8, bool (*)(void*) = nullptr);
+	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_FRect, TTF_Font*, Uint8, bool (*)(void*) = nullptr);
 	~Menu();
 
 	SDL_Texture* createTextTexture(TTF_Font*, RGBA8&);
@@ -61,10 +61,10 @@ public:
 	bool hide();
 	void drawSubmenu();
 	void hideSubmenu();
-	SDL_Rect* getRectPtr();
+	SDL_FRect* getFRectPtr();
 	void setMaxW();
 	
-	bool click(SDL_Point*);
+	bool click(SDL_FPoint*);
 	bool checkF();
 
 	void visible(bool);

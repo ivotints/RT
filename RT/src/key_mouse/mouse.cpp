@@ -8,13 +8,13 @@ void ctrl_right_clik(AppWindow& appWin) {
 }
 
 void left_clik(AppWindow& appWin, SDL_Event& e) {
-	SDL_Point point = { e.button.x, e.button.y };
-	appWin.main_menu.click(&point);
+	SDL_FPoint fpoint = { e.button.x, e.button.y };
+	appWin.main_menu.click(&fpoint);
 }
 
 void mouse_handler(AppWindow& appWin, SDL_Event& e) {
 	SDL_Keymod mod = SDL_GetModState();
-	if (mod & KMOD_CTRL)
+	if (mod & SDL_KMOD_CTRL)
 		switch (e.button.button)
 		{
 		case SDL_BUTTON_RIGHT:

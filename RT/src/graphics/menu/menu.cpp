@@ -8,12 +8,12 @@ Menu::Menu() : title(".")
 {
 	Logger::log(DEBUG, "Create Menu", "MainMenu");
 	this->flags = FLAG_MENU_MAIN | FLAG_MENU_VISIBLE | FLAG_MENU_SELECTED;
-	this->rect.x = this->rect.y = this->rect.w = this->rect.h = 0;
+	this->frect.x = this->frect.y = this->frect.w = this->frect.h = 0.f;
 	this->F = nullptr;
 }
 
-Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer, SDL_Rect _rect, TTF_Font* p_font, Uint8 _flags, bool (*_F)(void*)) :
-	p_parent(_p_parent), title(_title), p_renderer(_p_renderer), rect(_rect), flags(_flags), F(_F)
+Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer, SDL_FRect _frect, TTF_Font* p_font, Uint8 _flags, bool (*_F)(void*)) :
+	p_parent(_p_parent), title(_title), p_renderer(_p_renderer), frect(_frect), flags(_flags), F(_F)
 {
 	Logger::log(DEBUG, "Create Menu", _title);
 	RGBA8 f_color;
@@ -55,8 +55,8 @@ SDL_Texture* Menu::createTexture(SDL_Texture* _p_text_texture, RGBA8& bg_color) 
 		p_renderer,
 		SDL_PIXELFORMAT_RGBA8888,
 		SDL_TEXTUREACCESS_TARGET,
-		this->rect.w,
-		this->rect.h
+		this->frect.w,
+		this->frect.h
 	);
 	if (!_p_texture) {
 		Logger::log(ERROR, "SDL_CreateTexture", SDL_GetError());
@@ -73,8 +73,8 @@ SDL_Texture* Menu::createTexture(SDL_Texture* _p_text_texture, RGBA8& bg_color) 
 	SDL_RenderFillRect(p_renderer, nullptr);
 	
 	// Draw text items into this->p_texture
-	this->text_rect.x = MENU_HORIZONTAL_PADDING;
-	SDL_RenderCopy(p_renderer, _p_text_texture, nullptr, &this->text_rect);
+	this->text_frect.x = MENU_HORIZONTAL_PADDING;
+	SDL_RenderTexture(p_renderer, _p_text_texture, nullptr, &this->text_frect);
 	SDL_DestroyTexture( _p_text_texture );
 
 	// Switch back to default target (the window)
@@ -88,7 +88,7 @@ SDL_Texture* Menu::createTextTexture(TTF_Font* p_font, RGBA8& f_color) {
 
 	// Render text into a surface (CPU memory)
 	SDL_Color color = { f_color.r, f_color.g, f_color.b, f_color.a };
-	SDL_Surface* p_surface = TTF_RenderText_Solid(p_font, this->title.c_str(), color);
+	SDL_Surface* p_surface = TTF_RenderText_Solid(p_font, this->title.c_str(), 0, color);
 	if (!p_surface) {
 		Logger::log(ERROR, "TTF_RenderText_Solid", SDL_GetError());
 	} else
@@ -96,7 +96,7 @@ SDL_Texture* Menu::createTextTexture(TTF_Font* p_font, RGBA8& f_color) {
 
 	// Convert surface → texture (GPU memory)
 	_p_texture = SDL_CreateTextureFromSurface(p_renderer, p_surface);
-	SDL_FreeSurface(p_surface);
+	SDL_DestroySurface(p_surface);
 	if (!_p_texture) {
 		Logger::log(ERROR, "SDL_CreateTextureFromSurface", SDL_GetError());
 	} else
@@ -104,11 +104,11 @@ SDL_Texture* Menu::createTextTexture(TTF_Font* p_font, RGBA8& f_color) {
 	SDL_SetTextureBlendMode(_p_texture, SDL_BLENDMODE_BLEND);
 
 	// Query texture size
-	text_rect.x = text_rect.y = text_rect.w = text_rect.h = 0;
-	SDL_QueryTexture(_p_texture, nullptr, nullptr, &text_rect.w, &text_rect.h);
+	text_frect.x = text_frect.y = text_frect.w = text_frect.h = 0;
+	SDL_GetTextureSize(_p_texture, &text_frect.w, &text_frect.h);
 
-	this->rect.w = text_rect.w + MENU_HORIZONTAL_PADDING * 2;
-	this->rect.h = text_rect.h + MENU_VERTICAL_PADDING * 2;
+	this->frect.w = text_frect.w + MENU_HORIZONTAL_PADDING * 2;
+	this->frect.h = text_frect.h + MENU_VERTICAL_PADDING * 2;
 
 	return _p_texture;
 }
@@ -117,23 +117,23 @@ void Menu::add(Menu* p_menu) {
 	this->menu.push_back(p_menu);
 }
 
-SDL_Rect* Menu::getRectPtr() {
-	return &this->rect;
+SDL_FRect* Menu::getFRectPtr() {
+	return &this->frect;
 }
 
 void Menu::setMaxW() {
-	int max_w = 0;
+	float max_w = 0;
 	Menu* p_menu;
 	std::vector<Menu*>::iterator it = this->menu.begin();
 	for (; it != this->menu.end(); ++it) {
 		p_menu = *it;
-		if (p_menu->getRectPtr()->w > max_w)
-			max_w = p_menu->getRectPtr()->w;
+		if (p_menu->getFRectPtr()->w > max_w)
+			max_w = p_menu->getFRectPtr()->w;
 	}
 	it = this->menu.begin();
 	for (; it != this->menu.end(); ++it) {
 		p_menu = *it;
-		p_menu->getRectPtr()->w = max_w;
+		p_menu->getFRectPtr()->w = max_w;
 		p_menu->createTextures();
 	}
 }
@@ -145,7 +145,7 @@ bool Menu::draw() {
 	else
 		p_tmpTexture = this->p_texture;
 	if (p_tmpTexture)
-		SDL_RenderCopy(this->p_renderer, p_tmpTexture, nullptr, &this->rect);
+		SDL_RenderTexture(this->p_renderer, p_tmpTexture, nullptr, &this->frect);
 	if (this->isSelected())
 		this->drawSubmenu();
 	return true;
@@ -178,14 +178,14 @@ void Menu::hideSubmenu() {
 	}
 }
 
-bool Menu::click(SDL_Point* p_point) {
+bool Menu::click(SDL_FPoint* p_fpoint) {
 	Logger::log(DEBUG, "Menu click check", this->title);
 	Menu* p_menu, * tmp_p_menu;
 	std::vector<Menu*>::iterator it = this->menu.begin();
 	for (; it != this->menu.end(); ++it) {
 		p_menu = *it;
 		if (p_menu->isVisible()) {
-			if (SDL_PointInRect(p_point, p_menu->getRectPtr())) {
+			if (SDL_PointInRectFloat(p_fpoint, p_menu->getFRectPtr())) {
 				if (p_menu->isSelected())
 					p_menu->unselect();
 				else {
@@ -202,7 +202,7 @@ bool Menu::click(SDL_Point* p_point) {
 				return true;
 			} else {
 				if (!p_menu->checkFlag(FLAG_MENU_ITEM))
-					if (p_menu->click(p_point))
+					if (p_menu->click(p_fpoint))
 						return true;
 			}
 		}

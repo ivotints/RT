@@ -13,8 +13,8 @@ void esc(AppWindow& appWin) {
 }
 
 void key_handler(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.keysym.mod & KMOD_CTRL)
-		switch (e.key.keysym.scancode)
+	if (e.key.mod & SDL_KMOD_CTRL)
+		switch (e.key.scancode)
 		{
 		case SDL_SCANCODE_M:
 				ctrl_m(appWin);
@@ -25,7 +25,7 @@ void key_handler(AppWindow& appWin, SDL_Event& e) {
 			break;
 		}
 	else
-		switch (e.key.keysym.scancode)
+		switch (e.key.scancode)
 		{
 		case SDL_SCANCODE_M:
 			break;
