@@ -1,0 +1,27 @@
+# valgrind --gen-suppressions=all ./rt 
+# ============================
+# SDL
+# ============================
+{
+	nvidia_driver_ReallocZero
+	Memcheck:ReallocZero
+	fun:realloc
+	obj:*/libnvidia-*.so.*
+	...
+	fun:_dl_catch_exception
+}
+{
+	nvidia_driver_BadSize
+	Memcheck:BadSize
+	fun:posix_memalign
+	obj:*/libnvidia-*.so.*
+	...
+	fun:_dl_catch_exception
+}
+{
+	dbus_init_Leak
+	Memcheck:Leak
+	...
+	fun:dbus_bus_register
+	obj:*/libdbus-1.so.*
+}

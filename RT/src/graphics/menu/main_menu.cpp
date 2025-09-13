@@ -112,7 +112,7 @@ bool MainMenu::isVisible() {
 }
 
 void MainMenu::click(SDL_FPoint* p_fpoint) {
-	if ( !this->menu.click(p_fpoint) )
+	if (!this->menu.click(p_fpoint))
 		this->menu.reset();
 }
 

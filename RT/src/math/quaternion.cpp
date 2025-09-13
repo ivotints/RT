@@ -35,8 +35,8 @@ Quaternion Quaternion::operator*(const Quaternion& q) const {
 
 		const __m128 bw = _mm_set_ps(-q.z, -q.y, -q.x,  q.w);
 		const __m128 bx = _mm_set_ps(-q.y,  q.z,  q.w,  q.x);
-		const __m128 by = _mm_set_ps( q.x,  q.w, -q.z,  q.y);
-		const __m128 bz = _mm_set_ps( q.w, -q.x,  q.y,  q.z);
+		const __m128 by = _mm_set_ps(q.x,  q.w, -q.z,  q.y);
+		const __m128 bz = _mm_set_ps(q.w, -q.x,  q.y,  q.z);
 
 		float _w = _mm_cvtss_f32(_mm_dp_ps(a, bw, 0xF1));
 		float _x = _mm_cvtss_f32(_mm_dp_ps(a, bx, 0xF1));

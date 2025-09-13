@@ -15,10 +15,11 @@ public:
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;
 	SDL_Texture* p_background = nullptr;
-	MainMenu main_menu;
+	MainMenu* p_main_menu = nullptr;
 	
 	AppWindow(const char* = "RT", int = WIDTH, int = HEIGHT, Uint32 = SDL_WINDOW_RESIZABLE );
 	~AppWindow();
 
 	bool init();
+	void quit();
 };

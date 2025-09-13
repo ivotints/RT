@@ -56,11 +56,11 @@ bool RT_Parser::read() {
 			continue;
 		Func = this->map_str_f[word];
 		Logger::log(DEBUG, "Oject type is", word.c_str());
-		if ( !Func ) {
+		if (!Func) {
 			Logger::log(ERROR, "Object function not found");
 			return false;
 		}
-		if ( !Func(line_s, *this) ) {
+		if (!Func(line_s, *this)) {
 			Logger::log(ERROR, "Object bad format");
 			return false;
 		}

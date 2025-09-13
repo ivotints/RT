@@ -28,10 +28,14 @@ Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer
 Menu::~Menu()
 {
 	Logger::log(DEBUG, "Delete Menu", this->title);
-	if ( this->p_texture )
+	if (this->p_texture)
 		SDL_DestroyTexture(this->p_texture);
-	if ( this->p_texture_select )
+	if (this->p_texture_select)
 		SDL_DestroyTexture(this->p_texture_select) ;
+	if (this->p_texture_text)
+		SDL_DestroyTexture(this->p_texture_text);
+	if (this->p_texture_select_text)
+		SDL_DestroyTexture(this->p_texture_select_text) ;
 	std::vector<Menu*>::iterator it = this->menu.begin();
 	for (; it != this->menu.end(); ++it) {
 		delete *it;
@@ -69,13 +73,13 @@ SDL_Texture* Menu::createTexture(SDL_Texture* _p_text_texture, RGBA8& bg_color) 
 	SDL_SetRenderTarget(p_renderer, _p_texture);
 	// Clear it with transparent background
 	// SDL_SetRenderDrawBlendMode(p_renderer, SDL_BLENDMODE_NONE);
-	SDL_SetRenderDrawColor( p_renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a );
+	SDL_SetRenderDrawColor(p_renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
 	SDL_RenderFillRect(p_renderer, nullptr);
 	
 	// Draw text items into this->p_texture
 	this->text_frect.x = MENU_HORIZONTAL_PADDING;
 	SDL_RenderTexture(p_renderer, _p_text_texture, nullptr, &this->text_frect);
-	SDL_DestroyTexture( _p_text_texture );
+	SDL_DestroyTexture(_p_text_texture);
 
 	// Switch back to default target (the window)
 	SDL_SetRenderTarget(p_renderer, nullptr);
@@ -260,7 +264,7 @@ Menu* Menu::getSelectedSubmenu() {
 	std::vector<Menu*>::iterator it = this->menu.begin();
 	for (; it != this->menu.end(); ++it) {
 		p_menu = *it;
-		if ( p_menu->isSelected() )
+		if (p_menu->isSelected())
 			return p_menu;
 	}
 	return nullptr;

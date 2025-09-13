@@ -45,41 +45,28 @@ int main(int argc, char* argv[])
 	#endif
 	
 	printSIMDInfo();
-	
+
 	// Initialize SDL
-	if ( !SDL_Init( SDL_INIT_VIDEO | SDL_INIT_EVENTS ) ) {
+	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
 		Logger::log(ERROR, "SDL could not initialize", SDL_GetError());
 		return EXIT_FAILURE;
 	} else
 		Logger::log(INFO, "SDL initialize - OK");
 
-	AppWindow appWin;
-
-	if ( !appWin.init()) {
-		Logger::log(ERROR, "AppWindow could not initialize");
-		return EXIT_FAILURE;
-	} else
-		Logger::log(INFO, "AppWindow initialize - OK");
-	
 	// Initialize SDL_ttf
-	if ( !TTF_Init() ) {
+	if (!TTF_Init()) {
 		Logger::log(ERROR, "SDL_ttf could not initialize", SDL_GetError());
 		return EXIT_FAILURE;
 	} else
 		Logger::log(INFO, "SDL_ttf initialize - OK");
 
-	SDL_Surface* p_surface = IMG_Load(BACKGROUND_IMG);
-	if (!p_surface) {
-		Logger::log(ERROR, "Unable to load backgroud image", SDL_GetError());
-	} else{
-		Logger::log(DEBUG, "Load backgroud image", BACKGROUND_IMG);
-		appWin.p_background = SDL_CreateTextureFromSurface(appWin.p_renderer, p_surface);
-		SDL_DestroySurface(p_surface); // surface больше не нужна
-		p_surface = nullptr;
-		SDL_SetTextureBlendMode(appWin.p_background, SDL_BLENDMODE_NONE);
-	}
+	AppWindow appWin;
 
-	appWin.main_menu.init(&appWin);
+	if (!appWin.init()) {
+		Logger::log(ERROR, "AppWindow could not initialize");
+		return EXIT_FAILURE;
+	} else
+		Logger::log(INFO, "AppWindow initialize - OK");
 
 	SDL_Event e;
 
@@ -107,23 +94,14 @@ int main(int argc, char* argv[])
 		SDL_SetRenderDrawColor(appWin.p_renderer, _color.r, _color.g, _color.b, _color.a);
         SDL_RenderClear(appWin.p_renderer);
 		if (appWin.p_background) {
-			// int w, h;
-			// SDL_GetRendererOutputSize(appWin.p_renderer, &w, &h);
-			// SDL_Rect dstRect = { 0, 0, w, h };
-			// SDL_RenderCopyEx(appWin.p_renderer, appWin.p_background, nullptr, &dstRect,
-			// 					0.0,          // угол в градусах
-    		// 					nullptrptr,        // центр вращения (nullptrptr = центр dstRect)
-    		// 					SDL_FLIP_HORIZONTAL);
 			SDL_RenderTexture(appWin.p_renderer, appWin.p_background, nullptr, nullptr);
-			}
-		appWin.main_menu.draw();
+		}
+		appWin.p_main_menu->draw();
 
 		SDL_RenderPresent(appWin.p_renderer);
 	}
 
-	SDL_DestroyWindow(appWin.p_window);
-
-	// Quit SDL
+	appWin.quit();
 	TTF_Quit();
 	SDL_Quit();
 
