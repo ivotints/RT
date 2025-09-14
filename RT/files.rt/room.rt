@@ -27,8 +27,8 @@
 ##### add identifiers for RT files #####
 
 # PL	Parallel light
-# PL	10,5,0 0,-1,0 0.6 255,255,255
-# PL	10,5,0 0,-1,0 0.6 255,255,255
+# PL	coordinates normal ratio diameter	color
+# PL	10,5,0		0,-1,0 0.6	 5.25		255,255,255
 
 # T		Texture
 # T		name	file_path
@@ -39,8 +39,12 @@
 # MC	Gold	1,0.8,0.1,1		0,0,0		1			0.2			1		1	1	0
 
 # MT	Material Texture
-# MT	name	texture
-# MT	Wall	Wall
+# MT	name	albedoMap		emissiveMap			metalnessMap		roughnessMap		opacityMap			aoMap				iorMap				heightMap			normalMap
+# MT	Wall	earth/earth.bmp	earth/earth_e.bmp	earth/earth_m.bmp	earth/earth_r.bmp	earth/earth_o.bmp	earth/earth_ao.bmp	earth/earth_io.bmp	earth/earth_h.bmp	earth/earth_n.bmp
+
+# _pl_	Plane
+# _pl_	point	normal	material
+# _pl_	0,10,0	0,0,0	Wood
 
 # _sp_	Sphere
 # _sp_	coordinates normal		diameter	material

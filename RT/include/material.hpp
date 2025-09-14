@@ -126,7 +126,7 @@ class Material
 {
 private:
 public:
-	ColorRGBA albedo {1.f,1.f,1.f,1.f};	// linear RGB, a = opacity optionally;
+	ColorRGBA albedo {1.f,1.f,1.f,1.f};	// linear RGBA, A = opacity optionally;
 	ColorRGBA emissive {0.f,0.f,0.f,1.f};
 	
 	float metalness	= 0.f;	// [0..1]

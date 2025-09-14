@@ -10,4 +10,6 @@ public:
 
 	Sphere();
 	~Sphere();
+
+	bool build();
 };

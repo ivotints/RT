@@ -1,9 +1,11 @@
 #include "utils.hpp"
 #include <cmath>
 
-bool checkEOF(std::stringstream& str_s) {
-	(void)str_s;
-	return true;
+std::string getWord(std::stringstream& str_s) {
+	std::string word("");
+	std::getline(str_s, word, ' ');
+	trim(word);
+	return word;
 }
 
 float getFlat(std::stringstream& str_s) {

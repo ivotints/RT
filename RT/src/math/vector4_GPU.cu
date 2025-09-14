@@ -23,7 +23,7 @@ __device__ float Vector4::length_cu() const { return std::sqrt(dot_cu(*this)); }
 
 __device__ Vector4 Vector4::normalize_cu() const {
 	float len = length_cu();
-	if (len == 0) {
+	if (len == 0.f) {
 		return Vector4(0.f, 0.f, 0.f, 0.f);
 	} else {
 		return div_cu(len);

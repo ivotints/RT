@@ -8,53 +8,94 @@
 #include "sphere.hpp"
 
 bool RT_Parser::createSphereShape(std::stringstream& line_s, RT_Parser& parser) {
-	Logger::log(DEBUG, "Create sphere shape");
-	Sphere* p_element = new Sphere;
+	Logger::log(DEBUG, "Create sphere (old) shape");
+	Sphere* p_sphere = new Sphere;
 
 	// Get coordinates
-	if (!getCoord(p_element->coord, line_s)) {
-		delete p_element;
+	if (!getCoord(p_sphere->coord, line_s)) {
+		delete p_sphere;
 		return false;
 	}
 
 	// Get radius
-	p_element->radius = getFlat(line_s);
-	if (p_element->radius == NAN) {
-		delete p_element;
+	p_sphere->radius = getFlat(line_s);
+	if (p_sphere->radius == NAN) {
+		delete p_sphere;
 		return false;
 	}
-	p_element->radius *= .5f;
+	p_sphere->radius *= .5f;
 
 	// get color
-	if (!getColor(p_element->color, line_s)) {
-		delete p_element;
+	if (!getColor(p_sphere->color, line_s)) {
+		delete p_sphere;
+		return false;
+	}
+
+	if (!line_s.eof()) {
+		delete p_sphere;
+		return false;
+	}
+
+	parser.rt_file.scene.shapes.push_back(p_sphere);
+	Logger::log(DEBUG, "Create sphere (old) shape - OK");
+	return true;
+}
+
+bool RT_Parser::createCylinderShape(std::stringstream& line_s, RT_Parser& parser) {
+	Logger::log(DEBUG, "Create cylinder (old) shape");
+	(void)line_s;
+	(void)parser;
+	return true;
+}
+
+bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parser) {
+	Logger::log(DEBUG, "Create sphere shape");
+	Sphere* p_sphere = new Sphere;
+
+	// Get coordinates
+	if (!getCoord(p_sphere->coord, line_s)) {
+		delete p_sphere;
+		return false;
+	}
+
+	// Get radius
+	p_sphere->radius = getFlat(line_s);
+	if (p_sphere->radius == NAN) {
+		delete p_sphere;
+		return false;
+	}
+	p_sphere->radius *= .5f;
+
+	// get color
+	if (!getColor(p_sphere->color, line_s)) {
+		delete p_sphere;
 		return false;
 	}
 
 	if (line_s.eof()) {
-		parser.rt_file.objects.push_back(p_element);
+		parser.rt_file.scene.shapes.push_back(p_sphere);
 		Logger::log(DEBUG, "Create sphere shape (miniRT) - OK");
 		return true;
 	}
 
 	// Get basis
-	if (!getBasis(p_element->basis, line_s)) {
-		delete p_element;
+	if (!getBasis(p_sphere->basis, line_s)) {
+		delete p_sphere;
 		return false;
 	}
 
 	if (!line_s.eof()) {
-		delete p_element;
+		delete p_sphere;
 		return false;
 	}
 
-	parser.rt_file.objects.push_back(p_element);
-	Logger::log(DEBUG, "Create sphere shape (RT) - OK");
+	parser.rt_file.scene.shapes.push_back(p_sphere);
+	Logger::log(DEBUG, "Create sphere shape (new) - OK");
 	return true;
 }
 
-bool RT_Parser::createCylinderShape(std::stringstream& line_s, RT_Parser& parser) {
-	Logger::log(DEBUG, "Create cylinder shape");
+bool RT_Parser::createCylinderShapeNew(std::stringstream& line_s, RT_Parser& parser) {
+	Logger::log(DEBUG, "Create cylinder (new) shape");
 	(void)line_s;
 	(void)parser;
 	return true;

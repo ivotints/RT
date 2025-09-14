@@ -8,6 +8,7 @@ void space(std::string&);
 void trim(std::string&);
 
 // stringstream.cpp
+std::string getWord(std::stringstream&);
 float getFlat(std::stringstream&);
 
 template<typename T>

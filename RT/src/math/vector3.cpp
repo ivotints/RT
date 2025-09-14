@@ -8,8 +8,8 @@ void Vector3::set(float _x, float _y, float _z) {
 
 #ifdef SSE4_1
 	Vector3 Vector3::add_sse4_1(const Vector3& v) const {
-		__m128 a = _mm_set_ps(0.0f, z, y, x);
-		__m128 b = _mm_set_ps(0.0f, v.z, v.y, v.x);
+		__m128 a = _mm_set_ps(0.f, z, y, x);
+		__m128 b = _mm_set_ps(0.f, v.z, v.y, v.x);
 		__m128 r = _mm_add_ps(a, b);
 
 
@@ -19,8 +19,8 @@ void Vector3::set(float _x, float _y, float _z) {
 	}
 
 	Vector3 Vector3::sub_sse4_1(const Vector3& v) const {
-		__m128 a = _mm_set_ps(0, z, y, x);
-		__m128 b = _mm_set_ps(0, v.z, v.y, v.x);
+		__m128 a = _mm_set_ps(0.f, z, y, x);
+		__m128 b = _mm_set_ps(0.f, v.z, v.y, v.x);
 		__m128 r = _mm_sub_ps(a, b);
 
 		alignas(16) float out[4];
@@ -29,7 +29,7 @@ void Vector3::set(float _x, float _y, float _z) {
 	}
 
 	Vector3 Vector3::mul_sse4_1(float scalar) const {
-		__m128 a = _mm_set_ps(0, z, y, x);
+		__m128 a = _mm_set_ps(0.f, z, y, x);
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_mul_ps(a, s);
 
@@ -39,7 +39,7 @@ void Vector3::set(float _x, float _y, float _z) {
 	}
 
 	Vector3 Vector3::div_sse4_1(float scalar) const {
-		__m128 a = _mm_set_ps(0, z, y, x);
+		__m128 a = _mm_set_ps(0.f, z, y, x);
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_div_ps(a, s);
 
@@ -49,16 +49,16 @@ void Vector3::set(float _x, float _y, float _z) {
 	}
 
 	float Vector3::dot_sse4_1(const Vector3& v) const {
-		__m128 a = _mm_set_ps(0, z, y, x);
-		__m128 b = _mm_set_ps(0, v.z, v.y, v.x);
+		__m128 a = _mm_set_ps(0.f, z, y, x);
+		__m128 b = _mm_set_ps(0.f, v.z, v.y, v.x);
 		__m128 r = _mm_dp_ps(a, b, 0x71);
 
 		return _mm_cvtss_f32(r);
 	}
 
 	Vector3 Vector3::cross_sse4_1(const Vector3& v) const {
-		__m128 a = _mm_set_ps(0.0f, z, y, x);
-		__m128 b = _mm_set_ps(0.0f, v.z, v.y, v.x);
+		__m128 a = _mm_set_ps(0.f, z, y, x);
+		__m128 b = _mm_set_ps(0.f, v.z, v.y, v.x);
 		const int YZX = _MM_SHUFFLE(3, 0, 2, 1);
 		__m128 a_yzx = _mm_shuffle_ps(a, a, YZX);
 		__m128 b_yzx = _mm_shuffle_ps(b, b, YZX);
@@ -153,7 +153,7 @@ float Vector3::length() const {
 
 Vector3 Vector3::normalize() const {
 	float len = length();
-	if (len == 0) return Vector3(0,0,0);
+	if (len == 0.f) return Vector3(0.f, 0.f, 0.f);
 	return (*this) / len;
 }
 

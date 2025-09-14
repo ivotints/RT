@@ -56,11 +56,13 @@ UTILS_SRC := $(addprefix $(UTILS_DIR)/, $(UTILS_CPP))
 
 # ===== Math =====
 MATH_DIR := math
-MATH_CPP := vector3.cpp \
+MATH_CPP := vector2.cpp \
+			vector3.cpp \
 			vector4.cpp \
 			quaternion.cpp \
 			matrix4.cpp
-MATH_CU  := vector3_GPU.cu \
+MATH_CU  := vector2_GPU.cu \
+			vector3_GPU.cu \
 			vector4_GPU.cu \
 			quaternion_GPU.cu
 MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))

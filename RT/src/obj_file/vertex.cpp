@@ -4,23 +4,25 @@
 Vertex::Vertex()
 {}
 
-Vertex::Vertex(float _x, float _y, float _z, float _w): x(_x), y(_y), z(_z), w(_w)
-{}
+Vertex::Vertex(float _x, float _y, float _z, float _w)
+{
+	this->setCoordinate(_x, _y, _z, _w);
+}
 
 Vertex::Vertex(const Vertex &other)
 {
-	this->x = other.x;
-	this->y = other.y;
-	this->z = other.z;
-	this->w = other.w;
+	this->xyzw.x = other.xyzw.x;
+	this->xyzw.y = other.xyzw.y;
+	this->xyzw.z = other.xyzw.z;
+	this->xyzw.w = other.xyzw.w;
 }
 
 Vertex &Vertex::operator=(const Vertex &other) {
 	if (this != &other) {
-		this->x = other.x;
-		this->y = other.y;
-		this->z = other.z;
-		this->w = other.w;
+		this->xyzw.x = other.xyzw.x;
+		this->xyzw.y = other.xyzw.y;
+		this->xyzw.z = other.xyzw.z;
+		this->xyzw.w = other.xyzw.w;
 	}
 	return *this;
 }
@@ -29,14 +31,14 @@ Vertex::~Vertex() {
 }
 
 void Vertex::setCoordinate(float _x, float _y, float _z, float _w) {
-	this->x = _x;
-	this->y = _y;
-	this->z = _z;
-	this->w = _w;
+	this->xyzw.x = _x;
+	this->xyzw.y = _y;
+	this->xyzw.z = _z;
+	this->xyzw.w = _w;
 }
 
 std::ostream &operator<<(std::ostream &out, const Vertex &v)
 {
-	out << "x = " << v.x << ", y = " << v.y << ", z = " << v.z << ", w = " << v.w;
+	out << "x = " << v.xyzw.x << ", y = " << v.xyzw.y << ", z = " << v.xyzw.z << ", w = " << v.xyzw.w;
 	return (out);
 }

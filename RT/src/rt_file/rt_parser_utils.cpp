@@ -51,3 +51,10 @@ bool getColor(RGBA8& color, std::stringstream& line_s) {
 	color = RGBA8(arr[0], arr[1], arr[2], arr[3]);
 	return true;
 }
+
+bool getMaterial(std::string& material, std::stringstream& line_s) {
+	material = getWord(line_s);
+	if (material.empty())
+		return false;
+	return true;
+}

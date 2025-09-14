@@ -115,7 +115,7 @@ float Vector4::length() const {
 
 Vector4 Vector4::normalize() const {
 	float len = length();
-	if (len == 0) return Vector4(0,0,0,0);
+	if (len == 0.f) return Vector4(0.f, 0.f, 0.f, 0.f);
 		return (*this) / len;
 }
 

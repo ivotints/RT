@@ -29,7 +29,7 @@ __device__ float Vector3::length_cu() const { return std::sqrt(dot_cu(*this)); }
 
 __device__ Vector3 Vector3::normalize_cu() const {
 	float len = length_cu();
-	if (len == 0) {
+	if (len == 0.f) {
 		return Vector3(0.f, 0.f, 0.f);
 	} else {
 		return div_cu(len);

@@ -1,9 +1,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <chrono>
-#include <vector>
 #include "rt.hpp"
-#include "object.hpp"
 #include "vector3.hpp"
 #include "vector4.hpp"
 #include "matrix4.hpp"
@@ -22,7 +20,8 @@ bool AppWindow::running = true;
 
 int main(int argc, char* argv[])
 {
-	RT_File rt_file;
+	Scene scene;
+	RT_File rt_file(scene);
 	RT_Parser rt_parser(rt_file);
 	switch (argc)
 	{
@@ -104,6 +103,11 @@ int main(int argc, char* argv[])
 	appWin.quit();
 	TTF_Quit();
 	SDL_Quit();
+
+	deleteVElements(scene.cameras);
+	deleteVElements(scene.lights);
+	deleteVElements(scene.shapes);
+	deleteMElements(scene.materials);
 
 	Logger::log(DEBUG, "EXIT");
 	return EXIT_SUCCESS;

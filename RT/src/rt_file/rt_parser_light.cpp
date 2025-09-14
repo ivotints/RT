@@ -11,99 +11,99 @@
 
 bool RT_Parser::createAmbianceLight(std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create ambiance light");
-	AmbianceLight* p_element = new AmbianceLight();
+	AmbianceLight* p_light = new AmbianceLight();
 
 	// Get ratio
-	p_element->ratio = getFlat(line_s);
-	if (p_element->ratio == NAN) {
-		delete p_element;
+	p_light->ratio = getFlat(line_s);
+	if (p_light->ratio == NAN) {
+		delete p_light;
 		return false;
 	}
 
 	// Get color
-	if (!getColor(p_element->color, line_s)) {
-		delete p_element;
+	if (!getColor(p_light->color, line_s)) {
+		delete p_light;
 		return false;
 	}
 
 	if (!line_s.eof()) {
-		delete p_element;
+		delete p_light;
 		return false;
 	}
 
-	parser.rt_file.objects.push_back(p_element);
+	parser.rt_file.scene.lights.push_back(p_light);
 	Logger::log(DEBUG, "Create ambiance light - OK");
 	return true;
 }
 
 bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create direct light");
-	DirectLight* p_element = new DirectLight();
+	DirectLight* p_light = new DirectLight();
 
 	// Get coordinates
-	if (!getCoord(p_element->coord, line_s)) {
-		delete p_element;
+	if (!getCoord(p_light->coord, line_s)) {
+		delete p_light;
 		return false;
 	}
 
 	// Get ratio
-	p_element->ratio = getFlat(line_s);
-	if (p_element->ratio == NAN) {
-		delete p_element;
+	p_light->ratio = getFlat(line_s);
+	if (p_light->ratio == NAN) {
+		delete p_light;
 		return false;
 	}
 
 	// Get color
-	if (!getColor(p_element->color, line_s)) {
-		delete p_element;
+	if (!getColor(p_light->color, line_s)) {
+		delete p_light;
 		return false;
 	}
 
 	if (!line_s.eof()) {
-		delete p_element;
+		delete p_light;
 		return false;
 	}
 
-	parser.rt_file.objects.push_back(p_element);
+	parser.rt_file.scene.lights.push_back(p_light);
 	Logger::log(DEBUG, "Create direct light - OK");
 	return true;
 }
 
 bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create parallel light");
-	ParallelLight* p_element = new ParallelLight();
+	ParallelLight* p_light = new ParallelLight();
 
 	// Get coordinates
-	if (!getCoord(p_element->coord, line_s)) {
-		delete p_element;
+	if (!getCoord(p_light->coord, line_s)) {
+		delete p_light;
 		return false;
 	}
 
 	// Get basis
-	if (!getBasis(p_element->basis, line_s)) {
-		delete p_element;
+	if (!getBasis(p_light->basis, line_s)) {
+		delete p_light;
 		return false;
 	}
 
 	// Get ratio
-	p_element->ratio = getFlat(line_s);
-	if (p_element->ratio == NAN) {
-		delete p_element;
+	p_light->ratio = getFlat(line_s);
+	if (p_light->ratio == NAN) {
+		delete p_light;
 		return false;
 	}
 
 	// Get color
-	if (!getColor(p_element->color, line_s)) {
-		delete p_element;
+	if (!getColor(p_light->color, line_s)) {
+		delete p_light;
 		return false;
 	}
 
 	if (!line_s.eof()) {
-		delete p_element;
+		delete p_light;
 		return false;
 	}
 
-	parser.rt_file.objects.push_back(p_element);
+	parser.rt_file.scene.lights.push_back(p_light);
 	Logger::log(DEBUG, "Create parallel light - OK");
 	return true;
 }

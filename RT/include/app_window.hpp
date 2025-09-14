@@ -6,11 +6,11 @@
 class AppWindow
 {
 private:
-public:
-	static bool running;
 	const char* title;
 	int w, h;
 	Uint32 flags;
+public:
+	static bool running;
 
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;

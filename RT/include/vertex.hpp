@@ -1,15 +1,14 @@
 #pragma once
 #include <cmath>
 #include <string>
+#include "vector4.hpp"
 
 class alignas(16) Vertex
 {
 private:
 public:
-	alignas(16) float   x = NAN;
-	alignas(16) float   y = NAN;
-	alignas(16) float   z = NAN;
-	alignas(16) float   w = NAN;
+	Vector4	xyzw;
+
 	Vertex();
 	Vertex(float, float, float, float = NAN);
 	Vertex(const Vertex &);

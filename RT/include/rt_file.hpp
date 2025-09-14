@@ -1,14 +1,17 @@
 #pragma once
 
 #include <vector>
-#include "object.hpp"
+#include <map>
+#include "rt.hpp"
 
 class RT_File
 {
 private:
 public:
-	std::vector<Object*> objects;
+	Scene& scene;
 
-	RT_File();
+	RT_File(Scene&);
 	~RT_File();
+
+	bool build();
 };

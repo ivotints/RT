@@ -10,17 +10,23 @@
 
 RT_Parser::RT_Parser(RT_File& _rt_file) : rt_file(_rt_file)
 {
+	// old rt file
 	this->map_str_f["C"] = &RT_Parser::createCamera;
 	this->map_str_f["A"] = &RT_Parser::createAmbianceLight;
 	this->map_str_f["L"] = &RT_Parser::createDirectLight;
-	this->map_str_f["PL"] = &RT_Parser::createParallelLight;
 	this->map_str_f["pl"] = &RT_Parser::createPlane;
 	this->map_str_f["sp"] = &RT_Parser::createSphereShape;
 	this->map_str_f["cy"] = &RT_Parser::createCylinderShape;
-	this->map_str_f["co"] = &RT_Parser::createConeShape;
-	this->map_str_f["cu"] = &RT_Parser::createCubeShape;
-	this->map_str_f["py"] = &RT_Parser::createPyramidShape;
-	this->map_str_f["hs"] = &RT_Parser::createHalfSphereShape;
+	// new rt file
+	this->map_str_f["_pl_"] = &RT_Parser::createPlaneNew;
+	this->map_str_f["_sp_"] = &RT_Parser::createSphereShapeNew;
+	this->map_str_f["_cy_"] = &RT_Parser::createCylinderShapeNew;
+	this->map_str_f["_PL_"] = &RT_Parser::createParallelLight;
+	this->map_str_f["_co_"] = &RT_Parser::createConeShape;
+	this->map_str_f["_cu_"] = &RT_Parser::createCubeShape;
+	this->map_str_f["_py_"] = &RT_Parser::createPyramidShape;
+	this->map_str_f["_hs_"] = &RT_Parser::createHalfSphereShape;
+
 }
 
 RT_Parser::~RT_Parser()

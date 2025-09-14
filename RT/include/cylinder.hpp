@@ -8,4 +8,6 @@ private:
 public:
 	Cylinder();
 	~Cylinder();
+
+	bool build();
 };

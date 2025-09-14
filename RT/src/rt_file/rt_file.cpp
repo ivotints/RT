@@ -1,11 +1,13 @@
 #include "rt_file.hpp"
 
-RT_File::RT_File()
+RT_File::RT_File(Scene& _scene)
+	: scene(_scene)
 {}
 
 RT_File::~RT_File()
+{}
+
+bool RT_File::build()
 {
-	std::vector<Object*>::iterator it = this->objects.begin();
-	for (; it != this->objects.end(); ++it)
-		delete *it;
+	return true;
 }
