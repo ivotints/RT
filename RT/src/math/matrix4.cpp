@@ -70,9 +70,16 @@ Matrix4 Matrix4::m4_mul_cpp(const Matrix4& other) const {
 	return result;
 }
 	
-// Vector4 Matrix4::v4_mul_cpp(const Vector4& v) const {
+Vector4 Matrix4::v4_mul_cpp(const Vector4& v) const {
+	Vector4 result;
 
-// }
+	result.x = m4[0] * v.x + m4[1] * v.y + m4[2]  * v.z + m4[3]  * v.w;
+	result.y = m4[4] * v.x + m4[5] * v.y + m4[6]  * v.z + m4[7]  * v.w;
+	result.z = m4[8] * v.x + m4[9] * v.y + m4[10] * v.z + m4[11] * v.w;
+	result.w = m4[12]* v.x + m4[13]* v.y + m4[14] * v.z + m4[15] * v.w;
+
+	return result;
+}
 	
 // Vector3 Matrix4::v3_mul_cpp(const Vector3& v, const float w) const {
 

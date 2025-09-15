@@ -5,6 +5,8 @@
 #include "ANSI_color_codes.hpp"
 #include "cuda_simd.hpp"
 
+class alignas(16) Vector4;
+
 class alignas(16) Vector3 {
 public:
 	float x, y, z;
@@ -14,6 +16,8 @@ public:
 	CUDA_HOST CUDA_DEVICE inline ~Vector3() {};
 
 	void set(float, float, float);
+	Vector4 getVector4_Point();
+	Vector4 getVector4_Direction();
 
 	#ifdef SSE4_1 // SSE4.1 version
 		Vector3 add_sse4_1(const Vector3&) const;

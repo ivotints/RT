@@ -15,11 +15,6 @@ private:
 public:
 	ObjectType type;
 	Basis basis;
-	Vector3 coord;
-	Vector3 w_coord;
-	Vector3 c_coord;
-	std::string material_name;
-	Material* p_material = NULL;
 	RGBA8 color;
 
 	Object();

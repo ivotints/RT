@@ -90,6 +90,10 @@ BASIS_SRC := $(addprefix $(BASIS_DIR)/, $(BASIS_CPP))
 COLOR_DIR := $(GRATH_DIR)/color
 COLOR_CPP :=	color.cpp
 COLOR_SRC := $(addprefix $(COLOR_DIR)/, $(COLOR_CPP))
+## ===== World =====
+WORLD_DIR := $(GRATH_DIR)/world
+WORLD_CPP :=	world.cpp
+WORLD_SRC := $(addprefix $(WORLD_DIR)/, $(WORLD_CPP))
 ## ===== Object =====
 OBJECT_DIR := $(GRATH_DIR)/object
 OBJECT_CPP :=	object.cpp \
@@ -116,8 +120,7 @@ LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_CPP))
 
 ## ===== RT file =====
 RT_FILE_DIR := /rt_file
-RT_FILE_CPP :=	rt_file.cpp \
-				rt_parser.cpp \
+RT_FILE_CPP :=	rt_parser.cpp \
 				rt_parser_utils.cpp \
 				rt_parser_camera_plane.cpp \
 				rt_parser_light.cpp \
@@ -144,6 +147,7 @@ SRC :=	$(MAIN_FILE) \
 		$(MENU_SRC) \
 		$(BASIS_SRC) \
 		$(COLOR_SRC) \
+		$(WORLD_SRC) \
 		$(OBJECT_SRC) \
 		$(CAMERA_SRC) \
 		$(SHAPE_SRC) \

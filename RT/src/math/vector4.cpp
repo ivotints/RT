@@ -1,11 +1,23 @@
+#include <cfloat>
 #include "vector4.hpp"
+
+void Vector4::set(float _x, float _y, float _z, float _w) {
+	this->x = _x;
+	this->y = _y;
+	this->z = _z;
+	this->w = _w;
+}
+
+Vector3 Vector4::getVector3() const {
+	return Vector3(this->x, this->y, this->z);
+}
 
 #ifdef SSE4_1
 		Vector4 Vector4::add_sse4_1(const Vector4& v) const {
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 b = _mm_set_ps(v.w, v.z, v.y, v.x);
 		__m128 r = _mm_add_ps(a, b);
-		
+	
 		alignas(16) float out[4];
 		_mm_storeu_ps(out, r);
 		return Vector4(out[0], out[1], out[2], out[3]);
@@ -15,7 +27,7 @@
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 b = _mm_set_ps(v.w, v.z, v.y, v.x);
 		__m128 r = _mm_sub_ps(a, b);
-		
+	
 		alignas(16) float out[4];
 		_mm_storeu_ps(out, r);
 		return Vector4(out[0], out[1], out[2], out[3]);
@@ -25,7 +37,7 @@
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_mul_ps(a, s);
-		
+	
 		alignas(16) float out[4];
 		_mm_storeu_ps(out, r);
 		return Vector4(out[0], out[1], out[2], out[3]);
@@ -35,7 +47,7 @@
 		__m128 a = _mm_set_ps(w, z, y, x);
 		__m128 s = _mm_set1_ps(scalar);
 		__m128 r = _mm_div_ps(a, s);
-		
+	
 		alignas(16) float out[4];
 		_mm_storeu_ps(out, r);
 		return Vector4(out[0], out[1], out[2], out[3]);
@@ -109,13 +121,19 @@ float Vector4::dot(const Vector4& v) const {
 	#endif
 }
 
+bool Vector4::operator==(const Vector4& other) const {
+	if (this->x == other.y && this->x == other.y && this->z == other.z && this->w == other.w)
+		return true;
+	return false;
+}
+
 float Vector4::length() const {
 	return std::sqrt(dot(*this));
 }
 
 Vector4 Vector4::normalize() const {
 	float len = length();
-	if (len == 0.f) return Vector4(0.f, 0.f, 0.f, 0.f);
+	if (len <= FLT_EPSILON) return Vector4(0.f, 0.f, 0.f, 0.f);
 		return (*this) / len;
 }
 

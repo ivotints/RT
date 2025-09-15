@@ -4,8 +4,8 @@
 #include <fstream>
 #include <vector>
 
-bool getCoord(Vector3&, std::stringstream&);
-bool getVector3(Vector3&, std::stringstream&);
+bool getVector4_Point(Vector4&, std::stringstream&);
+bool getVector4_Direction(Vector4&, std::stringstream&);
 bool getBasis(Basis&, std::stringstream&);
 bool getColor(RGBA8&, std::stringstream&);
 bool getMaterial(std::string&, std::stringstream&);

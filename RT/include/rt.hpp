@@ -3,18 +3,7 @@
 #include <vector>
 #include <map>
 #include "logger.hpp"
-#include "camera.hpp"
-#include "light.hpp"
-#include "shape.hpp"
-#include "material.hpp"
-
-struct Scene
-{
-	std::vector<Camera*> cameras;
-	std::vector<Light*> lights;
-	std::vector<Shape*> shapes;
-	std::map<std::string, Material*> materials;
-};
+#include "world.hpp"
 
 template <typename T>
 void deleteVElements(T& vector) {

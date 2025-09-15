@@ -12,7 +12,7 @@ bool RT_Parser::createSphereShape(std::stringstream& line_s, RT_Parser& parser) 
 	Sphere* p_sphere = new Sphere;
 
 	// Get coordinates
-	if (!getCoord(p_sphere->coord, line_s)) {
+	if (!getVector4_Point(p_sphere->basis.coord, line_s)) {
 		delete p_sphere;
 		return false;
 	}
@@ -36,8 +36,9 @@ bool RT_Parser::createSphereShape(std::stringstream& line_s, RT_Parser& parser) 
 		return false;
 	}
 
-	parser.rt_file.scene.shapes.push_back(p_sphere);
+	parser.world.shapes.push_back(p_sphere);
 	Logger::log(DEBUG, "Create sphere (old) shape - OK");
+	p_sphere->build();
 	return true;
 }
 
@@ -53,7 +54,7 @@ bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parse
 	Sphere* p_sphere = new Sphere;
 
 	// Get coordinates
-	if (!getCoord(p_sphere->coord, line_s)) {
+	if (!getVector4_Point(p_sphere->basis.coord, line_s)) {
 		delete p_sphere;
 		return false;
 	}
@@ -73,7 +74,7 @@ bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parse
 	}
 
 	if (line_s.eof()) {
-		parser.rt_file.scene.shapes.push_back(p_sphere);
+		parser.world.shapes.push_back(p_sphere);
 		Logger::log(DEBUG, "Create sphere shape (miniRT) - OK");
 		return true;
 	}
@@ -89,7 +90,7 @@ bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parse
 		return false;
 	}
 
-	parser.rt_file.scene.shapes.push_back(p_sphere);
+	parser.world.shapes.push_back(p_sphere);
 	Logger::log(DEBUG, "Create sphere shape (new) - OK");
 	return true;
 }

@@ -9,6 +9,14 @@ Quaternion Quaternion::fromAxisAngle(const Vector3& axis, float angleRad) {
 	return res;
 }
 
+Quaternion Quaternion::fromAxisAngle(const Vector4& axis, float angleRad) {
+	float halfAngle = angleRad * 0.5f;
+	float s = std::sin(halfAngle);
+	Vector3 v = axis.getVector3() * s;
+	Quaternion res = Quaternion(std::cos(halfAngle), v.x, v.y, v.z);
+	return res;
+}
+
 // Нормализация
 Quaternion Quaternion::normalize() const {
 	#ifdef SSE4_1

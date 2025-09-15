@@ -6,19 +6,19 @@
 #include "logger.hpp"
 #include "rt_parser_utils.hpp"
 
-bool getCoord(Vector3& coord, std::stringstream& line_s) {
+bool getVector4_Point(Vector4& coord, std::stringstream& line_s) {
 	std::vector<float> arr;
 	if (!getN_T(arr, 3, line_s))
 		return false;
-	coord = Vector3(arr[0], arr[1], arr[2]);
+	coord = Vector4(arr[0], arr[1], arr[2], 1.f);
 	return true;
 }
 
-bool getVector3(Vector3& vec, std::stringstream& line_s) {
+bool getVector4_Direction(Vector4& vec, std::stringstream& line_s) {
 	std::vector<float> arr;
 	if (!getN_T(arr, 3, line_s))
 		return false;
-	vec = Vector3(arr[0], arr[1], arr[2]);
+	vec = Vector4(arr[0], arr[1], arr[2], 0.f);
 	return true;
 }
 
@@ -26,7 +26,7 @@ bool getBasis(Basis& basis, std::stringstream& line_s) {
 	std::vector<float> arr;
 	if (!getN_T(arr, 3, line_s))
 		return false;
-	basis = Basis(Vector3(arr[0], arr[1], arr[2]));
+	basis.create(Vector4(arr[0], arr[1], arr[2], 0.f));
 	return true;
 }
 

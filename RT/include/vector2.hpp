@@ -15,29 +15,11 @@ public:
 
 	void set(float, float);
 
-	#ifdef SSE4_1 // SSE4.1 version
-		Vector2 add_sse4_1(const Vector2&) const;
-		Vector2 sub_sse4_1(const Vector2&) const;
-		Vector2 mul_sse4_1(float) const;
-		Vector2 div_sse4_1(float) const;
-		float dot_sse4_1(const Vector2&) const;
-	#endif	
-	
-	// clear C++ version
-	Vector2 add_cpp(const Vector2&) const;
-	Vector2 sub_cpp(const Vector2&) const;
-	Vector2 mul_cpp(float) const;
-	Vector2 div_cpp(float) const;
-	float dot_cpp(const Vector2&) const;
-	Vector2 cross_cpp(const Vector2&) const;
-
-	// Общие операторы, выбирающие реализацию
 	Vector2 operator+(const Vector2&) const;
 	Vector2 operator-(const Vector2&) const;
 	Vector2 operator*(float) const;
 	Vector2 operator/(float) const;
 	float dot(const Vector2&) const;
-	Vector2 cross(const Vector2&) const;
 
 	float length() const;
 	Vector2 normalize() const;

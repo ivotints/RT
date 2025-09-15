@@ -31,7 +31,7 @@ bool RT_Parser::createAmbianceLight(std::stringstream& line_s, RT_Parser& parser
 		return false;
 	}
 
-	parser.rt_file.scene.lights.push_back(p_light);
+	parser.world.lights.push_back(p_light);
 	Logger::log(DEBUG, "Create ambiance light - OK");
 	return true;
 }
@@ -41,7 +41,7 @@ bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) 
 	DirectLight* p_light = new DirectLight();
 
 	// Get coordinates
-	if (!getCoord(p_light->coord, line_s)) {
+	if (!getVector4_Point(p_light->basis.coord, line_s)) {
 		delete p_light;
 		return false;
 	}
@@ -64,7 +64,7 @@ bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) 
 		return false;
 	}
 
-	parser.rt_file.scene.lights.push_back(p_light);
+	parser.world.lights.push_back(p_light);
 	Logger::log(DEBUG, "Create direct light - OK");
 	return true;
 }
@@ -74,7 +74,7 @@ bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser
 	ParallelLight* p_light = new ParallelLight();
 
 	// Get coordinates
-	if (!getCoord(p_light->coord, line_s)) {
+	if (!getVector4_Point(p_light->basis.coord, line_s)) {
 		delete p_light;
 		return false;
 	}
@@ -103,7 +103,7 @@ bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser
 		return false;
 	}
 
-	parser.rt_file.scene.lights.push_back(p_light);
+	parser.world.lights.push_back(p_light);
 	Logger::log(DEBUG, "Create parallel light - OK");
 	return true;
 }

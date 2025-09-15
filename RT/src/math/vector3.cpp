@@ -1,9 +1,19 @@
+#include <cfloat>
 #include "vector3.hpp"
+#include "vector4.hpp"
 
 void Vector3::set(float _x, float _y, float _z) {
 	this->x = _x;
 	this->y = _y;
 	this->z = _z;
+}
+
+Vector4 Vector3::getVector4_Point() {
+	return Vector4(this->x, this->y, this->z, 1.f);
+}
+
+Vector4 Vector3::getVector4_Direction() {
+	return Vector4(this->x, this->y, this->z, 0.f);
 }
 
 #ifdef SSE4_1
@@ -153,8 +163,8 @@ float Vector3::length() const {
 
 Vector3 Vector3::normalize() const {
 	float len = length();
-	if (len == 0.f) return Vector3(0.f, 0.f, 0.f);
-	return (*this) / len;
+	if (len <= FLT_EPSILON) return Vector3(0.f, 0.f, 0.f);
+		return (*this) / len;
 }
 
 std::ostream& operator<<(std::ostream& os, const Vector3& v) {

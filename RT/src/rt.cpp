@@ -2,27 +2,20 @@
 #include <iostream>
 #include <chrono>
 #include "rt.hpp"
-#include "vector3.hpp"
-#include "vector4.hpp"
-#include "matrix4.hpp"
 #include "process.hpp"
 #include "info.hpp"
 #include "cuda_simd.hpp"
 #include "graphics.hpp"
 #include "app_window.hpp"
 #include "key_mouse.hpp"
-#include "rt_file.hpp"
 #include "rt_parser.hpp"
-
-void launch_add_vectors(std::vector<Vector3>&, std::vector<Vector3>&, std::vector<Vector3>&, int);
 
 bool AppWindow::running = true;
 
 int main(int argc, char* argv[])
 {
-	Scene scene;
-	RT_File rt_file(scene);
-	RT_Parser rt_parser(rt_file);
+	World world;
+	RT_Parser rt_parser(world);
 	switch (argc)
 	{
 	case 1:
@@ -104,10 +97,10 @@ int main(int argc, char* argv[])
 	TTF_Quit();
 	SDL_Quit();
 
-	deleteVElements(scene.cameras);
-	deleteVElements(scene.lights);
-	deleteVElements(scene.shapes);
-	deleteMElements(scene.materials);
+	deleteVElements(world.cameras);
+	deleteVElements(world.lights);
+	deleteVElements(world.shapes);
+	deleteMElements(world.materials);
 
 	Logger::log(DEBUG, "EXIT");
 	return EXIT_SUCCESS;

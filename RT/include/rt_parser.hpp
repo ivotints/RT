@@ -3,17 +3,17 @@
 #include <string>
 #include <fstream>
 #include <map>
-#include "rt_file.hpp"
+#include "rt.hpp"
 
 class RT_Parser
 {
 private:
 public:
 	std::ifstream file;
-	RT_File& rt_file;
+	World& world;
 	std::map<std::string, bool (*)(std::stringstream&, RT_Parser&)> map_str_f;
 
-	RT_Parser(RT_File&);
+	RT_Parser(World&);
 	~RT_Parser();
 
 	bool open(std::string);
