@@ -3,12 +3,10 @@
 #include "sphere.hpp"
 
 Sphere::Sphere()
-{
-}
+{}
 
 Sphere::~Sphere()
-{
-}
+{}
 
 inline Vector4	newVertex(const Vector4& v1, const Vector4& v2, float& r) {
 	Vector4	result;
@@ -71,7 +69,14 @@ bool Sphere::build() {
 			tmp_indices.push_back(Vector3i(vrtx[0], vrtx[1], vrtx[2]));
 		}
 		_indices = tmp_indices;
+		tmp_indices.clear();
 	}
+
+	this->triangles_indices = _indices;
+
+	this->setTransform();
+	this->Transform(&this->vertices, &this->vertices_o, &this->transform);
+	// this->setFlag(OB)
 
 	return true;
 }

@@ -20,7 +20,7 @@ public:
 	Quaternion operator/(float) const;
 	Vector3 rotate(const Vector3&) const;
 	Vector4 rotate(const Vector4&) const;
-	#ifdef CUDACC
+	#ifdef __CUDACC__	// CUDA version
 		CUDA_DEVICE Quaternion mul_cu(const Quaternion&) const;
 		CUDA_DEVICE Vector3 rotate_cu(const Vector3&) const;
 		CUDA_DEVICE Vector4 rotate_cu(const Vector4&) const;

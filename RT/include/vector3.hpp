@@ -49,7 +49,7 @@ public:
 	friend std::ostream& operator<<(std::ostream& os, const Vector3& v);
 	friend Vector3 operator*(float, const Vector3&);
 
-	#ifdef CUDACC	// CUDA version
+	#ifdef __CUDACC__	// CUDA version
 		CUDA_DEVICE Vector3 add_cu(const Vector3&) const;
 		CUDA_DEVICE Vector3 sub_cu(const Vector3&) const;
 		CUDA_DEVICE Vector3 mul_cu(float) const;

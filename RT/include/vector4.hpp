@@ -6,6 +6,8 @@
 #include "cuda_simd.hpp"
 #include "vector3.hpp"
 
+class alignas(16) Matrix4;
+
 class alignas(16) Vector4 {
 public:
 	float x, y, z, w;
@@ -21,6 +23,7 @@ public:
 		Vector4 add_sse4_1(const Vector4&) const;
 		Vector4 sub_sse4_1(const Vector4&) const;
 		Vector4 mul_sse4_1(float) const;
+		Vector4 mul_sse4_1(const Matrix4&) const;
 		Vector4 div_sse4_1(float) const;
 		float dot_sse4_1(const Vector4&) const;
 	#endif
@@ -29,6 +32,7 @@ public:
 	Vector4 add_cpp(const Vector4&) const;
 	Vector4 sub_cpp(const Vector4&) const;
 	Vector4 mul_cpp(float) const;
+	Vector4 mul_cpp(const Matrix4&) const;
 	Vector4 div_cpp(float) const;
 	float dot_cpp(const Vector4&) const;
 
@@ -36,9 +40,11 @@ public:
 	Vector4 operator+(const Vector4&) const;
 	Vector4 operator-(const Vector4&) const;
 	Vector4 operator*(float) const;
+	Vector4 operator*(Matrix4) const;
 	Vector4 operator/(float) const;
 	float dot(const Vector4&) const;
 	bool operator==(const Vector4&) const;
+	bool operator!=(const Vector4&) const;
 
 	float length() const;
 	Vector4 normalize() const;
@@ -46,10 +52,11 @@ public:
 	friend Vector4 operator*(float, const Vector4&);
 
 
-	#ifdef CUDACC
+	#ifdef __CUDACC__	// CUDA version
 		CUDA_DEVICE Vector4 add_cu(const Vector4&) const;
 		CUDA_DEVICE Vector4 sub_cu(const Vector4&) const;
 		CUDA_DEVICE Vector4 mul_cu(float) const;
+		CUDA_DEVICE Vector4 mul_cu(const Matrix4&) const;
 		CUDA_DEVICE Vector4 div_cu(float) const;
 		CUDA_DEVICE float dot_cu(const Vector4&) const;
 

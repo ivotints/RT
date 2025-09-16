@@ -8,6 +8,24 @@ World::~World()
 {
 }
 
+
+void World::setFlag(Uint16 flag) {
+	this->flags |= flag;	// Устанавливаем биты
+}
+
+void World::resetFlag(Uint16 flag) {
+	this->flags &= ~flag;	// Сбрасываем биты
+}
+
+bool World::isFlagSet(Uint16 flag) {
+	return (this->flags & flag) != 0;	// Проверяем биты
+}
+
+bool World::toggleFlag(Uint16 flag) {
+	this->flags ^= flag;	// Переключаем биты
+	return (this->flags & flag) != 0;
+}
+
 void World::setTransform()
 {
 	// Row 0 = i
@@ -26,4 +44,22 @@ bool World::isChanged() {
 
 void World::setChanged(bool b) {
 	this->changed = b;
+}
+
+
+void World::Transform() {
+	std::vector<Shape*>::iterator it = this->shapes.begin();
+	for (; it != this->shapes.end(); ++it)
+		(*it)->Transform(&(*it)->vertices_o, &(*it)->vertices_w, &this->transform);
+}
+
+void World::drawObjects(SDL_Surface* p_surface) {
+	std::vector<Shape*>::iterator it = this->shapes.begin();
+	for (; it != this->shapes.end(); ++it) {
+		if (this->flags & DRAW_TRIANGLE)
+			(*it)->drawVertices(p_surface);
+		else if (this->flags & DRAW_VERTEX)
+			(*it)->drawVertices(p_surface);
+	}
+		
 }

@@ -14,6 +14,14 @@ bool AppWindow::running = true;
 
 int main(int argc, char* argv[])
 {
+	#ifdef CUDACC
+		printCUDAInfo();
+	#else
+		Logger::log(INFO, "🚧 No CUDA support");
+	#endif
+
+	printSIMDInfo();
+
 	World world;
 	RT_Parser rt_parser(world);
 	switch (argc)
@@ -29,14 +37,6 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 		break;
 	}
-	
-	#ifdef CUDA_AVAILABLE_AT_COMPILE_TIME
-		printCUDAInfo();	
-	#else
-		std::cout << GRN << "[INFO]" << RESET << " 🚧 No CUDA support" << std::endl;
-	#endif
-	
-	printSIMDInfo();
 
 	// Initialize SDL
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
@@ -54,7 +54,7 @@ int main(int argc, char* argv[])
 
 	AppWindow appWin;
 
-	if (!appWin.init()) {
+	if (!appWin.init(&world)) {
 		Logger::log(ERROR, "AppWindow could not initialize");
 		return EXIT_FAILURE;
 	} else
@@ -71,6 +71,9 @@ int main(int argc, char* argv[])
 			case SDL_EVENT_QUIT:
 					AppWindow::running = false;
 				break;
+			case SDL_EVENT_WINDOW_RESIZED:
+					appWin.createProjectionTexture();
+				break;
 			case SDL_EVENT_KEY_UP:
 					key_handler(appWin, e);
 				break;
@@ -85,8 +88,8 @@ int main(int argc, char* argv[])
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 		SDL_SetRenderDrawColor(appWin.p_renderer, _color.r, _color.g, _color.b, _color.a);
         SDL_RenderClear(appWin.p_renderer);
-		if (appWin.p_background) {
-			SDL_RenderTexture(appWin.p_renderer, appWin.p_background, nullptr, nullptr);
+		if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG)) {
+			SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
 		}
 		appWin.p_main_menu->draw();
 

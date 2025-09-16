@@ -17,11 +17,6 @@ endif
 
 # ===== Main file =====
 MAIN_FILE := rt.cpp
-LAUNCHER_CU := launcher.cu
-
-ifeq ($(HAVE_CUDA),1)
-	MAIN_FILE += $(LAUNCHER_CU)
-endif
 
 # ===== Kernel =====
 KERNEL_DIR := kernel
@@ -109,7 +104,11 @@ SHAPE_CPP :=	shape.cpp \
 				plane.cpp \
 				sphere.cpp \
 				cylinder.cpp
+SHAPE_CU :=		shape_GPU.cu
 SHAPE_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
+ifeq ($(HAVE_CUDA),1)
+	SHAPE_SRC += $(addprefix $(SHAPE_DIR)/, $(SHAPE_CU))
+endif
 ## ===== Light =====
 LIGHT_DIR := $(GRATH_DIR)/light
 LIGHT_CPP :=	light.cpp \
@@ -117,7 +116,6 @@ LIGHT_CPP :=	light.cpp \
 				direct_light.cpp \
 				parallel_light.cpp
 LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_CPP))
-
 ## ===== RT file =====
 RT_FILE_DIR := /rt_file
 RT_FILE_CPP :=	rt_parser.cpp \
@@ -221,6 +219,11 @@ CXX_DEBUGINFO := -g
 NVCC_DEBUGINFO := $(if $(CXX_DEBUGINFO), -g -G)
 CXXFLAGS := -O0 $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
 NVCCFLAGS := -O0 -MMD -MP -rdc=true $(LOGLEVEL)
+ifeq ($(HAVE_CUDA),1)
+	CUDACC := -DCUDACC
+else
+	CUDACC :=
+endif
 
 # ===== Target =====
 NAME := rt
@@ -278,7 +281,7 @@ $(NAME): $(OBJS)
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	@mkdir -p $(dir $@)
 	@echo "$(CYAN)[C++] Compiling: $(RESET)$<"
-	$(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
+	$(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(INCLUDE_DIRS:%=-I%) $(CUDACC) -c $< -o $@
 
 # Compile CUDA
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cu

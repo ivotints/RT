@@ -1,25 +1,41 @@
 #pragma once
 #include "graphics.hpp"
-#include "app_window.hpp"
 #include "main_menu.hpp"
+#include "world.hpp"
+
+#define AW_SHOW_BG 0x00000001
 
 class AppWindow
 {
 private:
 	const char* title;
-	int w, h;
-	Uint32 flags;
+	Uint16 flags;
+	Uint32 sdl_window_flags;
+	int width = WIDTH;
+	int height = HEIGHT;
 public:
 	static bool running;
 
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;
-	SDL_Texture* p_background = nullptr;
+	SDL_Texture* p_background_texture = nullptr;
+	SDL_Texture* p_projection_texture = nullptr;
 	MainMenu* p_main_menu = nullptr;
-	
-	AppWindow(const char* = "RT", int = WIDTH, int = HEIGHT, Uint32 = SDL_WINDOW_RESIZABLE );
+	World* p_world = nullptr;
+
+	AppWindow(const char* = "RT", Uint16 = AW_SHOW_BG, Uint32 = SDL_WINDOW_RESIZABLE );
 	~AppWindow();
 
-	bool init();
+	void createProjectionTexture();
+
+	bool init(World*);
+	
+	void setFlag(Uint16);
+	void resetFlag(Uint16);
+	bool isFlagSet(Uint16);
+	bool toggleFlag(Uint16);
+
+	void drawObjects();
+
 	void quit();
 };
