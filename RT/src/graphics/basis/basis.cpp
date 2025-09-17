@@ -15,22 +15,25 @@ Basis::Basis(float _x, float _y, float _z)
 
 Basis::Basis(Vector4& v)
 {
-	this->create(v);
+	this->Create(v);
 }
 
 Basis::Basis(Vector4 v)
 {
-	this->create(v);
+	this->Create(v);
 }
 
 Basis::Basis(Vector4& v, float _x, float _y, float _z) {
-	this->create(v);
+	this->Create(v);
 	coord.x = _x;
 	coord.y = _y;
 	coord.z = _z;
 }
 
-void Basis::create(Vector4 v) {
+Basis::~Basis()
+{}
+
+void Basis::Create(Vector4 v) {
 	if (v.length() <= FLT_EPSILON) {
 		this->i.set(1.f, 0.f, 0.f, 0.f);
 		this->j.set(0.f, 1.f, 0.f, 0.f);
@@ -46,10 +49,7 @@ void Basis::create(Vector4 v) {
 	this->k = this->j.getVector3().cross(this->i.getVector3()).normalize().getVector4_Direction();
 }
 
-Basis::~Basis()
-{}
-
-void Basis::rotate(Vector4& vec, float angle) {
+void Basis::Rotate(Vector4& vec, float angle) {
 	(void)vec;
 	(void)angle;
 }

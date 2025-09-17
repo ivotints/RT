@@ -3,9 +3,8 @@
 
 DirectLight::DirectLight()
 {
-	this->type = ObjectType::L_DIRECT;
+	this->type = ObjectType::DIRECT;
 }
 
 DirectLight::~DirectLight()
-{
-}
+{}

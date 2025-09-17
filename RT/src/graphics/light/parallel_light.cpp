@@ -3,9 +3,8 @@
 
 ParallelLight::ParallelLight()
 {
-	this->type = ObjectType::L_PARALLEL;
+	this->type = ObjectType::PARALLEL;
 }
 
 ParallelLight::~ParallelLight()
-{
-}
+{}

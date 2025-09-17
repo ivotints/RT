@@ -2,7 +2,6 @@
 #include "graphics.hpp"
 #include "app_window.hpp"
 
-
 AppWindow::AppWindow(const char* _title, Uint16 _flags, Uint32 _sdl_window_flags)
 	: title(_title), flags(_flags), sdl_window_flags(_sdl_window_flags)
 {}
@@ -11,8 +10,9 @@ AppWindow::~AppWindow()
 {}
 
 bool AppWindow::init(World* _p_world) {
-	Logger::log(DEBUG, "SDL try to create window and renderer");
 	this->p_world = _p_world;
+
+	Logger::log(DEBUG, "SDL create window and renderer");
 	if (!SDL_CreateWindowAndRenderer(this->title, this->width, this->height, this->sdl_window_flags, &this->p_window, &this->p_renderer)) {
 		Logger::log(ERROR, "SDL reate window", SDL_GetError());
 		return false;
@@ -29,7 +29,6 @@ bool AppWindow::init(World* _p_world) {
 		Logger::log(DEBUG, "Load backgroud image", BACKGROUND_IMG);
 		this->p_background_texture = SDL_CreateTextureFromSurface(this->p_renderer, p_surface);
 		SDL_DestroySurface(p_surface); // surface больше не нужна
-		p_surface = nullptr;
 		SDL_SetTextureBlendMode(this->p_background_texture, SDL_BLENDMODE_NONE);
 	}
 	this->createProjectionTexture();
@@ -37,16 +36,23 @@ bool AppWindow::init(World* _p_world) {
 }
 
 void AppWindow::createProjectionTexture() {
-	Logger::log(DEBUG, "Create projection texture");
+	Logger::log(DEBUG, "Create projection texture and surface");
 	SDL_GetWindowSize(this->p_window, &this->width, &this->height);
-	if (p_projection_texture)
-		SDL_DestroyTexture(p_projection_texture);
+	if (this->p_projection_texture)
+		SDL_DestroyTexture(this->p_projection_texture);
 	this->p_projection_texture = SDL_CreateTexture(
 		this->p_renderer,
 		SDL_PIXELFORMAT_RGBA8888,
-		SDL_TEXTUREACCESS_TARGET,
+		SDL_TEXTUREACCESS_STREAMING,
 		this->width,
 		this->height
+	);
+	if (this->p_projection_surface)
+		SDL_DestroySurface(this->p_projection_surface);
+	this->p_projection_surface = SDL_CreateSurface(
+		this->p_projection_texture->w,
+		this->p_projection_texture->h,
+		this->p_projection_texture->format
 	);
 }
 
@@ -67,6 +73,31 @@ bool AppWindow::toggleFlag(Uint16 flag) {
 	return (this->flags & flag) != 0;
 }
 
+bool AppWindow::setActiveCamera(std::size_t i) {
+	if (this->p_world->cameras.size() < i)
+		return false;
+	this->active_camera = i;
+	this->p_world->cameras[this->active_camera]->setFlag(CHANGED);
+	return true;
+}
+
+bool AppWindow::setActiveShape(std::size_t i) {
+	if (this->p_world->shapes.size() < i)
+		return false;
+	this->active_shape = i;
+	this->p_world->shapes[this->active_shape]->setFlag(CHANGED);
+	return true;
+}
+
+bool AppWindow::setActiveLight(std::size_t i) {
+	if (this->p_world->lights.size() < i)
+		return false;
+	this->active_light = i;
+	this->p_world->lights[this->active_light]->setFlag(CHANGED);
+	return true;
+}
+
+
 void AppWindow::quit() {
 	if (this->p_background_texture) {
 		SDL_DestroyTexture(this->p_background_texture);
@@ -75,6 +106,10 @@ void AppWindow::quit() {
 	if (this->p_projection_texture) {
 		SDL_DestroyTexture(this->p_projection_texture);
 		this->p_projection_texture = nullptr;
+	}
+	if (this->p_projection_surface) {
+		SDL_DestroySurface(this->p_projection_surface);
+		this->p_projection_surface = nullptr;
 	}
 	if (this->p_main_menu) {
 		delete this->p_main_menu;
@@ -87,16 +122,38 @@ void AppWindow::quit() {
 }
 
 void AppWindow::drawObjects() {
-	SDL_Surface* p_surface = SDL_CreateSurface(
-		this->p_projection_texture->w,
-		this->p_projection_texture->h,
-		this->p_projection_texture->format
-	);
-	SDL_memset(p_surface, 0, p_surface->h * p_surface->pitch);
-	this->p_world->drawObjects(p_surface);
-	
-	if (this->p_background_texture)
-		SDL_DestroyTexture(this->p_background_texture);
-	this->p_background_texture = SDL_CreateTextureFromSurface(this->p_renderer, p_surface);
-	SDL_DestroySurface(p_surface);
+	if (!this->p_world->cameras.size() || !this->p_world->shapes.size() || !this->p_world->lights.size())
+		return;
+
+	SDL_memset4(this->p_projection_surface->pixels, 0, this->p_projection_surface->w * this->p_projection_surface->h);	
+
+	if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
+		this->p_world->cameras[this->active_camera]->setViewMatrix();
+		this->p_world->cameras[this->active_camera]->setPerspectiveProjection();
+	}
+
+	std::vector<Shape*>::iterator it = this->p_world->shapes.begin();
+	for (; it != this->p_world->shapes.end(); ++it) {
+		if ((*it)->isFlagSet(CHANGED)) {
+			Logger::log(DEBUG, "Shape transform");
+			(*it)->Transform((*it)->vertices, (*it)->vertices_w, (*it)->transform);
+			Logger::log(DEBUG, "Camera transform");
+			(*it)->Transform((*it)->vertices_w, (*it)->vertices_c, this->p_world->cameras[this->active_camera]->view_matrix);
+			(*it)->Transform((*it)->vertices_c, (*it)->vertices_pm, this->p_world->cameras[this->active_camera]->perspective_projection);
+			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
+			(*it)->resetFlag(CHANGED);
+		} else if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
+			Logger::log(DEBUG, "Camera transform");
+			(*it)->Transform((*it)->vertices_w, (*it)->vertices_c, this->p_world->cameras[this->active_camera]->view_matrix);
+			(*it)->Transform((*it)->vertices_c, (*it)->vertices_pm, this->p_world->cameras[this->active_camera]->perspective_projection);
+			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
+		}
+		if (this->flags & DRAW_TRIANGLE)
+			(*it)->drawTriangles(this->p_projection_surface);
+		else if (this->flags & DRAW_VERTEX)
+			(*it)->drawVertices(this->p_projection_surface);
+	}
+	this->p_world->cameras[this->active_camera]->resetFlag(CHANGED);
+
+	SDL_UpdateTexture(this->p_projection_texture, nullptr, this->p_projection_surface->pixels, this->p_projection_surface->pitch);
 }

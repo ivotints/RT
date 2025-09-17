@@ -3,7 +3,9 @@
 #include "sphere.hpp"
 
 Sphere::Sphere()
-{}
+{
+	this->type = ObjectType::SPHERE;
+}
 
 Sphere::~Sphere()
 {}
@@ -73,10 +75,5 @@ bool Sphere::build() {
 	}
 
 	this->triangles_indices = _indices;
-
-	this->setTransform();
-	this->Transform(&this->vertices, &this->vertices_o, &this->transform);
-	// this->setFlag(OB)
-
 	return true;
 }

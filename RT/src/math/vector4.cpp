@@ -181,15 +181,14 @@ float Vector4::dot(const Vector4& v) const {
 }
 
 bool Vector4::operator==(const Vector4& other) const {
-	if (this->x == other.y && this->x == other.y && this->z == other.z && this->w == other.w)
-		return true;
-	return false;
+	return (std::fabs(this->x - other.x) < FLT_EPSILON) &&
+			(std::fabs(this->y - other.y) < FLT_EPSILON) &&
+			(std::fabs(this->z - other.z) < FLT_EPSILON) &&
+			(std::fabs(this->w - other.w) < FLT_EPSILON);
 }
 
 bool Vector4::operator!=(const Vector4& other) const {
-	if (this->x != other.y || this->x != other.y || this->z != other.z || this->w != other.w)
-		return true;
-	return false;
+	return !(*this == other);
 }
 
 float Vector4::length() const {
@@ -202,6 +201,10 @@ Vector4 Vector4::normalize() const {
 		return (*this) / len;
 }
 
+Vector2i Vector4::GetVector2i() {
+	return Vector2i(static_cast<int>(round(this->x)), static_cast<int>(round(this->y)));
+}
+
 std::ostream& operator<<(std::ostream& os, const Vector4& v) {
 	return os << "(" << RED << v.x << RESET << ", " << GRN << v.y << RESET << ", " << BLU << v.z << RESET << ", " << YEL << v.w << RESET << ")";
 }
@@ -210,3 +213,4 @@ std::ostream& operator<<(std::ostream& os, const Vector4& v) {
 Vector4 operator*(float scalar, const Vector4& v) {
 	return v * scalar;
 }
+

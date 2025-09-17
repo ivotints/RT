@@ -3,9 +3,8 @@
 
 AmbianceLight::AmbianceLight()
 {
-	this->type = ObjectType::L_AMBIANCE;
+	this->type = ObjectType::AMBIANCE;
 }
 
 AmbianceLight::~AmbianceLight()
-{
-}
+{}

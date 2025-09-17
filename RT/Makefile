@@ -304,7 +304,7 @@ fclean: clean
 re: fclean all
 
 valg:
-	valgrind --suppressions=nvidia.supp --leak-check=full --track-origins=yes ./rt 
+	valgrind --suppressions=nvidia.supp --leak-check=full --track-origins=yes ./rt ./files.rt/sp.rt
 # 	valgrind --suppressions=nvidia.supp --leak-check=full --show-leak-kinds=all --track-origins=yes ./rt 
 
 sani:

@@ -6,19 +6,28 @@
 #include "material.hpp"
 
 enum ObjectType { CAMERA = 0, PLANE = 10,
-					S_SPHERE = 20, S_CYLINDER = 21, S_CONE = 22, S_CUBE = 23, S_PYRAMID = 24, S_HEMISPHERE = 25,
-					L_AMBIANCE = 30, L_DIRECT = 31, L_PARALLEL = 32 };
+					SPHERE = 20, CYLINDER = 21, CONE = 22, CUBE = 23, PYRAMID = 24, HEMISPHERE = 25, TETRAHEDRON = 26, ICOSAHEDRON = 27,
+					AMBIANCE = 30, DIRECT = 31, PARALLEL = 32 };
 
 class Object
 {
 private:
 public:
+	Uint16 flags = DRAW_TRIANGLE | CHANGED;
 	ObjectType type;
 	Basis basis;
+	Basis basis_c;
 	RGBA8 color;
 
 	Object();
 	virtual ~Object();
 
 	Object* getPtr();
+
+	void setFlag(Uint16);
+	void resetFlag(Uint16);
+	bool isFlagSet(Uint16);
+	bool toggleFlag(Uint16);
+
+	void Basis2CameraSpace(Matrix4&);
 };

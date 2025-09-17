@@ -19,7 +19,7 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	}
 
 	// Get basis
-	if (!getBasis(p_camera->basis, line_s)) {
+	if (!getCameraBasis(p_camera->basis, line_s)) {
 		delete p_camera;
 		return false;
 	}

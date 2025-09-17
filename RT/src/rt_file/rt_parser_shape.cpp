@@ -38,7 +38,6 @@ bool RT_Parser::createSphereShape(std::stringstream& line_s, RT_Parser& parser) 
 
 	parser.world.shapes.push_back(p_sphere);
 	Logger::log(DEBUG, "Create sphere (old) shape - OK");
-	p_sphere->build();
 	return true;
 }
 

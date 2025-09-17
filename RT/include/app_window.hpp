@@ -13,6 +13,9 @@ private:
 	Uint32 sdl_window_flags;
 	int width = WIDTH;
 	int height = HEIGHT;
+	int active_camera = 0;
+	int active_shape = 0;
+	int active_light = 0;
 public:
 	static bool running;
 
@@ -20,6 +23,7 @@ public:
 	SDL_Renderer* p_renderer = nullptr;
 	SDL_Texture* p_background_texture = nullptr;
 	SDL_Texture* p_projection_texture = nullptr;
+	SDL_Surface* p_projection_surface = nullptr;
 	MainMenu* p_main_menu = nullptr;
 	World* p_world = nullptr;
 
@@ -34,6 +38,10 @@ public:
 	void resetFlag(Uint16);
 	bool isFlagSet(Uint16);
 	bool toggleFlag(Uint16);
+
+	bool setActiveCamera(std::size_t);
+	bool setActiveShape(std::size_t);
+	bool setActiveLight(std::size_t);
 
 	void drawObjects();
 

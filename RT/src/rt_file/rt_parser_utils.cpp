@@ -26,7 +26,15 @@ bool getBasis(Basis& basis, std::stringstream& line_s) {
 	std::vector<float> arr;
 	if (!getN_T(arr, 3, line_s))
 		return false;
-	basis.create(Vector4(arr[0], arr[1], arr[2], 0.f));
+	basis.Create(Vector4(arr[0], arr[1], arr[2], 0.f));
+	return true;
+}
+
+bool getCameraBasis(Basis& basis, std::stringstream& line_s) {
+	std::vector<float> arr;
+	if (!getN_T(arr, 3, line_s))
+		return false;
+	basis.Create(Vector4(arr[0], arr[2], arr[1], 0.f));
 	return true;
 }
 

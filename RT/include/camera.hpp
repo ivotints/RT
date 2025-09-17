@@ -8,17 +8,13 @@ class Camera : public Object
 private:
 public:
 	Matrix4 perspective_projection;
-	Matrix4 look_at;
+	Matrix4 view_matrix;
 
 	float angle = 0.f;
 
 	Camera();
 	~Camera();
 
-	// Perspective projection matrix
-	static Matrix4 perspective(float, float = 70.f, float = .1f, float = 100.f);
-	// LookAt view matrix
-	static Matrix4 lookAt(const Vector4&, const Vector4&, const Vector4&);
-
-
+	void setPerspectiveProjection(float = 70.f, float = WIDTH/HEIGHT, float = .1f, float = 100.f);
+	void setViewMatrix();
 };

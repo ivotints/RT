@@ -5,6 +5,7 @@
 #include "ANSI_color_codes.hpp"
 #include "cuda_simd.hpp"
 #include "vector3.hpp"
+#include "vector2i_3i.hpp"
 
 class alignas(16) Matrix4;
 
@@ -48,9 +49,10 @@ public:
 
 	float length() const;
 	Vector4 normalize() const;
+	Vector2i GetVector2i();
+
 	friend std::ostream& operator<<(std::ostream&, const Vector4&);
 	friend Vector4 operator*(float, const Vector4&);
-
 
 	#ifdef __CUDACC__	// CUDA version
 		CUDA_DEVICE Vector4 add_cu(const Vector4&) const;

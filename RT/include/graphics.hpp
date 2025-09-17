@@ -16,18 +16,20 @@
 #define BACKGROUND_COLOR 0x000000FF
 
 /*
-Draw flags:
+Flags:
 DRAW_VERTEX - draw object's verteces
 DRAW_TRIANGLE - draw object's triangles (suspend DRAW_VERTEX)
 DRAW_NORMAL - draw object's verteces' nornals
 DRAW_BASIS - draw object's basis
 DRAW_BVH - draw BVH boxes
+CHANGED - basis of this object was changed
 */
 #define DRAW_VERTEX		0x0001
 #define DRAW_TRIANGLE	0x0002
 #define DRAW_NORMAL		0x0004
 #define DRAW_BASIS		0x0008
 #define DRAW_BVH		0x0010
+#define CHANGED			0x8000
 
 // #define RGB_R 0
 // #define RGB_G 1

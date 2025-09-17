@@ -1,6 +1,8 @@
 #include "shape.hpp"
 
 inline void putPixel(SDL_Surface* p_surface, int x, int y, Uint32 color) {
+	x += p_surface->w / 2;
+	y += p_surface->h / 2;
 	if (x < 0 || y < 0 || x >= p_surface->w || y >= p_surface->h) {
 		return; // Защита
 	}
@@ -27,23 +29,6 @@ Shape::Shape()
 Shape::~Shape()
 {}
 
-void Shape::setFlag(Uint16 flag) {
-	this->flags |= flag;	// Устанавливаем биты
-}
-
-void Shape::resetFlag(Uint16 flag) {
-	this->flags &= ~flag;	// Сбрасываем биты
-}
-
-bool Shape::isFlagSet(Uint16 flag) {
-	return (this->flags & flag) != 0;	// Проверяем биты
-}
-
-bool Shape::toggleFlag(Uint16 flag) {
-	this->flags ^= flag;	// Переключаем биты
-	return (this->flags & flag) != 0;
-}
-
 void Shape::setTransform()
 {
 	// Row 0 = i
@@ -56,37 +41,30 @@ void Shape::setTransform()
 	this->transform.m4[12] = this->basis.coord.x; this->transform.m4[13] = this->basis.coord.y; this->transform.m4[14] = this->basis.coord.z; this->transform.m4[15] = 1.f;
 }
 
-// bool Shape::isChanged() {
-// 	return this->changed;
-// }
-
-// void Shape::setChanged(bool b) {
-// 	this->changed = b;
-// }
-
-// bool Shape::isVisible() {
-// 	return this->changed;
-// }
-
-// void Shape::setVisible(bool b) {
-// 	this->changed = b;
-// }
-
-void Shape::Transform(std::vector<Vector4>* p_src_vertices, std::vector<Vector4>* p_dsc_vertices, Matrix4* p_m_transform) {
-	if (this->type == ObjectType::PLANE)
+void Shape::Transform(std::vector<Vector4>& src_vertices, std::vector<Vector4>& dst_vertices, Matrix4& m_transform) {
+	if (this->type == ObjectType::PLANE ||
+		src_vertices.size() == 0)
 		return;
-	*p_dsc_vertices = *p_src_vertices;
+	this->setTransform();
+	dst_vertices = src_vertices;
 	#ifdef CUDACC
-		this->cuTransfomLuncher(p_dsc_vertices, p_m_transform);
+		this->cuTransfomLuncher(dst_vertices, m_transform);
 	#else
-		std::vector<Vector4>::iterator it = p_dsc_vertices->begin();
-		for (; it != p_dsc_vertices->end(); ++it)
-			*it = *it * *p_m_transform;
+		std::vector<Vector4>::iterator it = dst_vertices.begin();
+		for (; it != dst_vertices.end(); ++it)
+			*it = *it * m_transform;
 	#endif
+	if (&dst_vertices == &this->vertices_pm) {
+		this->vertices_i_p.resize(this->vertices_c.size());
+		std::size_t idx = 0;
+		std::vector<Vector4>::iterator it = dst_vertices.begin();
+		for (; it != dst_vertices.end(); ++it)
+			this->vertices_i_p[idx++] = it->GetVector2i();
+	}
 }
 
 void Shape::drawVertices(SDL_Surface* p_surface) {
-	if (this->type == ObjectType::PLANE || this->flags & DRAW_TRIANGLE || ~this->flags & DRAW_VERTEX)
+	if (this->type == ObjectType::PLANE)
 		return;
 	std::vector<Vector2i>::iterator it = this->vertices_i_p.begin();
 	for (; it != this->vertices_i_p.end(); ++it)
@@ -94,7 +72,7 @@ void Shape::drawVertices(SDL_Surface* p_surface) {
 }
 
 void Shape::drawTriangles(SDL_Surface* p_surface) {
-	if (this->type == ObjectType::PLANE || ~this->flags & DRAW_TRIANGLE)
+	if (this->type == ObjectType::PLANE)
 		return;
 	std::vector<Vector3i>::iterator it = this->triangles_indices.begin();
 	for (; it != this->triangles_indices.end(); ++it) {
@@ -105,19 +83,19 @@ void Shape::drawTriangles(SDL_Surface* p_surface) {
 }
 
 void Shape::drawBasis(SDL_Surface* p_surface) {
-	if (this->type == ObjectType::PLANE || ~this->flags & DRAW_BASIS)
+	if (this->type == ObjectType::PLANE)
 		return;
 	(void)p_surface;
 }
 
 void Shape::drawNormalss(SDL_Surface* p_surface) {
-	if (this->type == ObjectType::PLANE || ~this->flags & DRAW_NORMAL)
+	if (this->type == ObjectType::PLANE)
 		return;
 	(void)p_surface;
 }
 
 void Shape::drawBVH(SDL_Surface* p_surface) {
-	if (this->type == ObjectType::PLANE || ~this->flags & DRAW_BVH)
+	if (this->type == ObjectType::PLANE)
 		return;
 	(void)p_surface;
 }

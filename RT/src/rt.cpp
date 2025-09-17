@@ -24,6 +24,7 @@ int main(int argc, char* argv[])
 
 	World world;
 	RT_Parser rt_parser(world);
+	std::vector<Shape*>::iterator it;
 	switch (argc)
 	{
 	case 1:
@@ -31,6 +32,24 @@ int main(int argc, char* argv[])
 	case 2:
 		if (!rt_parser.open(argv[1]) || !rt_parser.read())
 			return EXIT_FAILURE;
+		if (world.cameras.size() == 0) {
+			Logger::log(WARNING, "No camera detected");
+			return EXIT_FAILURE;
+		}
+
+		if (world.shapes.size() == 0) {
+			Logger::log(WARNING, "No object detected");
+			return EXIT_FAILURE;
+		}
+
+		if (world.lights.size() == 0) {
+			Logger::log(WARNING, "It's too dark! Turn on the light, please");
+			return EXIT_FAILURE;
+		}
+
+		it = world.shapes.begin();
+		for (; it != world.shapes.end(); ++it)
+			(*it)->build();
 		break;
 	default:
 		Logger::log(ERROR, "Wrong number of arguments");
@@ -62,8 +81,8 @@ int main(int argc, char* argv[])
 
 	SDL_Event e;
 
-	RGBA8 _color;
-	_color.rgba = BACKGROUND_COLOR;
+	RGBA8 bg_color;
+	bg_color.rgba = BACKGROUND_COLOR;
 	while (AppWindow::running) {
 		while (SDL_PollEvent(&e)) {
 			switch (e.type)
@@ -86,13 +105,16 @@ int main(int argc, char* argv[])
 		}
 
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
-		SDL_SetRenderDrawColor(appWin.p_renderer, _color.r, _color.g, _color.b, _color.a);
+		SDL_SetRenderDrawColor(appWin.p_renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
         SDL_RenderClear(appWin.p_renderer);
-		if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG)) {
-			SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
-		}
+		// if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))
+		// 	SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
+		
 		appWin.p_main_menu->draw();
+		appWin.drawObjects();
 
+		if (appWin.p_projection_texture)
+			SDL_RenderTexture(appWin.p_renderer, appWin.p_projection_texture, nullptr, nullptr);
 		SDL_RenderPresent(appWin.p_renderer);
 	}
 
