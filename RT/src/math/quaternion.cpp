@@ -1,7 +1,7 @@
 #include "quaternion.hpp"
 
 // Создать кватернион из оси и угла (в радианах)
-Quaternion Quaternion::fromAxisAngle(const Vector3& axis, float angleRad) {
+Quaternion Quaternion::fromAxisAngleRad(const Vector3& axis, float angleRad) {
 	float halfAngle = angleRad * 0.5f;
 	float s = std::sin(halfAngle);
 	Vector3 v = axis * s;
@@ -9,12 +9,24 @@ Quaternion Quaternion::fromAxisAngle(const Vector3& axis, float angleRad) {
 	return res;
 }
 
-Quaternion Quaternion::fromAxisAngle(const Vector4& axis, float angleRad) {
+Quaternion Quaternion::fromAxisAngleRad(const Vector4& axis, float angleRad) {
 	float halfAngle = angleRad * 0.5f;
 	float s = std::sin(halfAngle);
 	Vector3 v = axis.getVector3() * s;
 	Quaternion res = Quaternion(std::cos(halfAngle), v.x, v.y, v.z);
 	return res;
+}
+
+inline float Deg2Rad(float angle) {
+	return angle * (M_PI / 180.f);
+}
+
+Quaternion Quaternion::fromAxisAngle(const Vector3& axis, float angle) {
+	return (fromAxisAngleRad(axis, Deg2Rad(angle)));
+}
+
+Quaternion Quaternion::fromAxisAngle(const Vector4& axis, float angle) {
+	return (fromAxisAngleRad(axis, Deg2Rad(angle)));
 }
 
 // Нормализация
@@ -119,4 +131,12 @@ Vector3 Quaternion::rotate(const Vector3& v) const {
 	// Quaternion qConj(w, -x, -y, -z);
 	// Quaternion res = (*this) * qv * qConj;
 	// return Vector3(res.x, res.y, res.z);
+}
+
+Vector4 Quaternion::rotate(const Vector4& v) const {
+	Vector3 tmp_v = v.getVector3();
+	Vector3 qv(x, y, z);
+	Vector3 t = 2.f * qv.cross(tmp_v);
+	tmp_v = tmp_v + w * t + qv.cross(t);
+	return tmp_v.getVector4_Direction();
 }

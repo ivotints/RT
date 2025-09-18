@@ -97,6 +97,17 @@ bool AppWindow::setActiveLight(std::size_t i) {
 	return true;
 }
 
+std::size_t AppWindow::setActiveCamera() {
+	return this->active_camera;
+}
+
+std::size_t AppWindow::setActiveShape() {
+	return this->active_shape;
+}
+
+std::size_t AppWindow::setActiveLight() {
+	return this->active_light;
+}
 
 void AppWindow::quit() {
 	if (this->p_background_texture) {
@@ -148,10 +159,13 @@ void AppWindow::drawObjects() {
 			(*it)->Transform((*it)->vertices_c, (*it)->vertices_pm, this->p_world->cameras[this->active_camera]->perspective_projection);
 			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
 		}
+		Uint32 color = SHAPE_COLOR;
+		if ((*it)->getPtr() == this->p_world->shapes[this->active_shape]->getPtr())
+			color = ACTIVE_SHAPE_COLOR;
 		if ((*it)->isFlagSet(DRAW_TRIANGLE))
-			(*it)->drawTriangles(this->p_projection_surface);
+			(*it)->drawTriangles(this->p_projection_surface, color);
 		else if ((*it)->isFlagSet(DRAW_VERTEX))
-			(*it)->drawVertices(this->p_projection_surface);
+			(*it)->drawVertices(this->p_projection_surface, color);
 	}
 	this->p_world->cameras[this->active_camera]->resetFlag(CHANGED);
 

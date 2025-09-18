@@ -16,7 +16,7 @@ void esc(AppWindow& appWin) {
 		AppWindow::running = false;
 }
 
-void key_handler(AppWindow& appWin, SDL_Event& e) {
+void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL)
 		switch (e.key.scancode)
 		{

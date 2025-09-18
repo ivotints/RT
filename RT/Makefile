@@ -39,7 +39,8 @@ endif
 
 # ===== Key & Mouse =====
 KEY_MOUSE_DIR := key_mouse
-KEY_MOUSE_CPP :=	key.cpp \
+KEY_MOUSE_CPP :=	key_up.cpp \
+					key_down.cpp \
 					mouse.cpp
 KEY_MOUSE_SRC := $(addprefix $(KEY_MOUSE_DIR)/, $(KEY_MOUSE_CPP))
 
@@ -198,9 +199,9 @@ SDL_TTF_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_TTF_NAME)
 # ===== Libraries =====
 LIB_DIRS := $(LOCAL_LIB_DIR)
 ifeq ($(HAVE_CUDA),1)
-	LIBS := -Xlinker -l:$(SDL_NAME) -Xlinker -l:$(SDL_IMAGE_NAME) -Xlinker -l:$(SDL_TTF_NAME) -Xlinker -lfreetype -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
+	LIBS := -Xlinker -l:$(SDL_NAME) -Xlinker -l:$(SDL_IMAGE_NAME) -Xlinker -l:$(SDL_TTF_NAME) -Xlinker -lharfbuzz -Xlinker -lfreetype -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
 else
-	LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw
+	LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lharfbuzz -lfreetype -lm -ldl -lglfw
 endif
 
 # ===== Include paths =====
@@ -296,7 +297,7 @@ clean:
 
 fclean: clean
 	rm -f $(NAME)
-# 	rm -rf $(LOCAL_LIB_DIR)
+	rm -rf $(LOCAL_LIB_DIR)
 	rm -rf $(SDL_BUILD)
 	rm -rf $(SDL_TTF_BUILD)
 	rm -rf $(SDL_IMAGE_BUILD)

@@ -2,8 +2,9 @@
 
 #include "graphics.hpp"
 #include "basis.hpp"
-
 #include "material.hpp"
+
+#define ANGLE 2.5f
 
 enum ObjectType { CAMERA = 0, PLANE = 10,
 					SPHERE = 20, CYLINDER = 21, CONE = 22, CUBE = 23, PYRAMID = 24, HEMISPHERE = 25, TETRAHEDRON = 26, ICOSAHEDRON = 27,
@@ -28,6 +29,11 @@ public:
 	void resetFlag(Uint16);
 	bool isFlagSet(Uint16);
 	bool toggleFlag(Uint16);
+
+	void Rotate(Vector4, float);
+	void RotateX(float);
+	void RotateY(float);
+	void RotateZ(float);
 
 	void Basis2CameraSpace(Matrix4&);
 };

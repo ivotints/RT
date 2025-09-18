@@ -5,6 +5,9 @@
 
 #define AW_SHOW_BG 0x00000001
 
+#define SHAPE_COLOR 0xFFFFFFFF // 0xAFAFAFFF
+#define ACTIVE_SHAPE_COLOR 0xFF7F7FFF
+
 class AppWindow
 {
 private:
@@ -43,6 +46,10 @@ public:
 	bool setActiveCamera(std::size_t);
 	bool setActiveShape(std::size_t);
 	bool setActiveLight(std::size_t);
+
+	std::size_t setActiveCamera();
+	std::size_t setActiveShape();
+	std::size_t setActiveLight();
 
 	void drawObjects();
 

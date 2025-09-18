@@ -4,5 +4,6 @@
 
 class AppWindow;
 
-void key_handler(AppWindow&, SDL_Event&);
+void key_up_handler(AppWindow&, SDL_Event&);
+void key_down_handler(AppWindow&, SDL_Event&);
 void mouse_handler(AppWindow&, SDL_Event&);

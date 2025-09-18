@@ -44,42 +44,25 @@ Vector3 Vector4::getVector3() const {
 		return Vector4(out[0], out[1], out[2], out[3]);
 	}
 
-	Vector4 Vector4::mul_sse4_1(const Matrix4& m4) const {
-		__m128 vec = _mm_set_ps(w, z, y, x); // (w,z,y,x)
+	/*Verified!!!*/
+	Vector4 Vector4::mul_sse4_1(const Matrix4& m) const {
+		__m128 v = _mm_set_ps(w, z, y, x); // (x,y,z,w) packed correctly
 
-		// Загружаем строки матрицы
-		__m128 row0 = _mm_loadu_ps(&m4.m4[0]);   // [m00 m01 m02 m03]
-		__m128 row1 = _mm_loadu_ps(&m4.m4[4]);   // [m10 m11 m12 m13]
-		__m128 row2 = _mm_loadu_ps(&m4.m4[8]);   // [m20 m21 m22 m23]
-		__m128 row3 = _mm_loadu_ps(&m4.m4[12]);  // [m30 m31 m32 m33]
+		// load columns (since your mul_cpp accesses m[0,4,8,12] etc.)
+		__m128 col0 = _mm_set_ps(m.m4[12], m.m4[8], m.m4[4], m.m4[0]);
+		__m128 col1 = _mm_set_ps(m.m4[13], m.m4[9], m.m4[5], m.m4[1]);
+		__m128 col2 = _mm_set_ps(m.m4[14], m.m4[10], m.m4[6], m.m4[2]);
+		__m128 col3 = _mm_set_ps(m.m4[15], m.m4[11], m.m4[7], m.m4[3]);
 
-		// Умножаем вектор на каждую строку (поэлементно)
-		__m128 mul0 = _mm_mul_ps(row0, vec);
-		__m128 mul1 = _mm_mul_ps(row1, vec);
-		__m128 mul2 = _mm_mul_ps(row2, vec);
-		__m128 mul3 = _mm_mul_ps(row3, vec);
+		__m128 r0 = _mm_dp_ps(v, col0, 0xF1); // x
+		__m128 r1 = _mm_dp_ps(v, col1, 0xF2); // y
+		__m128 r2 = _mm_dp_ps(v, col2, 0xF4); // z
+		__m128 r3 = _mm_dp_ps(v, col3, 0xF8); // w
 
-		// Суммируем 4 компоненты (горизонтально) → одно значение в каждом регистре
-		__m128 res0 = _mm_hadd_ps(mul0, mul0);
-		res0 = _mm_hadd_ps(res0, res0);
-
-		__m128 res1 = _mm_hadd_ps(mul1, mul1);
-		res1 = _mm_hadd_ps(res1, res1);
-
-		__m128 res2 = _mm_hadd_ps(mul2, mul2);
-		res2 = _mm_hadd_ps(res2, res2);
-
-		__m128 res3 = _mm_hadd_ps(mul3, mul3);
-		res3 = _mm_hadd_ps(res3, res3);
-
-		// Собираем итоговый вектор
-		__m128 xy = _mm_unpacklo_ps(res0, res1); // x,y
-		__m128 zw = _mm_unpacklo_ps(res2, res3); // z,w
-		__m128 result = _mm_movelh_ps(xy, zw);   // (x,y,z,w)
+		__m128 result = _mm_or_ps(_mm_or_ps(r0, r1), _mm_or_ps(r2, r3));
 
 		alignas(16) float out[4];
 		_mm_store_ps(out, result);
-
 		return Vector4(out[0], out[1], out[2], out[3]);
 	}
 
@@ -162,7 +145,7 @@ Vector4 Vector4::operator*(float scalar) const {
 
 Vector4 Vector4::operator*(Matrix4 m4) const {
 	#ifdef SSE4_1
-	   	return mul_sse4_1(m4);
+		return mul_sse4_1(m4);
 	#else
 	   	return mul_cpp(m4);
 	#endif

@@ -94,7 +94,10 @@ int main(int argc, char* argv[])
 					appWin.createProjectionTexture();
 				break;
 			case SDL_EVENT_KEY_UP:
-					key_handler(appWin, e);
+					key_up_handler(appWin, e);
+				break;
+			case SDL_EVENT_KEY_DOWN:
+					key_down_handler(appWin, e);
 				break;
 			case SDL_EVENT_MOUSE_BUTTON_UP:
 					mouse_handler(appWin, e);

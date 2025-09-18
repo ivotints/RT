@@ -72,22 +72,22 @@ void Shape::Transform(std::vector<Vector4>& src_vertices, std::vector<Vector4>& 
 	}
 }
 
-void Shape::drawVertices(SDL_Surface* p_surface) {
+void Shape::drawVertices(SDL_Surface* p_surface, Uint32 _color) {
 	if (this->type == ObjectType::PLANE)
 		return;
 	std::vector<Vector2i>::iterator it = this->vertices_i_p.begin();
 	for (; it != this->vertices_i_p.end(); ++it)
-		putPixel(p_surface, (*it).x, (*it).y, SHAPE_COLOR);
+		putPixel(p_surface, (*it).x, (*it).y, _color);
 }
 
-void Shape::drawTriangles(SDL_Surface* p_surface) {
+void Shape::drawTriangles(SDL_Surface* p_surface, Uint32 _color) {
 	if (this->type == ObjectType::PLANE)
 		return;
 	std::vector<Vector3i>::iterator it = this->triangles_indices.begin();
 	for (; it != this->triangles_indices.end(); ++it) {
-		drawLine(p_surface, this->vertices_i_p[(*it).x].x, this->vertices_i_p[(*it).x].y, this->vertices_i_p[(*it).y].x, this->vertices_i_p[(*it).y].y, SHAPE_COLOR);
-		drawLine(p_surface, this->vertices_i_p[(*it).y].x, this->vertices_i_p[(*it).y].y, this->vertices_i_p[(*it).z].x, this->vertices_i_p[(*it).z].y, SHAPE_COLOR);
-		drawLine(p_surface, this->vertices_i_p[(*it).z].x, this->vertices_i_p[(*it).z].y, this->vertices_i_p[(*it).x].x, this->vertices_i_p[(*it).x].y, SHAPE_COLOR);
+		drawLine(p_surface, this->vertices_i_p[(*it).x].x, this->vertices_i_p[(*it).x].y, this->vertices_i_p[(*it).y].x, this->vertices_i_p[(*it).y].y, _color);
+		drawLine(p_surface, this->vertices_i_p[(*it).y].x, this->vertices_i_p[(*it).y].y, this->vertices_i_p[(*it).z].x, this->vertices_i_p[(*it).z].y, _color);
+		drawLine(p_surface, this->vertices_i_p[(*it).z].x, this->vertices_i_p[(*it).z].y, this->vertices_i_p[(*it).x].x, this->vertices_i_p[(*it).x].y, _color);
 	}
 }
 

@@ -13,8 +13,10 @@ public:
 	CUDA_HOST CUDA_DEVICE inline ~Quaternion() {};
 	CUDA_HOST CUDA_DEVICE inline void set(float _w, float _x, float _y, float _z) { w = _w; x = _x; y = _y; z = _z; };
 
-	static Quaternion fromAxisAngle(const Vector3&, float);
-	static Quaternion fromAxisAngle(const Vector4&, float);
+	Quaternion fromAxisAngleRad(const Vector3&, float);
+	Quaternion fromAxisAngleRad(const Vector4&, float);
+	Quaternion fromAxisAngle(const Vector3&, float);
+	Quaternion fromAxisAngle(const Vector4&, float);
 	Quaternion normalize() const;
 	Quaternion operator*(const Quaternion&) const;
 	Quaternion operator/(float) const;

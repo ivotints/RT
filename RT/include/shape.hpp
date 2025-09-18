@@ -9,8 +9,6 @@
 #include "cuda_simd.hpp"
 #include "vector2i_3i.hpp"
 
-#define SHAPE_COLOR 0xFFFFFFFF // 0xAFAFAFFF
-
 /*
 1 = 8 trianles
 2 = 32 trianles
@@ -50,8 +48,8 @@ public:
 	void Transform(std::vector<Vector4>&, std::vector<Vector4>&, Matrix4&);
 	void cuTransfomLuncher(std::vector<Vector4>*, Matrix4*);
 
-	void drawVertices(SDL_Surface*);
-	void drawTriangles(SDL_Surface*);
+	void drawVertices(SDL_Surface*, Uint32);
+	void drawTriangles(SDL_Surface*, Uint32);
 	void drawBasis(SDL_Surface*);
 	void drawNormalss(SDL_Surface*);
 	void drawBVH(SDL_Surface*);
