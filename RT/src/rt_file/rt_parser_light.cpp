@@ -80,7 +80,7 @@ bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser
 	}
 
 	// Get basis
-	if (!getBasis(p_light->basis, line_s)) {
+	if (!getUpBasis(p_light->basis, line_s)) {
 		delete p_light;
 		return false;
 	}

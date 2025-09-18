@@ -40,6 +40,7 @@ public:
 	// Общие операторы, выбирающие реализацию
 	Vector4 operator+(const Vector4&) const;
 	Vector4 operator-(const Vector4&) const;
+	Vector4 operator-() const;
 	Vector4 operator*(float) const;
 	Vector4 operator*(Matrix4) const;
 	Vector4 operator/(float) const;

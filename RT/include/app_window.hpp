@@ -27,7 +27,8 @@ public:
 	MainMenu* p_main_menu = nullptr;
 	World* p_world = nullptr;
 
-	AppWindow(const char* = "RT", Uint16 = AW_SHOW_BG, Uint32 = SDL_WINDOW_RESIZABLE );
+	AppWindow(const char* = "RT", Uint16 = 0, Uint32 = SDL_WINDOW_RESIZABLE );
+	// AppWindow(const char* = "RT", Uint16 = AW_SHOW_BG, Uint32 = SDL_WINDOW_RESIZABLE );
 	~AppWindow();
 
 	void createProjectionTexture();

@@ -19,6 +19,7 @@ public:
 	Basis(Vector4&, float, float, float);
 	~Basis();
 
-	void Create(Vector4);
+	void CreateFromUp(const Vector4&);
+	void CreateFromForward(const Vector4&);
 	void Rotate(Vector4&, float);
 };

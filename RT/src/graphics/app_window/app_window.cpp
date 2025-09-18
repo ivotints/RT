@@ -148,9 +148,9 @@ void AppWindow::drawObjects() {
 			(*it)->Transform((*it)->vertices_c, (*it)->vertices_pm, this->p_world->cameras[this->active_camera]->perspective_projection);
 			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
 		}
-		if (this->flags & DRAW_TRIANGLE)
+		if ((*it)->isFlagSet(DRAW_TRIANGLE))
 			(*it)->drawTriangles(this->p_projection_surface);
-		else if (this->flags & DRAW_VERTEX)
+		else if ((*it)->isFlagSet(DRAW_VERTEX))
 			(*it)->drawVertices(this->p_projection_surface);
 	}
 	this->p_world->cameras[this->active_camera]->resetFlag(CHANGED);

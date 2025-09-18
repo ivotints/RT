@@ -148,6 +148,10 @@ Vector4 Vector4::operator-(const Vector4& v) const {
 	#endif
 }
 
+Vector4 Vector4::operator-() const {
+	return Vector4(-x, -y, -z, -w);
+}
+
 Vector4 Vector4::operator*(float scalar) const {
 	#ifdef SSE4_1
 	   	return mul_sse4_1(scalar);
@@ -202,7 +206,9 @@ Vector4 Vector4::normalize() const {
 }
 
 Vector2i Vector4::GetVector2i() {
-	return Vector2i(static_cast<int>(round(this->x)), static_cast<int>(round(this->y)));
+	float _x = this->x / this->w;
+	float _y = this->y / this->w;
+	return Vector2i(static_cast<int>(round(_x)), static_cast<int>(round(_y)));
 }
 
 std::ostream& operator<<(std::ostream& os, const Vector4& v) {

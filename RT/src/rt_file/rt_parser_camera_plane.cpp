@@ -18,12 +18,16 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 		return false;
 	}
 
-	// Get basis
-	if (!getCameraBasis(p_camera->basis, line_s)) {
+	// Get forward vector
+	if (!getVector4_Direction(p_camera->forward, line_s)) {
 		delete p_camera;
 		return false;
 	}
 
+	// Set basis
+	p_camera->basis.CreateFromForward(p_camera->forward);
+
+	// Get angle
 	p_camera->angle = getFlat(line_s);
 	if (p_camera->angle == NAN) {
 		delete p_camera;
@@ -51,7 +55,7 @@ bool RT_Parser::createPlane(std::stringstream& line_s, RT_Parser& parser) {
 	}
 
 	// Get basis
-	if (!getBasis(p_plane->basis, line_s)) {
+	if (!getUpBasis(p_plane->basis, line_s)) {
 		delete p_plane;
 		return false;
 	}
@@ -77,7 +81,7 @@ bool RT_Parser::createPlaneNew(std::stringstream& line_s, RT_Parser& parser) {
 	}
 
 	// Get basis
-	if (!getBasis(p_plane->basis, line_s)) {
+	if (!getUpBasis(p_plane->basis, line_s)) {
 		delete p_plane;
 		return false;
 	}

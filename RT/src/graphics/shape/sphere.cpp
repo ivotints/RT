@@ -30,7 +30,7 @@ inline int getVertex (const Vector4 v4, std::vector<Vector4>& vrtxs) {
 	std::vector<Vector4>::iterator it = std::find(vrtxs.begin(), vrtxs.end(), v4);
 	if (it != vrtxs.end()) {
 		result = std::distance(vrtxs.begin(), it);
-		return --result;
+		return result;
 	}
 	vrtxs.push_back(v4); 
 	return vrtxs.size() - 1;

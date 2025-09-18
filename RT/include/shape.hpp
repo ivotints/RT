@@ -18,7 +18,6 @@
 4 = 512 trianles
 5 = 2048 trianles
 */
-#define SPHERE_GEN 4
 
 class Shape: public Object
 {
@@ -49,7 +48,7 @@ public:
 	void setTransform();
 
 	void Transform(std::vector<Vector4>&, std::vector<Vector4>&, Matrix4&);
-	void cuTransfomLuncher(std::vector<Vector4>&, Matrix4&);
+	void cuTransfomLuncher(std::vector<Vector4>*, Matrix4*);
 
 	void drawVertices(SDL_Surface*);
 	void drawTriangles(SDL_Surface*);

@@ -47,19 +47,28 @@ void Shape::Transform(std::vector<Vector4>& src_vertices, std::vector<Vector4>& 
 		return;
 	this->setTransform();
 	dst_vertices = src_vertices;
+	std::vector<Vector4>::iterator it;
 	#ifdef CUDACC
-		this->cuTransfomLuncher(dst_vertices, m_transform);
+		this->cuTransfomLuncher(&dst_vertices, &m_transform);
 	#else
-		std::vector<Vector4>::iterator it = dst_vertices.begin();
+		 it = dst_vertices.begin();
 		for (; it != dst_vertices.end(); ++it)
 			*it = *it * m_transform;
 	#endif
 	if (&dst_vertices == &this->vertices_pm) {
-		this->vertices_i_p.resize(this->vertices_c.size());
+		this->vertices_i_p.resize(dst_vertices.size());
+		// this->vertices_i_p.clear();
 		std::size_t idx = 0;
-		std::vector<Vector4>::iterator it = dst_vertices.begin();
-		for (; it != dst_vertices.end(); ++it)
-			this->vertices_i_p[idx++] = it->GetVector2i();
+		it = dst_vertices.begin();
+		for (; it != dst_vertices.end(); ++it) {
+			this->vertices_i_p[idx] = it->GetVector2i();
+			// this->vertices_i_p.push_back(it->GetVector2i());
+			std::cout << "World oord: " << this->vertices_w[idx];
+			std::cout << " View Matrix: " << this->vertices_c[idx];
+			std::cout << " Perspective Projection: " << *it;
+			std::cout << " to screen coord: " << this->vertices_i_p[idx].x << ", " << this->vertices_i_p[idx].y << std::endl;
+			++idx;
+		}
 	}
 }
 

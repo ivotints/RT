@@ -9,35 +9,35 @@ __global__ void cuTransfom(Vector4* d_vertices, Matrix4* d_transform, size_t n) 
 	}
 }
 
-void Shape::cuTransfomLuncher(std::vector<Vector4>& vertices, Matrix4& transform) {
+void Shape::cuTransfomLuncher(std::vector<Vector4>* p_vertices, Matrix4* p_transform) {
 	// выделяем память на GPU
-	std::size_t size = vertices.size();
+	std::size_t size = p_vertices->size();
 	Vector4* d_vertices;
 	cudaMalloc(&d_vertices, size * sizeof(Vector4));
 	// malloc(): smallbin double linked list corrupted
 	// Aborted (core dumped)
 	// копируем из CPU в GPU
-	cudaMemcpy(d_vertices, vertices.data(),
+	cudaMemcpy(d_vertices, p_vertices->data(),
 			   size * sizeof(Vector4),
 			   cudaMemcpyHostToDevice);
 
 	Matrix4* d_transform;
 	cudaMalloc(&d_transform, sizeof(Matrix4));
 	// копируем из CPU в GPU
-	cudaMemcpy(d_transform, &transform,
+	cudaMemcpy(d_transform, p_transform,
 			   sizeof(Matrix4),
 			   cudaMemcpyHostToDevice);
 
 	// запускаем ядро
-	Logger::log(DEBUG, "CUDA kernel launch", "cuTransfomLuncher");
+	Logger::log(DEBUG, "CUDA launch", "cuTransfomLuncher");
 	cuTransfom<<<(size + 255) / 256, 256>>>(d_vertices, d_transform, size);
 	cudaError_t err = cudaDeviceSynchronize();
 	if (err != cudaSuccess) {
-		Logger::log(ERROR, "CUDA kernel launch error: ", cudaGetErrorString(err));
+		Logger::log(ERROR, "CUDA cudaDeviceSynchronize", cudaGetErrorString(err));
 	}
 
 	// копируем обратно из GPU в CPU
-	cudaMemcpy(vertices.data(), d_vertices,
+	cudaMemcpy(p_vertices->data(), d_vertices,
 			   size * sizeof(Vector4),
 			   cudaMemcpyDeviceToHost);
 

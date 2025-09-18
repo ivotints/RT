@@ -2,4 +2,7 @@ Intel® Intrinsics Guide (SSE & other):
 	https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
 
 Tutorial 3: Matrices:
-https://www.opengl-tutorial.org/beginners-tutorials/tutorial-3-matrices/
+	https://www.opengl-tutorial.org/beginners-tutorials/tutorial-3-matrices/
+
+learnopengl. Урок 1.8 — Системы координат
+	https://habr.com/ru/articles/324968/

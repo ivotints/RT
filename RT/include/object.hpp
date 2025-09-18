@@ -12,8 +12,8 @@ enum ObjectType { CAMERA = 0, PLANE = 10,
 class Object
 {
 private:
-public:
 	Uint16 flags = DRAW_TRIANGLE | CHANGED;
+public:
 	ObjectType type;
 	Basis basis;
 	Basis basis_c;

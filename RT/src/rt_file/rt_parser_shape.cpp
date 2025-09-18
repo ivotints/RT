@@ -79,7 +79,7 @@ bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parse
 	}
 
 	// Get basis
-	if (!getBasis(p_sphere->basis, line_s)) {
+	if (!getUpBasis(p_sphere->basis, line_s)) {
 		delete p_sphere;
 		return false;
 	}

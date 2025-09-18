@@ -107,14 +107,14 @@ int main(int argc, char* argv[])
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 		SDL_SetRenderDrawColor(appWin.p_renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
         SDL_RenderClear(appWin.p_renderer);
-		// if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))
-		// 	SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
+		if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))
+			SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
 		
-		appWin.p_main_menu->draw();
 		appWin.drawObjects();
 
 		if (appWin.p_projection_texture)
 			SDL_RenderTexture(appWin.p_renderer, appWin.p_projection_texture, nullptr, nullptr);
+		appWin.p_main_menu->draw();
 		SDL_RenderPresent(appWin.p_renderer);
 	}
 
