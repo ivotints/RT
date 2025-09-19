@@ -45,18 +45,6 @@ void Object::Rotate(Vector4 v, float angle) {
 	this->flags = this->flags | CHANGED;
 }
 
-void Object::RotateX(float angle) {
-	this->Rotate(Vector4(1.f, 0.f, 0.f, 0.f), angle);
-}
-
-void Object::RotateY(float angle) {
-	this->Rotate(Vector4(0.f, 1.f, 0.f, 0.f), angle);
-}
-
-void Object::RotateZ(float angle) {
-	this->Rotate(Vector4(0.f, 0.f, 1.f, 0.f), angle);
-}
-
 void Object::Basis2CameraSpace(Matrix4& view_matrix) {
 	this->basis_c.coord = this->basis.coord * view_matrix;
 }

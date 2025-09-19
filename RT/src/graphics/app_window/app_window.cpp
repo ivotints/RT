@@ -97,15 +97,15 @@ bool AppWindow::setActiveLight(std::size_t i) {
 	return true;
 }
 
-std::size_t AppWindow::setActiveCamera() {
+std::size_t AppWindow::getActiveCamera() {
 	return this->active_camera;
 }
 
-std::size_t AppWindow::setActiveShape() {
+std::size_t AppWindow::getActiveShape() {
 	return this->active_shape;
 }
 
-std::size_t AppWindow::setActiveLight() {
+std::size_t AppWindow::getActiveLight() {
 	return this->active_light;
 }
 

@@ -47,9 +47,9 @@ public:
 	bool setActiveShape(std::size_t);
 	bool setActiveLight(std::size_t);
 
-	std::size_t setActiveCamera();
-	std::size_t setActiveShape();
-	std::size_t setActiveLight();
+	std::size_t getActiveCamera();
+	std::size_t getActiveShape();
+	std::size_t getActiveLight();
 
 	void drawObjects();
 

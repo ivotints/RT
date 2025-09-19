@@ -31,9 +31,6 @@ public:
 	bool toggleFlag(Uint16);
 
 	void Rotate(Vector4, float);
-	void RotateX(float);
-	void RotateY(float);
-	void RotateZ(float);
 
 	void Basis2CameraSpace(Matrix4&);
 };
