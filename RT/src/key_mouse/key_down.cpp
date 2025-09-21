@@ -1,68 +1,102 @@
 #include "key_mouse.hpp"
 #include "app_window.hpp"
 
+// Object
 void rigth(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(appWin.p_world->shapes[appWin.getActiveShape()]->basis.k, ANGLE);
-	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(appWin.p_world->shapes[appWin.getActiveShape()]->basis.j, ANGLE);
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.k, ANGLE);
+	if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, ANGLE);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(Vector4(0.f, 0.f, 1.f, 0.f), ANGLE);
+		;
 	else
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(Vector4(0.f, 1.f, 0.f, 0.f), ANGLE);
+		appWin.getActiveShape()->basis.coord.x += STEP;
+	appWin.getActiveShape()->setFlag(CHANGED);
 }
 
 void left(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(appWin.p_world->shapes[appWin.getActiveShape()]->basis.k, -ANGLE);
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.k, -ANGLE);
 	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(appWin.p_world->shapes[appWin.getActiveShape()]->basis.j, -ANGLE);
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, -ANGLE);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(Vector4(0.f, 0.f, 1.f, 0.f), -ANGLE);
+		;
 	else
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(Vector4(0.f, 1.f, 0.f, 0.f), -ANGLE);
+		appWin.getActiveShape()->basis.coord.x -= STEP;
+	appWin.getActiveShape()->setFlag(CHANGED);
 }
 
 void up(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(appWin.p_world->shapes[appWin.getActiveShape()]->basis.i, ANGLE);
+	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.i, ANGLE);
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveShape()->basis.coord.z += STEP;
 	else
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(Vector4(1.f, 0.f, 0.f, 0.f), ANGLE);
+		appWin.getActiveShape()->basis.coord.y += STEP;
+	appWin.getActiveShape()->setFlag(CHANGED);
 }
 
 void down(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(appWin.p_world->shapes[appWin.getActiveShape()]->basis.i, -ANGLE);
+	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.i, -ANGLE);
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveShape()->basis.coord.z -= STEP;
 	else
-		appWin.p_world->shapes[appWin.getActiveShape()]->Rotate(Vector4(1.f, 0.f, 0.f, 0.f), -ANGLE);
+		appWin.getActiveShape()->basis.coord.y -= STEP;
+	appWin.getActiveShape()->setFlag(CHANGED);
 }
 
+// Camera
 void d(AppWindow& appWin, SDL_Event& e) {
-	(void)e;
-	appWin.p_world->cameras[appWin.getActiveCamera()]->basis.coord.x += 5;
-	appWin.p_world->cameras[appWin.getActiveCamera()]->setFlag(CHANGED);
+	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.k, ANGLE);
+	else if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.j, -ANGLE);
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else
+		appWin.getActiveCamera()->basis.coord.x -= STEP;
+	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
 void a(AppWindow& appWin, SDL_Event& e) {
-	(void)e;
-	appWin.p_world->cameras[appWin.getActiveCamera()]->basis.coord.x -= 5;
-	appWin.p_world->cameras[appWin.getActiveCamera()]->setFlag(CHANGED);
+	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.k, -ANGLE);
+	else if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.j, ANGLE);
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else 
+		appWin.getActiveCamera()->basis.coord.x += STEP;
+	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
 void w(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_SHIFT)
-		appWin.p_world->cameras[appWin.getActiveCamera()]->basis.coord.y -= 5;
+	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.i, -ANGLE);
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveCamera()->basis.coord.y += STEP;
 	else
-		appWin.p_world->cameras[appWin.getActiveCamera()]->basis.coord.z += 5;
-	appWin.p_world->cameras[appWin.getActiveCamera()]->setFlag(CHANGED);
+		appWin.getActiveCamera()->basis.coord.z += STEP;
+	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
 void s(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_SHIFT)
-		appWin.p_world->cameras[appWin.getActiveCamera()]->basis.coord.y += 5;
+	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.i, ANGLE);
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveCamera()->basis.coord.y -= STEP;
 	else
-		appWin.p_world->cameras[appWin.getActiveCamera()]->basis.coord.z -= 5;
-	appWin.p_world->cameras[appWin.getActiveCamera()]->setFlag(CHANGED);
+		appWin.getActiveCamera()->basis.coord.z -= STEP;
+	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
 void key_down_handler(AppWindow& appWin, SDL_Event& e) {

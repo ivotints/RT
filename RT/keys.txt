@@ -1,0 +1,32 @@
+Camera:
+
+A:			left step
+D:			right step
+W:			forward stap
+S:			backward step
+Shift + W:	up step
+Shift + S:	down step
+
+Ctrl + A:			left rotation
+Ctrl + D:			right rotation
+Ctrl + W:			up rotation
+Ctrl + S:			down rotation
+Ctrl + Shift + D:	clockwize rotation
+Ctrl + Shift + A:	counterclockwise rotation
+
+
+Object:
+
+←: 
+→: 
+↑: 
+↓: 
+Shift + ←: 
+Shift + →: 
+
+Ctrl + ←:			left rotation
+Ctrl + →:			right rotation
+Ctrl + ↑:			up rotation
+Ctrl + ↓:			down rotation
+Ctrl + Shift + ←:	clockwize rotation
+Ctrl + Shift + →:	counterclockwise rotation

@@ -1,4 +1,5 @@
 #include <vector>
+#include "logger.hpp"
 #include "key_mouse.hpp"
 #include "app_window.hpp"
 #include "menu.hpp"
@@ -12,7 +13,7 @@ void left_clik(AppWindow& appWin, SDL_Event& e) {
 	appWin.p_main_menu->click(&fpoint);
 }
 
-void mouse_handler(AppWindow& appWin, SDL_Event& e) {
+void mouse_up_handler(AppWindow& appWin, SDL_Event& e) {
 	SDL_Keymod mod = SDL_GetModState();
 	if (mod & SDL_KMOD_CTRL)
 		switch (e.button.button)
@@ -36,4 +37,11 @@ void mouse_handler(AppWindow& appWin, SDL_Event& e) {
 		default:
 			break;
 		}
+}
+
+void mouse_wheel(AppWindow& appWin, SDL_Event& e) {
+	// направление и величина прокрутки
+	// обычно y > 0 = вверх, y < 0 = вниз
+	appWin.getActiveCamera()->angle += e.wheel.y * .5f;
+	appWin.getActiveCamera()->setFlag(CHANGED);
 }

@@ -43,6 +43,7 @@ public:
 	~Shape();
 
 	virtual bool build() = 0;
+	// virtual bool refresh_normals() = 0;
 	void setTransform();
 
 	void Transform(std::vector<Vector4>&, std::vector<Vector4>&, Matrix4&);

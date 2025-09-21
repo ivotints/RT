@@ -100,7 +100,10 @@ int main(int argc, char* argv[])
 					key_down_handler(appWin, e);
 				break;
 			case SDL_EVENT_MOUSE_BUTTON_UP:
-					mouse_handler(appWin, e);
+					mouse_up_handler(appWin, e);
+				break;
+			case SDL_EVENT_MOUSE_WHEEL:
+					mouse_wheel(appWin, e);
 				break;
 			default:
 				break;

@@ -42,7 +42,6 @@ void Object::Rotate(Vector4 v, float angle) {
 	this->basis.i.normalize()*len[0];
 	this->basis.j.normalize()*len[1];
 	this->basis.k.normalize()*len[2];
-	this->flags = this->flags | CHANGED;
 }
 
 void Object::Basis2CameraSpace(Matrix4& view_matrix) {

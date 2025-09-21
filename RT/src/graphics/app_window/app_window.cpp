@@ -97,16 +97,16 @@ bool AppWindow::setActiveLight(std::size_t i) {
 	return true;
 }
 
-std::size_t AppWindow::getActiveCamera() {
-	return this->active_camera;
+Camera* AppWindow::getActiveCamera() {
+	return this->p_world->cameras[this->active_camera];
 }
 
-std::size_t AppWindow::getActiveShape() {
-	return this->active_shape;
+Shape* AppWindow::getActiveShape() {
+	return this->p_world->shapes[this->active_shape];
 }
 
-std::size_t AppWindow::getActiveLight() {
-	return this->active_light;
+Light* AppWindow::getActiveLight() {
+	return this->p_world->lights[this->active_light];
 }
 
 void AppWindow::quit() {

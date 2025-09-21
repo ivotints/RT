@@ -8,8 +8,8 @@ Camera::Camera()
 Camera::~Camera()
 {}
 
-void Camera::setPerspectiveProjection(float fovY, float aspect, float zNear, float zFar) {
-	float fovY_Rad = fovY * (M_PI / 180.f);
+void Camera::setPerspectiveProjection(float aspect, float zNear, float zFar) {
+	float fovY_Rad = this->angle * (M_PI / 180.f);
 	float tanHalfFov = std::tan(fovY_Rad * .5f);
 	this->perspective_projection = Matrix4();
 	this->perspective_projection.m4[0] = 1.f / (aspect * tanHalfFov);

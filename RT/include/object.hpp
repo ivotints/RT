@@ -4,6 +4,7 @@
 #include "basis.hpp"
 #include "material.hpp"
 
+#define STEP 5.f
 #define ANGLE 2.5f
 
 enum ObjectType { CAMERA = 0, PLANE = 10,
