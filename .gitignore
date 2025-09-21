@@ -5,6 +5,7 @@
 # !.vscode-portable/user-data/User/settings.json
 .vscode-portable/user-data/User/*
 !.vscode-portable/user-data/User/settings.json
+!.vscode-portable/user-data/User/keybindings.json
 vscode-extensions
 *.log
 # !vscode-extensions/extensions.json
