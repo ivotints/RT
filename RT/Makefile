@@ -60,6 +60,7 @@ MATH_CPP := vector2.cpp \
 MATH_CU  := vector2_GPU.cu \
 			vector3_GPU.cu \
 			vector4_GPU.cu \
+			matrix4_GPU.cu \
 			quaternion_GPU.cu
 MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
 ifeq ($(HAVE_CUDA),1)

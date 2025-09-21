@@ -35,7 +35,7 @@ Basis::~Basis()
 
 // Объект: задаём вверх (ось j)
 void Basis::CreateFromUp(const Vector4& up) {
-	if (up.length() <= FLT_EPSILON) {
+	if (up.length() < FLT_EPSILON) {
 		this->i.set(1.f, 0.f, 0.f, 0.f);
 		this->j.set(0.f, 1.f, 0.f, 0.f);
 		this->k.set(0.f, 0.f, 1.f, 0.f);
@@ -59,7 +59,7 @@ void Basis::CreateFromUp(const Vector4& up) {
 
 // Камера: задаём forward (ось k)
 void Basis::CreateFromForward(const Vector4& forward) {
-	if (forward.length() <= FLT_EPSILON) {
+	if (forward.length() < FLT_EPSILON) {
 		this->i.set(1.f, 0.f, 0.f, 0.f);
 		this->j.set(0.f, 1.f, 0.f, 0.f);
 		this->k.set(0.f, 0.f, 1.f, 0.f);

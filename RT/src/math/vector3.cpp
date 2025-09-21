@@ -163,7 +163,7 @@ float Vector3::length() const {
 
 Vector3 Vector3::normalize() const {
 	float len = length();
-	if (len <= FLT_EPSILON) return Vector3(0.f, 0.f, 0.f);
+	if (len < FLT_EPSILON) return Vector3(0.f, 0.f, 0.f);
 		return (*this) / len;
 }
 

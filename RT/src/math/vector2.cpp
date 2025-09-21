@@ -32,7 +32,7 @@ float Vector2::length() const {
 
 Vector2 Vector2::normalize() const {
 	float len = length();
-	if (len <= FLT_EPSILON) return Vector2(0.f, 0.f);
+	if (len < FLT_EPSILON) return Vector2(0.f, 0.f);
 		return (*this) / len;
 }
 

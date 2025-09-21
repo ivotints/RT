@@ -24,16 +24,22 @@ public:
 	void identity();
 
 	#ifdef SSE4_1 // SSE4.1 version
-		Matrix4 m4_mul_sse4_1(const Matrix4&) const;
-		Vector4 v4_mul_sse4_1(const Vector4&) const;
+		Matrix4 mul_sse4_1(const Matrix4&) const;
+		Vector4 mul_sse4_1(const Vector4&) const;
 	#endif
+
 	// clear C++ version
-	Matrix4 m4_mul_cpp(const Matrix4&) const;
-	Vector4 v4_mul_cpp(const Vector4&) const;
+	Matrix4 mul_cpp(const Matrix4&) const;
+	Vector4 mul_cpp(const Vector4&) const;
 
 	Matrix4 operator*(const Matrix4&) const;
 	Vector4 operator*(const Vector4&) const;
 	float& operator()(int, int);
+
+	#ifdef __CUDACC__	// CUDA version
+		CUDA_DEVICE Vector4 mul_cu(float) const;
+		CUDA_DEVICE Vector4 mul_cu(const Vector4&) const;
+	#endif
 
 	friend std::ostream& operator<<(std::ostream& os, const Matrix4&);
 };

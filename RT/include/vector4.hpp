@@ -52,9 +52,6 @@ public:
 	Vector4 normalize() const;
 	Vector2i GetVector2i();
 
-	friend std::ostream& operator<<(std::ostream&, const Vector4&);
-	friend Vector4 operator*(float, const Vector4&);
-
 	#ifdef __CUDACC__	// CUDA version
 		CUDA_DEVICE Vector4 add_cu(const Vector4&) const;
 		CUDA_DEVICE Vector4 sub_cu(const Vector4&) const;
@@ -66,4 +63,7 @@ public:
 		CUDA_DEVICE float length_cu() const;
 		CUDA_DEVICE Vector4 normalize_cu() const;
 	#endif
+
+	friend std::ostream& operator<<(std::ostream&, const Vector4&);
+	friend Vector4 operator*(float, const Vector4&);
 };

@@ -44,20 +44,18 @@ Vector3 Vector4::getVector3() const {
 		return Vector4(out[0], out[1], out[2], out[3]);
 	}
 
-	/*Verified!!!*/
 	Vector4 Vector4::mul_sse4_1(const Matrix4& m) const {
-		__m128 v = _mm_set_ps(w, z, y, x); // (x,y,z,w) packed correctly
+		__m128 vec = _mm_set_ps(this->w, this->z, this->y, this->x);
 
-		// load columns (since your mul_cpp accesses m[0,4,8,12] etc.)
-		__m128 col0 = _mm_set_ps(m.m4[12], m.m4[8], m.m4[4], m.m4[0]);
-		__m128 col1 = _mm_set_ps(m.m4[13], m.m4[9], m.m4[5], m.m4[1]);
-		__m128 col2 = _mm_set_ps(m.m4[14], m.m4[10], m.m4[6], m.m4[2]);
-		__m128 col3 = _mm_set_ps(m.m4[15], m.m4[11], m.m4[7], m.m4[3]);
+		__m128 col0 = _mm_loadu_ps(&m.m4[ 0]);
+		__m128 col1 = _mm_loadu_ps(&m.m4[ 4]);
+		__m128 col2 = _mm_loadu_ps(&m.m4[ 8]);
+		__m128 col3 = _mm_loadu_ps(&m.m4[12]);
 
-		__m128 r0 = _mm_dp_ps(v, col0, 0xF1); // x
-		__m128 r1 = _mm_dp_ps(v, col1, 0xF2); // y
-		__m128 r2 = _mm_dp_ps(v, col2, 0xF4); // z
-		__m128 r3 = _mm_dp_ps(v, col3, 0xF8); // w
+		__m128 r0 = _mm_dp_ps(col0, vec, 0xF1); // x
+		__m128 r1 = _mm_dp_ps(col1, vec, 0xF2); // y
+		__m128 r2 = _mm_dp_ps(col2, vec, 0xF4); // z
+		__m128 r3 = _mm_dp_ps(col3, vec, 0xF8); // w
 
 		__m128 result = _mm_or_ps(_mm_or_ps(r0, r1), _mm_or_ps(r2, r3));
 
@@ -98,12 +96,10 @@ Vector4 Vector4::mul_cpp(float scalar) const {
 
 Vector4 Vector4::mul_cpp(const Matrix4& m) const {
 	Vector4 result;
-
-	result.x = this->x * m.m4[0] + this->y * m.m4[4] + this->z * m.m4[ 8] + this->w * m.m4[12];
-	result.y = this->x * m.m4[1] + this->y * m.m4[5] + this->z * m.m4[ 9] + this->w * m.m4[13];
-	result.z = this->x * m.m4[2] + this->y * m.m4[6] + this->z * m.m4[10] + this->w * m.m4[14];
-	result.w = this->x * m.m4[3] + this->y * m.m4[7] + this->z * m.m4[11] + this->w * m.m4[15];
-
+	result.x = this->x * m.m4[ 0] + this->y * m.m4[ 1] + this->z * m.m4[ 2] + this->z * m.m4[ 3];
+	result.y = this->x * m.m4[ 4] + this->y * m.m4[ 5] + this->z * m.m4[ 6] + this->z * m.m4[ 7];
+	result.z = this->x * m.m4[ 8] + this->y * m.m4[ 9] + this->z * m.m4[10] + this->z * m.m4[11];
+	result.w = this->x * m.m4[12] + this->y * m.m4[13] + this->z * m.m4[14] + this->z * m.m4[15];
 	return result;
 }
 
@@ -184,8 +180,9 @@ float Vector4::length() const {
 
 Vector4 Vector4::normalize() const {
 	float len = length();
-	if (len <= FLT_EPSILON) return Vector4(0.f, 0.f, 0.f, 0.f);
-		return (*this) / len;
+	if (len < FLT_EPSILON)
+		return Vector4(0.f, 0.f, 0.f, 0.f);
+	return (*this) / len;
 }
 
 Vector2i Vector4::GetVector2i() {

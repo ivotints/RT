@@ -5,7 +5,7 @@
 __global__ void cuTransfom(Vector4* d_vertices, Matrix4* d_transform, size_t n) {
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
 	if (i < n) {
-		d_vertices[i] = d_vertices[i].mul_cu(*d_transform);  // use CUDA member function
+		d_vertices[i] = d_transform->mul_cu(d_vertices[i]);  // use CUDA member function
 	}
 }
 

@@ -139,6 +139,7 @@ void AppWindow::drawObjects() {
 	SDL_memset4(this->p_projection_surface->pixels, 0, this->p_projection_surface->w * this->p_projection_surface->h);	
 
 	if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
+		Logger::log(DEBUG, "Camera changed");
 		this->p_world->cameras[this->active_camera]->setViewMatrix();
 		this->p_world->cameras[this->active_camera]->setPerspectiveProjection();
 	}
@@ -147,6 +148,7 @@ void AppWindow::drawObjects() {
 	for (; it != this->p_world->shapes.end(); ++it) {
 		if ((*it)->isFlagSet(CHANGED)) {
 			Logger::log(DEBUG, "Shape transform");
+			(*it)->setTransform();
 			(*it)->Transform((*it)->vertices, (*it)->vertices_w, (*it)->transform);
 			Logger::log(DEBUG, "Camera transform");
 			(*it)->Transform((*it)->vertices_w, (*it)->vertices_c, this->p_world->cameras[this->active_camera]->view_matrix);
