@@ -12,7 +12,7 @@ Menu::Menu() : title(".")
 	this->F = nullptr;
 }
 
-Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer, SDL_FRect _frect, TTF_Font* p_font, Uint8 _flags, bool (*_F)(void*)) :
+Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer, SDL_FRect _frect, TTF_Font* p_font, Uint8 _flags, bool (*_F)(AppWindow*)) :
 	p_parent(_p_parent), title(_title), p_renderer(_p_renderer), frect(_frect), flags(_flags), F(_F)
 {
 	Logger::log(DEBUG, "Create Menu", _title);

@@ -39,7 +39,7 @@ bool MainMenu::initFile(SDL_Renderer* _p_renderer, SDL_FRect& _frect, TTF_Font* 
 	Menu* next_menu = new Menu(p_menu, MENU_FILE_OPEN, _p_renderer, tmp_frect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
 	tmp_frect.y += next_menu->getFRectPtr()->h;
-	next_menu = new Menu(p_menu, MENU_FILE_SAVE, _p_renderer, tmp_frect, p_font, FLAG_MENU_ITEM, nullptr);
+	next_menu = new Menu(p_menu, MENU_FILE_SAVE, _p_renderer, tmp_frect, p_font, FLAG_MENU_ITEM, &m_save_png);
 	p_menu->add(next_menu);
 	tmp_frect.y += next_menu->getFRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_FILE_EXIT, _p_renderer, tmp_frect, p_font, FLAG_MENU_ITEM, &m_exit);
