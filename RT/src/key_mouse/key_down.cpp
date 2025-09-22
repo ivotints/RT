@@ -4,49 +4,49 @@
 // Object
 void rigth(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.k, ANGLE);
-	if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, ANGLE);
-	else if (e.key.mod & SDL_KMOD_SHIFT)
 		;
-	else
+	else if (e.key.mod & SDL_KMOD_CTRL)
 		appWin.getActiveShape()->basis.coord.x += STEP;
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.k, ANGLE);
+	else
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, ANGLE);
 	appWin.getActiveShape()->setFlag(CHANGED);
 }
 
 void left(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.k, -ANGLE);
-	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, -ANGLE);
-	else if (e.key.mod & SDL_KMOD_SHIFT)
 		;
-	else
+	else if (e.key.mod & SDL_KMOD_CTRL)
 		appWin.getActiveShape()->basis.coord.x -= STEP;
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.k, -ANGLE);
+	else
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, -ANGLE);
 	appWin.getActiveShape()->setFlag(CHANGED);
 }
 
 void up(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		;
-	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.i, ANGLE);
-	else if (e.key.mod & SDL_KMOD_SHIFT)
 		appWin.getActiveShape()->basis.coord.z += STEP;
-	else
+	else if (e.key.mod & SDL_KMOD_CTRL)
 		appWin.getActiveShape()->basis.coord.y += STEP;
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.i, ANGLE);
 	appWin.getActiveShape()->setFlag(CHANGED);
 }
 
 void down(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		;
-	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.i, -ANGLE);
-	else if (e.key.mod & SDL_KMOD_SHIFT)
 		appWin.getActiveShape()->basis.coord.z -= STEP;
-	else
+	else if (e.key.mod & SDL_KMOD_CTRL)
 		appWin.getActiveShape()->basis.coord.y -= STEP;
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else
+		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.i, -ANGLE);
 	appWin.getActiveShape()->setFlag(CHANGED);
 }
 
@@ -99,6 +99,18 @@ void s(AppWindow& appWin, SDL_Event& e) {
 	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
+void tab(AppWindow& appWin, SDL_Event& e) {
+	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+		appWin.setActiveCamera(-1);
+	else if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.setActiveCamera(1);
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		appWin.setActiveShape(-1);
+	else
+		appWin.setActiveShape(1);
+	appWin.getActiveCamera()->setFlag(CHANGED);
+}
+
 void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 	switch (e.key.scancode)
 	{
@@ -110,6 +122,9 @@ void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_UP:
 			up(appWin, e);
+		break;
+	case SDL_SCANCODE_DOWN:
+			down(appWin, e);
 		break;
 	case SDL_SCANCODE_D:
 			d(appWin, e);
@@ -123,8 +138,8 @@ void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 	case SDL_SCANCODE_S:
 			s(appWin, e);
 		break;
-	case SDL_SCANCODE_DOWN:
-			down(appWin, e);
+	case SDL_SCANCODE_TAB:
+			tab(appWin, e);
 		break;
 	default:
 		break;

@@ -117,6 +117,7 @@ int main(int argc, char* argv[])
 			SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
 		
 		appWin.drawObjects();
+		appWin.drawInfo();
 
 		if (appWin.p_projection_texture)
 			SDL_RenderTexture(appWin.p_renderer, appWin.p_projection_texture, nullptr, nullptr);

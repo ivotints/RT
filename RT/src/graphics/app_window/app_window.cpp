@@ -32,6 +32,11 @@ bool AppWindow::init(World* _p_world) {
 		SDL_SetTextureBlendMode(this->p_background_texture, SDL_BLENDMODE_NONE);
 	}
 	this->createProjectionTexture();
+	this->p_info = new Information;
+	if (!this->p_info || !this->p_info->init(this->p_renderer)) {
+		Logger::log(ERROR, "Information can't init");
+		return false;
+	}
 	return true;
 }
 
@@ -73,26 +78,35 @@ bool AppWindow::toggleFlag(Uint16 flag) {
 	return (this->flags & flag) != 0;
 }
 
-bool AppWindow::setActiveCamera(std::size_t i) {
-	if (this->p_world->cameras.size() < i)
-		return false;
-	this->active_camera = i;
+bool AppWindow::setActiveCamera(int i) {
+	if (i > 0 && this->active_camera == this->p_world->cameras.size() - 1)
+		this->active_camera = 0;
+	else if (i < 0 && this->active_camera == 0)
+		this->active_camera = this->p_world->cameras.size() - 1;
+	else
+		this->active_camera = this->active_camera + i;
 	this->p_world->cameras[this->active_camera]->setFlag(CHANGED);
 	return true;
 }
 
-bool AppWindow::setActiveShape(std::size_t i) {
-	if (this->p_world->shapes.size() < i)
-		return false;
-	this->active_shape = i;
+bool AppWindow::setActiveShape(int i) {
+	if (i > 0 && this->active_shape == this->p_world->shapes.size() - 1)
+		this->active_shape = 0;
+	else if (i < 0 && this->active_shape == 0)
+		this->active_shape = this->p_world->shapes.size() - 1;
+	else
+		this->active_shape = this->active_shape + i;
 	this->p_world->shapes[this->active_shape]->setFlag(CHANGED);
 	return true;
 }
 
-bool AppWindow::setActiveLight(std::size_t i) {
-	if (this->p_world->lights.size() < i)
-		return false;
-	this->active_light = i;
+bool AppWindow::setActiveLight(int i) {
+	if (i > 0 && this->active_light == this->p_world->lights.size() - 1)
+		this->active_light = 0;
+	else if (i < 0 && this->active_light == 0)
+		this->active_light = this->p_world->lights.size() - 1;
+	else
+		this->active_light = this->active_light + i;
 	this->p_world->lights[this->active_light]->setFlag(CHANGED);
 	return true;
 }
@@ -125,6 +139,10 @@ void AppWindow::quit() {
 	if (this->p_main_menu) {
 		delete this->p_main_menu;
 		this->p_main_menu = nullptr;
+	}
+	if (this->p_info) {
+		delete this->p_info;
+		this->p_info = nullptr;
 	}
 	if (this->p_renderer)
 		SDL_DestroyRenderer(this->p_renderer);
@@ -172,4 +190,13 @@ void AppWindow::drawObjects() {
 	this->p_world->cameras[this->active_camera]->resetFlag(CHANGED);
 
 	SDL_UpdateTexture(this->p_projection_texture, nullptr, this->p_projection_surface->pixels, this->p_projection_surface->pitch);
+}
+
+void AppWindow::drawInfo() {
+	if (!this->isFlagSet(AW_SHOW_INFO))
+		return;
+	this->p_info->setText(this->getActiveShape());
+	int w = 0, h = 0;
+	TTF_GetTextSize(this->p_info->getText(), &w, &h);
+	TTF_DrawRendererText(this->p_info->getText(), BORDER_PADDING, this->height - h - BORDER_PADDING);
 }

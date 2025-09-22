@@ -11,6 +11,11 @@ void b(AppWindow& appWin, SDL_Event& e) {
 		appWin.toggleFlag(AW_SHOW_BG);
 }
 
+void i(AppWindow& appWin, SDL_Event& e) {
+	if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.toggleFlag(AW_SHOW_INFO);
+}
+
 void esc(AppWindow& appWin, SDL_Event& e) {
 	(void)appWin;
 	(void)e;
@@ -25,6 +30,9 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_M:
 			m(appWin, e);
+		break;
+	case SDL_SCANCODE_I:
+			i(appWin, e);
 		break;
 	case SDL_SCANCODE_ESCAPE:
 			esc(appWin, e);

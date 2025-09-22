@@ -2,8 +2,12 @@
 #include "graphics.hpp"
 #include "main_menu.hpp"
 #include "world.hpp"
+#include "information.hpp"
 
 #define AW_SHOW_BG 0x00000001
+#define AW_SHOW_INFO 0x00000002
+
+#define BORDER_PADDING 5
 
 #define SHAPE_COLOR 0xFFFFFFFF // 0xAFAFAFFF
 #define ACTIVE_SHAPE_COLOR 0xFF7F7FFF
@@ -16,9 +20,10 @@ private:
 	Uint32 sdl_window_flags;
 	int width = WIDTH;
 	int height = HEIGHT;
-	int active_camera = 0;
-	int active_shape = 0;
-	int active_light = 0;
+	std::size_t active_camera = 0;
+	std::size_t active_shape = 0;
+	std::size_t active_light = 0;
+	Information* p_info = nullptr;
 public:
 	static bool running;
 
@@ -30,7 +35,7 @@ public:
 	MainMenu* p_main_menu = nullptr;
 	World* p_world = nullptr;
 
-	AppWindow(const char* = "RT", Uint16 = 0, Uint32 = SDL_WINDOW_RESIZABLE );
+	AppWindow(const char* = "RT", Uint16 = AW_SHOW_INFO, Uint32 = SDL_WINDOW_RESIZABLE);
 	// AppWindow(const char* = "RT", Uint16 = AW_SHOW_BG, Uint32 = SDL_WINDOW_RESIZABLE );
 	~AppWindow();
 
@@ -43,15 +48,16 @@ public:
 	bool isFlagSet(Uint16);
 	bool toggleFlag(Uint16);
 
-	bool setActiveCamera(std::size_t);
-	bool setActiveShape(std::size_t);
-	bool setActiveLight(std::size_t);
+	bool setActiveCamera(int);
+	bool setActiveShape(int);
+	bool setActiveLight(int);
 
 	Camera* getActiveCamera();
 	Shape* getActiveShape();
 	Light* getActiveLight();
 
 	void drawObjects();
+	void drawInfo();
 
 	void quit();
 };

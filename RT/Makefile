@@ -94,7 +94,8 @@ WORLD_SRC := $(addprefix $(WORLD_DIR)/, $(WORLD_CPP))
 ## ===== Object =====
 OBJECT_DIR := $(GRATH_DIR)/object
 OBJECT_CPP :=	object.cpp \
-				material.cpp
+				material.cpp \
+				information.cpp
 OBJECT_SRC := $(addprefix $(OBJECT_DIR)/, $(OBJECT_CPP))
 ## ===== Camera =====
 CAMERA_DIR := $(GRATH_DIR)/camera
@@ -203,7 +204,7 @@ ifeq ($(HAVE_CUDA),1)
 	LIBS := -Xlinker -l:$(SDL_NAME) -Xlinker -l:$(SDL_IMAGE_NAME) -Xlinker -l:$(SDL_TTF_NAME) -Xlinker -lfreetype -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
 #	-Xlinker -lharfbuzz
 else
-	LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw
+	LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw -lharfbuzz
 #	-lharfbuzz
 endif
 
