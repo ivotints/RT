@@ -1,32 +1,65 @@
 #include "glsl.hpp"
 
 namespace glsl {
-	mat2 mat2::matrixCompMult(mat2 m0, mat2 m1) {
+	inline vec2& mat2::operator[](int idx) {
+		return this->data_v[idx];
+	}
+
+	inline bool mat2::operator==(const mat2& other) const {
+		return this->data_v[0] == other.data_v[0] &&
+			this->data_v[1] == other.data_v[1];
+	}
+
+	inline bool mat2::operator!=(const mat2& other) const {
+		return !(*this == other);
+	}
+
+	inline mat2& mat2::operator=(const mat2& other) {
+		if (this == &other)
+			return *this;
+		this->data_v[0] = other.data_v[0];
+		this->data_v[1] = other.data_v[1];
+	}
+
+	inline mat2 mat2::operator+(const mat2& other) const {
+		return mat2(this->data_v[0] + other.data_v[0], this->data_v[1] + other.data_v[1]);
+	}
+
+	inline mat2 mat2::operator-(const mat2& other) const {
+		return mat2(this->data_v[0] - other.data_v[0], this->data_v[1] - other.data_v[1]);
+	}
+
+	inline mat2 mat2::operator*(const mat2& other) const {
 		mat2 m;
-		
+		m[0].x = this->data_v[0].x *  other.data_v[0].x + this->data_v[1].x *  other.data_v[0].y;
+		m[1].x = this->data_v[0].x *  other.data_v[1].x + this->data_v[1].x *  other.data_v[1].y;
+		m[0].y = this->data_v[0].y *  other.data_v[0].y + this->data_v[1].y *  other.data_v[0].y;
+		m[1].y = this->data_v[0].y *  other.data_v[1].y + this->data_v[1].y *  other.data_v[1].y;
+		return m;
 	}
 
-	mat2 mat2::outerProduct(vec2 c, vec2 r) {
-
+	inline mat2 mat2::operator/(const mat2& other) const {
+		return mat2(this->data_v[0] / other.data_v[0], this->data_v[1] / other.data_v[1]);
 	}
 
-	mat2 mat2::transpose(mat2 m) {
-
+	inline mat2 mat2::operator+(const float scalar) const {
+		return mat2(this->data_v[0] + scalar, this->data_v[1] + scalar);
 	}
 
-	float mat2::determinant(mat2 m) {
-
+	inline mat2 mat2::operator-(const float scalar) const {
+		return mat2(this->data_v[0] - scalar, this->data_v[1] - scalar);
 	}
 
-	mat2 mat2::inverse(mat2 m) {
-
+	inline mat2 mat2::operator*(const float scalar) const {
+		return mat2(this->data_v[0] * scalar, this->data_v[1] * scalar);
 	}
 
-	vec2& mat2::operator[](int) {
-
+	inline mat2 mat2::operator/(const float scalar) const {
+		return mat2(this->data_v[0] / scalar, this->data_v[1] / scalar);
 	}
 
-	mat2 mat2::operator*(mat2) {
-
-	}	
+	inline vec2 mat2::operator*(const vec2& v) const {
+		return vec2(this->data_v[0].x * v.x + this->data_v[1].x * v.y,
+			this->data_v[0].y * v.x + this->data_v[1].y * v.y);
+	}
 };

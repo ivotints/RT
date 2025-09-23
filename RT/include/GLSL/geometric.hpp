@@ -21,7 +21,7 @@ namespace glsl {
 	*/
 	template <typename T>
 	inline auto distance(const T& v0, const T& v1) {
-		return glsl::length(v0 - v1);
+		return length(v0 - v1);
 	}
 
 	/**
@@ -33,8 +33,8 @@ namespace glsl {
 	*/
 	template <typename T>
 	inline auto dot(const T& v0, const T& v1) {
-		using ParameterType = decltype(v0);
-		ParameterType _dot;
+		using ComponentType = decltype(v0.x);
+		ComponentType _dot;
 		if constexpr (std::is_same_v<T, vec2>) {
 			_dot = v0.x * v1.x + v0.y * v1.y;
 		} else if constexpr (std::is_same_v<T, vec3>) {
@@ -49,15 +49,15 @@ namespace glsl {
 				_dot = v0.x * v1.x + v0.y * v1.y + v0.z * v1.z + v0.w * v1.w;
 			#endif
 		} else {
-			static_assert(false, "Unsupported vector type for length function");
+			static_assert(false, "Unsupported vector type for dot function");
 		}
 		return _dot;
 	}
 
 	/**
 	 * @brief Returns the cross product of v0 and v1
-	 * @tparam v0 is a vector vec3
-	 * @tparam v1 is a vector vec3
+	 * @param v0 is a vector vec3
+	 * @param v1 is a vector vec3
 	 * @return v0.y · v1.z - v1.y · v0.z, v0.z · v1.x - v1.z · v0.x, v0.x · v1.y - v1.x · v0.y
 	*/
 	inline vec3 cross(vec3& v0, vec3& v1);
@@ -70,12 +70,10 @@ namespace glsl {
 	*/
 	template <typename T>
 	inline auto  normalize(const T& v) {
-		using ParameterType = decltype(v);
 		using ComponentType = decltype(v.x);
-		ComponentType _epsilon std::numeric_limits<ComponentType>::epsilon();
-		ComponentType len = glsl::length(v);
+		ComponentType len = length(v);
 
-		if (len < _epsilon) {
+		if (len < std::numeric_limits<ComponentType>::epsilon()) {
 			if constexpr (std::is_same_v<T, vec2>) {
 				return vec2(0, 0);
 			} else if constexpr (std::is_same_v<T, vec3>) {
@@ -83,11 +81,11 @@ namespace glsl {
 			} else if constexpr (std::is_same_v<T, vec4>) {
 				return vec3(0, 0, 0, 0);
 			} else {
-				static_assert(false, "Unsupported vector type for length function");
+				static_assert(false, "Unsupported vector type for normalize function");
 			}
 		}
 
-		ParameterType _v;
+		T _v;
 		if constexpr (std::is_same_v<T, vec2>) {
 			_v.x = v.x / len;
 			_v.y = v.y / len;
@@ -113,7 +111,7 @@ namespace glsl {
 				_v.w = v.w / len;
 			#endif
 		} else {
-			static_assert(false, "Unsupported vector type for length function");
+			static_assert(false, "Unsupported vector type for normalize function");
 		}
 		return _v;
 	};

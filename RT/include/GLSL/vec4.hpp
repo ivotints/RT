@@ -1,5 +1,4 @@
 #pragma once
-#include "glsl.hpp"
 
 /*
 { x, y, z, w } Useful when accessing vectors that represent points or normals
@@ -8,6 +7,7 @@
 */
 
 namespace glsl {
+	class mat4;
 	class alignas(16) vec4
 	{
 	private:
@@ -26,21 +26,21 @@ namespace glsl {
 			r(x), g(y), b(z), a(w),
         	s(x), t(y), p(z), q(w)
 		{};
-		CUDA_HOST CUDA_DEVICE inline vec4(vec3 v, float _w) :
-			x(v.x), y(v.y), z(v.z), w(_w),
-			r(x), g(y), b(z), a(w),
-        	s(x), t(y), p(z), q(w)
-		{};
-		CUDA_HOST CUDA_DEVICE inline vec4(float _x, vec3 v) :
-			x(_x), y(v.x), z(v.y), w(v.z),
-			r(x), g(y), b(z), a(w),
-        	s(x), t(y), p(z), q(w)
-		{};
-		CUDA_HOST CUDA_DEVICE inline vec4(vec2 v0, vec2 v1) :
-			x(v0.x), y(v0.y), z(v1.x), w(v1.y),
-			r(x), g(y), b(z), a(w),
-        	s(x), t(y), p(z), q(w)
-		{};
+		// CUDA_HOST CUDA_DEVICE inline vec4(vec3 v, float _w) :
+		// 	x(v.x), y(v.y), z(v.z), w(_w),
+		// 	r(x), g(y), b(z), a(w),
+        // 	s(x), t(y), p(z), q(w)
+		// {};
+		// CUDA_HOST CUDA_DEVICE inline vec4(float _x, vec3 v) :
+		// 	x(_x), y(v.x), z(v.y), w(v.z),
+		// 	r(x), g(y), b(z), a(w),
+        // 	s(x), t(y), p(z), q(w)
+		// {};
+		// CUDA_HOST CUDA_DEVICE inline vec4(vec2 v0, vec2 v1) :
+		// 	x(v0.x), y(v0.y), z(v1.x), w(v1.y),
+		// 	r(x), g(y), b(z), a(w),
+        // 	s(x), t(y), p(z), q(w)
+		// {};
 		CUDA_HOST CUDA_DEVICE inline vec4(float val) :
 			x(val), y(val), z(val), w(val),
 			r(x), g(y), b(z), a(w),
@@ -71,9 +71,14 @@ namespace glsl {
 		inline vec4& operator=(const vec4&);
 		inline vec4 operator+(const vec4&) const;
 		inline vec4 operator-(const vec4&) const;
-		inline vec4 operator-() const;
+		inline vec4 operator*(const vec4&) const;
+		inline vec4 operator/(const vec4&) const;
+		inline vec4 operator+(const float) const;
+		inline vec4 operator-(const float) const;
 		inline vec4 operator*(const float) const;
 		inline vec4 operator/(const float) const;
+		inline vec4 operator-() const;
+		inline vec4 operator*(const mat4) const;
 
 		#ifdef __CUDACC__	// CUDA version
 			CUDA_DEVICE vec4 mul_cu(const mat4&) const;

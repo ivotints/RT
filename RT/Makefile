@@ -67,6 +67,23 @@ ifeq ($(HAVE_CUDA),1)
 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
 endif
 
+# ===== GLSL =====
+GLSL_DIR := $(MATH_DIR)/GLSL
+GLSL_CPP := vec2.cpp \
+			vec3.cpp \
+			vec4.cpp \
+			mat2.cpp \
+			mat3.cpp \
+			mat4.cpp \
+			matrix.cpp \
+			angle.cpp \
+			geometric.cpp
+GLSL_CU  := mat4_GPU.cu
+GLSL_SRC := $(addprefix $(GLSL_DIR)/, $(GLSL_CPP))
+ifeq ($(HAVE_CUDA),1)
+	GLSL_SRC += $(addprefix $(GLSL_DIR)/, $(GLSL_CU))
+endif
+
 # ===== Graphics =====
 GRATH_DIR := graphics
 ## ===== Window =====
@@ -144,6 +161,7 @@ SRC :=	$(MAIN_FILE) \
 		$(KEY_MOUSE_SRC) \
 		$(UTILS_SRC) \
 		$(MATH_SRC) \
+		$(GLSL_SRC) \
 		$(WIN_SRC) \
 		$(MENU_SRC) \
 		$(BASIS_SRC) \
@@ -209,7 +227,8 @@ else
 endif
 
 # ===== Include paths =====
-INCLUDE_DIR := ./include
+INCLUDE_DIR :=	./include \
+				./include/GLSL
 INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL_INCLUDE) $(SDL_TTF_INCLUDE) $(SDL_IMAGE_INCLUDE)
 
 # ===== Compilers =====
