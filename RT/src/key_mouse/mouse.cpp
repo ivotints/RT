@@ -1,4 +1,5 @@
 #include <vector>
+#include <cfloat>
 #include "logger.hpp"
 #include "key_mouse.hpp"
 #include "app_window.hpp"
@@ -42,6 +43,12 @@ void mouse_up_handler(AppWindow& appWin, SDL_Event& e) {
 void mouse_wheel(AppWindow& appWin, SDL_Event& e) {
 	// направление и величина прокрутки
 	// обычно y > 0 = вверх, y < 0 = вниз
-	appWin.getActiveCamera()->angle += e.wheel.y * .5f;
+	float new_angle = appWin.getActiveCamera()->fovY - (e.wheel.y * .5f);
+	if (new_angle < FLT_EPSILON)
+		appWin.getActiveCamera()->fovY = .5f;
+	else if (new_angle > 180.f)
+		appWin.getActiveCamera()->fovY = 180.f;
+	else
+		appWin.getActiveCamera()->fovY -= e.wheel.y * .5f;
 	appWin.getActiveCamera()->setFlag(CHANGED);
 }

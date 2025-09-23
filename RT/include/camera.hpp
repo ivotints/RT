@@ -11,10 +11,13 @@ public:
 	Matrix4 perspective_projection;
 	Matrix4 view_matrix;
 
-	float angle;
+	float fovY;
 
 	Camera();
 	~Camera();
+
+	void Perspective(float, float = .1f, float = 500.f);
+	void Frustum(float, float, float, float, float, float);
 
 	void setPerspectiveProjection(float = WIDTH/HEIGHT, float = .01f, float = 80.f);
 	void setViewMatrix();

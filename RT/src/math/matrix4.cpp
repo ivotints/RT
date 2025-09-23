@@ -104,8 +104,8 @@ float& Matrix4::operator()(int row, int col){
 }
 
 std::ostream& operator<<(std::ostream& os, const Matrix4& m) {
-	return os << std::endl	<< "│ " << m.m4[0 ] << "\t" << m.m4[1 ] << "\t" << m.m4[2 ] << "\t" << m.m4[3 ] << " │" << std::endl
-							<< "│ " << m.m4[4 ] << "\t" << m.m4[5 ] << "\t" << m.m4[6 ] << "\t" << m.m4[7 ] << " │" << std::endl
-							<< "│ " << m.m4[8 ] << "\t" << m.m4[9 ] << "\t" << m.m4[10] << "\t" << m.m4[11] << " │" << std::endl
-							<< "│ " << m.m4[12] << "\t" << m.m4[13] << "\t" << m.m4[14] << "\t" << m.m4[15] << " │" << std::endl;
+	return os << std::endl	<< "│ " << m.m4[0] << "\t" << m.m4[4] << "\t" << m.m4[ 8] << "\t" << m.m4[12] << " │" << std::endl
+							<< "│ " << m.m4[1] << "\t" << m.m4[5] << "\t" << m.m4[ 9] << "\t" << m.m4[13] << " │" << std::endl
+							<< "│ " << m.m4[2] << "\t" << m.m4[6] << "\t" << m.m4[10] << "\t" << m.m4[14] << " │" << std::endl
+							<< "│ " << m.m4[3] << "\t" << m.m4[7] << "\t" << m.m4[11] << "\t" << m.m4[15] << " │" << std::endl;
 }

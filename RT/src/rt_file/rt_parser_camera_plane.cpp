@@ -28,8 +28,8 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	p_camera->basis.CreateFromForward(p_camera->forward);
 
 	// Get angle
-	p_camera->angle = getFlat(line_s);
-	if (p_camera->angle == NAN) {
+	p_camera->fovY = getFlat(line_s);
+	if (p_camera->fovY == NAN) {
 		delete p_camera;
 		return false;
 	}

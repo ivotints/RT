@@ -6,3 +6,6 @@ Tutorial 3: Matrices:
 
 learnopengl. Урок 1.8 — Системы координат
 	https://habr.com/ru/articles/324968/
+
+OpenGL Transformation:
+	https://www.songho.ca/opengl/gl_transform.html#modelview

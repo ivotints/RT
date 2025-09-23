@@ -1,3 +1,4 @@
+#include <cmath>
 #include "camera.hpp"
 
 Camera::Camera()
@@ -8,8 +9,37 @@ Camera::Camera()
 Camera::~Camera()
 {}
 
+void Camera::Perspective(float aspect, float zNear, float zFar) {
+	// float fovY_Rad = this->fovY * (M_PI / 180.f);
+	// float tangent = std::tan(fovY_Rad * .5f);	// tangent of half fovY
+	// float height = front * tangent;				// half height of near plane
+	// float width = height * aspectRatio;			// half width of near plane
+
+	// // params: left, right, bottom, top, near, far
+	// Frustum(-width, width, -height, height, front, back);
+
+	float top    = zNear * tan(this->fovY * M_PI / 360.0);
+	float bottom = -top;
+	float right  = top * aspect;
+	float left   = -right;
+
+	Frustum(left, right, bottom, top, zNear, zFar);
+}
+
+void Camera::Frustum(float l, float r, float b, float t, float n, float f) {
+	this->perspective_projection = Matrix4();
+	this->perspective_projection.m4[0]  =  2 * n / (r - l);
+	this->perspective_projection.m4[5]  =  2 * n / (t - b);
+	this->perspective_projection.m4[8]  =  (r + l) / (r - l);
+	this->perspective_projection.m4[9]  =  (t + b) / (t - b);
+	this->perspective_projection.m4[10] = -(f + n) / (f - n);
+	this->perspective_projection.m4[11] = -1;
+	this->perspective_projection.m4[14] = -(2 * f * n) / (f - n);
+	this->perspective_projection.m4[15] =  0;
+}
+
 void Camera::setPerspectiveProjection(float aspect, float zNear, float zFar) {
-	float fovY_Rad = this->angle * (M_PI / 180.f);
+	float fovY_Rad = this->fovY * (M_PI / 180.f);
 	float tanHalfFov = std::tan(fovY_Rad * .5f);
 	this->perspective_projection = Matrix4();
 	this->perspective_projection.m4[0] = 1.f / (aspect * tanHalfFov);

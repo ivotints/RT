@@ -185,10 +185,11 @@ Vector4 Vector4::normalize() const {
 	return (*this) / len;
 }
 
-Vector2i Vector4::GetVector2i() {
+Vector4i Vector4::GetVector4i() {
 	float _x = this->x / this->w;
 	float _y = this->y / this->w;
-	return Vector2i(static_cast<int>(round(_x)), static_cast<int>(round(_y)));
+	float _z = this->z;
+	return Vector4i(static_cast<int>(round(_x)), static_cast<int>(round(_y)), static_cast<int>(round(_z)), static_cast<int>(round(this->w)));
 }
 
 std::ostream& operator<<(std::ostream& os, const Vector4& v) {

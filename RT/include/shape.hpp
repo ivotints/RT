@@ -7,7 +7,7 @@
 #include "vector2.hpp"
 #include "matrix4.hpp"
 #include "cuda_simd.hpp"
-#include "vector2i_3i.hpp"
+#include "vector_i.hpp"
 
 /*
 1 = 8 trianles
@@ -21,11 +21,11 @@ class Shape: public Object
 {
 private:
 public:
-	std::vector<Vector4> vertices;
-	std::vector<Vector4> vertices_w;
-	std::vector<Vector4> vertices_c;
-	std::vector<Vector4> vertices_pm;
-	std::vector<Vector2i> vertices_i_p;
+	std::vector<Vector4> vertices;		// origin vertex data
+	std::vector<Vector4> vertices_w;	// vertex data after rotation, translation, scaling
+	std::vector<Vector4> vertices_c;	// eye vertex data
+	std::vector<Vector4> vertices_pm;	// clip coordinates
+	std::vector<Vector4i> vertices_i;	// Normalized Device Coordinates (NDC)
 
 	std::vector<Vector3i> triangles_indices;
 

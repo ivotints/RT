@@ -1,6 +1,5 @@
 #include <cfloat>
 #include "basis.hpp"
-#include "matrix3.hpp"
 #include "quaternion.hpp"
 
 Basis::Basis()
