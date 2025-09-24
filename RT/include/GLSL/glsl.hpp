@@ -30,12 +30,14 @@
  * В разделе «Операции с векторами и матрицами» более подробно объясняется, как выполняются операции с векторами и матрицами.
  */
 
-#include "vec2.hpp"
-#include "vec3.hpp"
-#include "vec4.hpp"
-#include "mat2.hpp"
-#include "mat3.hpp"
-#include "mat4.hpp"
-#include "angle.hpp"
-#include "geometric.hpp"
-#include "matrix.hpp"
+namespace glsl {
+	#include "vec2.hpp"
+	#include "vec3.hpp"
+	#include "vec4.hpp"
+	#include "mat2.hpp"
+	#include "mat3.hpp"
+	#include "mat4.hpp"
+	#include "angle.hpp"
+	#include "geometric.hpp"
+	#include "matrix.hpp"
+}

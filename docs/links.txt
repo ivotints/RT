@@ -9,3 +9,7 @@ learnopengl. Урок 1.8 — Системы координат
 
 OpenGL Transformation:
 	https://www.songho.ca/opengl/gl_transform.html#modelview
+
+OpenGL Mathematics (GLM) is a header only C++ mathematics library for graphics software
+based on the OpenGL Shading Language (GLSL) specifications:
+	https://github.com/g-truc/glm/tree/master
