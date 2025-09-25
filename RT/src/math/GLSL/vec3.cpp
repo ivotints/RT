@@ -1,7 +1,6 @@
-#include "glsl.hpp"
+#include "GLSL/types.hpp"
+#include "GLSL/vec3.hpp"
 
-namespace glsl {
-	inline vec3 vec3::operator*(const mat3 m) const {
-		return vec3(dot(*this, m.data_v[0]), dot(*this, m.data_v[1]), dot(*this, m.data_v[2]));
-	}
+glsl::vec3 test(glsl::vec3 v3) {
+	return v3 * v3;
 }

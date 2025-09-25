@@ -69,16 +69,18 @@ endif
 
 # ===== GLSL =====
 GLSL_DIR := $(MATH_DIR)/GLSL
-GLSL_CPP := vec2.cpp \
-			vec3.cpp \
-			vec4.cpp \
-			mat2.cpp \
-			mat3.cpp \
-			mat4.cpp \
-			matrix.cpp \
-			angle.cpp \
-			geometric.cpp
-GLSL_CU  := mat4_GPU.cu
+# GLSL_CPP := vec2.cpp \
+# 			vec3.cpp \
+# 			vec4.cpp \
+# 			mat2.cpp \
+# 			mat3.cpp \
+# 			mat4.cpp \
+# 			matrix.cpp \
+# 			angle.cpp \
+# 			geometric.cpp
+# GLSL_CU  := mat4_GPU.cu
+GLSL_CPP := vec3.cpp
+GLSL_CU  := 
 GLSL_SRC := $(addprefix $(GLSL_DIR)/, $(GLSL_CPP))
 ifeq ($(HAVE_CUDA),1)
 	GLSL_SRC += $(addprefix $(GLSL_DIR)/, $(GLSL_CU))

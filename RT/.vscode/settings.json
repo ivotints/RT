@@ -3,7 +3,6 @@
 	"C_Cpp.autoAddFileAssociations": false,
 	"C_Cpp.default.includePath": [
 		"${workspaceRoot}/include",
-		"${workspaceRoot}/include/GLSL",
 		"${workspaceRoot}/external/SDL/include",
 		"${workspaceRoot}/external/SDL_ttf/include",
 		"${workspaceRoot}/external/SDL_image/include"
