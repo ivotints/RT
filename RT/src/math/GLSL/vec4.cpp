@@ -1,7 +1,6 @@
-#include "glsl.hpp"
+#include "GLSL/types.hpp"
+#include "GLSL/vec4.hpp"
 
-namespace glsl {
-	inline vec4 vec4::operator*(const mat4 m) const {
-		return vec4(dot(*this, m.data_v[0]), dot(*this, m.data_v[1]), dot(*this, m.data_v[2]), dot(*this, m.data_v[3]));
-	}
+glsl::vec4 test_v4(glsl::vec4 v4) {
+	return v4 * 4;
 }

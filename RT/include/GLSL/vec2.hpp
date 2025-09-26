@@ -1,89 +1,113 @@
 #pragma once
 
-class vec2
-{
-private:
-public:
-	float x, y;
+#include "GLSL/types.hpp"
 
-	CUDA_HOST CUDA_DEVICE inline vec2() :
-		x(0.f), y(0.f)
-	{};
-	CUDA_HOST CUDA_DEVICE inline vec2(float _x, float _y) :	// initializes a vec2 with 2 floats
-		x(_x), y(_y)
-	{};
-	// CUDA_HOST CUDA_DEVICE inline vec2(vec3 v) :	// drops the third component of a vec3
-	// 	x(v.x), y(v.y)
-	// {};
-	CUDA_HOST CUDA_DEVICE inline ~vec2() {};
+namespace glsl {
+	template<typename T>
+	struct vec<2, T> {
+		union {
+			struct { T x, y; };
+			struct { T r, g; };
+			struct { T s, t; };
+			T data[2];
+    	};
 
-	inline float& operator[](int idx) {
-		switch (idx)
-		{
-		case 0:
-				return this->x;
-			break;
-		case 1:
-				return this->y;
-			break;
-		default:
-				return this->y;
-			break;
-		}
-	}
+		CUDA_HOST CUDA_DEVICE static constexpr int length(){return 2;};
 
-	inline bool operator==(const vec2& other) const {
-		return std::fabs(this->x - other.x) < FLT_EPSILON &&
-			std::fabs(this->y - other.y) < FLT_EPSILON;
-	}
+		CUDA_HOST CUDA_DEVICE vec()
+			: x(0), y(0)
+		{};
 
-	inline bool operator!=(const vec2& other) const {
-			return !(*this == other);
-	}
+		CUDA_HOST CUDA_DEVICE vec(T _x, T _y)
+			: x(_x), y(_y)
+		{}
 
-	inline vec2& operator=(const vec2& other) {
-		if (this == &other)
+		CUDA_HOST CUDA_DEVICE vec(const vec<2, T>& v)
+			: x(v.x), y(v.y)
+		{};
+
+		CUDA_HOST CUDA_DEVICE vec(const vec<3, T>& v)
+			: x(v.x), y(v.y)
+		{};
+
+		CUDA_HOST CUDA_DEVICE vec(T scalar)
+			: x(scalar), y(scalar)
+		{};
+
+		CUDA_HOST CUDA_DEVICE vec(const vec<4, T>& v)
+			: x(v.x), y(v.y)
+		{};
+
+		CUDA_HOST CUDA_DEVICE inline T & operator[](int i) {
+			switch(i) {
+			case 0:
+			case 1:
+				return this->data[i];
+			default:
+				return this->data[0];
+			};
+		};
+
+		CUDA_HOST CUDA_DEVICE inline T const& operator[](int i) const {
+			switch(i) {
+			case 0:
+			case 1:
+				return this->data[i];
+			default:
+				return this->data[0];
+			};
+		};
+
+		CUDA_HOST CUDA_DEVICE bool operator==(const vec<2, T>& v) const {
+			vec<2, T> result = *this - v;
+			return std::fabs(result.x) < std::numeric_limits<T>::epsilon() &&
+			std::fabs(result.y) < std::numeric_limits<T>::epsilon();
+		};
+
+		CUDA_HOST CUDA_DEVICE bool operator!=(const vec<2, T>& v) const {
+			return !(*this == v);
+		};
+
+		CUDA_HOST CUDA_DEVICE vec<2, T>& operator=(const vec<2, T>& v) {
+			this->x = v.x;
+			this->y = v.y;
 			return *this;
-		this->x = other.x;
-		this->y = other.y;
-	}
+		}
 
-	inline vec2 operator+(const vec2& other) const {
-		return vec2(this->x + other.x, this->y + other.y);
-	}
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator+(const vec<2, T>& v) const {
+			return vec2(this->x + v.x, this->y + v.y);
+		};
 
-	inline vec2 operator-(const vec2& other) const {
-		return vec2(this->x - other.x, this->y - other.y);
-	}
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator-(const vec<2, T>& v) const {
+			return vec2(this->x - v.x, this->y - v.y);
+		};
 
-	inline vec2 operator*(const vec2& other) const {
-		return vec2(this->x * other.x, this->y * other.y);
-	}
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator*(const vec<2, T>& v) const {
+			return vec2(this->x / v.x, this->y / v.y);
+		};
 
-	inline vec2 operator/(const vec2& other) const {
-		return vec2(this->x / other.x, this->y / other.y);
-	}
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator/(const vec<2, T>& v) const {
+			return vec2(this->x / v.x, this->y / v.y);
+		};
 
-	inline vec2 operator+(const float scalar) const {
-		return vec2(this->x + scalar, this->y + scalar);
-	}
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator-() const {
+			return vec2(-this->x, -this->y);
+		};
 
-	inline vec2 operator-(const float scalar) const {
-		return vec2(this->x - scalar, this->y - scalar);
-	}
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator+(const T scalar) const {
+			return vec2(this->x + scalar, this->y + scalar);
+		};
 
-	inline vec2 operator*(const float scalar) const {
-		return vec2(this->x * scalar, this->y * scalar);
-	}
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator-(const T scalar) const {
+			return vec2(this->x - scalar, this->y - scalar);
+		};
 
-	inline vec2 operator/(const float scalar) const {
-		return vec2(this->x / scalar, this->y / scalar);
-	}
-	
-	inline vec2 operator-() const {
-		return vec2(-this->x, -this->y);
-	}
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator*(const T scalar) const {
+			return vec2(this->x * scalar, this->y * scalar);
+		};
 
-	class mat2;
-	inline vec2 operator*(const mat2 m) const;
-};
+		CUDA_HOST CUDA_DEVICE vec<2, T> operator/(const T scalar) const {
+			return vec2(this->x / scalar, this->y / scalar);
+		};
+	};
+}

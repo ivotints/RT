@@ -1,7 +1,6 @@
-#include "glsl.hpp"
+#include "GLSL/types.hpp"
+#include "GLSL/vec2.hpp"
 
-namespace glsl {
-	inline vec2 vec2::operator*(const mat2 m) const {
-		return vec2(dot(*this, m.data_v[0]), dot(*this, m.data_v[1]));
-	}
+glsl::vec2 test_v2(glsl::vec2 v2) {
+	return v2 - 2;
 }
