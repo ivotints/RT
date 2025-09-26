@@ -9,12 +9,11 @@
 	#define CUDA_DEVICE
 	#define CUDA_HOST
 	#pragma message("no CUDA")
-#endif
-
-#ifdef __SSE4_1__
-	#define SSE4_1
-	#include <smmintrin.h>
-	#pragma message("SSE4.1 block enabled")	
-#else
-	#define CPU
+	#ifdef __SSE4_1__
+		#pragma message("SSE4.1 block enabled")
+		#define SSE4_1
+		#include <smmintrin.h>
+	#else
+		#pragma message("SSE4.1 block disabled")
+	#endif
 #endif
