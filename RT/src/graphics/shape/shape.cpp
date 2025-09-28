@@ -76,7 +76,6 @@ inline Vector4i GetVector4i(glsl::vec4& v) {
 	);
 };
 
-
 void Shape::Transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vertices, std::vector<glsl::vec4>& dst_vertices) {
 	if (this->type == ObjectType::PLANE ||
 		src_vertices.size() == 0)

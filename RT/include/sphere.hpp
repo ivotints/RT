@@ -2,7 +2,7 @@
 
 #include "shape.hpp"
 
-#define SPHERE_GEN 4
+#define SPHERE_GEN 2
 
 class Sphere : public Shape
 {
