@@ -1,5 +1,1 @@
-#include "glsl.hpp"
-
-namespace glsl {
-	
-}
+#include "GLSL/glsl.hpp"

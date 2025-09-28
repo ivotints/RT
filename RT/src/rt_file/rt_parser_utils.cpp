@@ -6,19 +6,19 @@
 #include "logger.hpp"
 #include "rt_parser_utils.hpp"
 
-bool getVector4_Point(Vector4& coord, std::stringstream& line_s) {
+bool getVector4_Point(glsl::vec4& coord, std::stringstream& line_s) {
 	std::vector<float> arr;
 	if (!getN_T(arr, 3, line_s))
 		return false;
-	coord = Vector4(arr[0], arr[1], arr[2], 1.f);
+	coord = glsl::vec4(arr[0], arr[1], arr[2], 1.f);
 	return true;
 }
 
-bool getVector4_Direction(Vector4& vec, std::stringstream& line_s) {
+bool getVector4_Direction(glsl::vec4& vec, std::stringstream& line_s) {
 	std::vector<float> arr;
 	if (!getN_T(arr, 3, line_s))
 		return false;
-	vec = Vector4(arr[0], arr[1], arr[2], 0.f);
+	vec = glsl::vec4(arr[0], arr[1], arr[2], 0.f);
 	return true;
 }
 
@@ -26,7 +26,7 @@ bool getUpBasis(Basis& basis, std::stringstream& line_s) {
 	std::vector<float> arr;
 	if (!getN_T(arr, 3, line_s))
 		return false;
-	basis.CreateFromUp(Vector4(arr[0], arr[1], arr[2], 0.f));
+	basis.CreateFromUp(glsl::vec4(arr[0], arr[1], arr[2], 0.f));
 	return true;
 }
 

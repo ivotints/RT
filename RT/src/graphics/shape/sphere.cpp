@@ -10,10 +10,10 @@ Sphere::Sphere()
 Sphere::~Sphere()
 {}
 
-inline Vector4	newVertex(const Vector4& v1, const Vector4& v2, float& r) {
-	Vector4	result;
+inline glsl::vec4 newVertex(const glsl::vec4& v0, const glsl::vec4& v1, float r) {
+	glsl::vec4	result;
 
-	result = (v1 + v2) * .5f;
+	result = (v0 + v1) * .5f;
 	result.w = 0.f;
 	float f = result.length();
 
@@ -25,9 +25,9 @@ inline Vector4	newVertex(const Vector4& v1, const Vector4& v2, float& r) {
 	return (result);
 }
 
-inline int getVertex (const Vector4 v4, std::vector<Vector4>& vrtxs) {
+inline int getVertex (const glsl::vec4& v4, std::vector<glsl::vec4>& vrtxs) {
 	int result;
-	std::vector<Vector4>::iterator it = std::find(vrtxs.begin(), vrtxs.end(), v4);
+	std::vector<glsl::vec4>::iterator it = std::find(vrtxs.begin(), vrtxs.end(), v4);
 	if (it != vrtxs.end()) {
 		result = std::distance(vrtxs.begin(), it);
 		return result;
@@ -38,16 +38,16 @@ inline int getVertex (const Vector4 v4, std::vector<Vector4>& vrtxs) {
 
 bool Sphere::build() {
 	std::vector<Vector3i> _indices;
-	this->vertices.push_back(Vector4(0.f, this->radius, 0.f, 1.f));
-	this->vertices.push_back(Vector4(0.f, 0.f, this->radius, 1.f));
-	this->vertices.push_back(Vector4(this->radius, 0.f, 0.f, 1.f));
+	this->vertices.push_back(glsl::vec4(0.f, this->radius, 0.f, 1.f));
+	this->vertices.push_back(glsl::vec4(0.f, 0.f, this->radius, 1.f));
+	this->vertices.push_back(glsl::vec4(this->radius, 0.f, 0.f, 1.f));
 	_indices.push_back(Vector3i(0, 1, 2));
-	this->vertices.push_back(Vector4(0.f, 0.f, -this->radius, 1.f));
+	this->vertices.push_back(glsl::vec4(0.f, 0.f, -this->radius, 1.f));
 	_indices.push_back(Vector3i(0, 2, 3));
-	this->vertices.push_back(Vector4(-this->radius, 0.f, 0.f, 1.f));
+	this->vertices.push_back(glsl::vec4(-this->radius, 0.f, 0.f, 1.f));
 	_indices.push_back(Vector3i(0, 3, 4));
 	_indices.push_back(Vector3i(0, 4, 1));
-	this->vertices.push_back(Vector4(0.f, -this->radius, 0.f, 1.f));
+	this->vertices.push_back(glsl::vec4(0.f, -this->radius, 0.f, 1.f));
 	_indices.push_back(Vector3i(5, 1, 2));
 	_indices.push_back(Vector3i(5, 2, 3));
 	_indices.push_back(Vector3i(5, 3, 4));
@@ -55,7 +55,7 @@ bool Sphere::build() {
 
 	std::vector<Vector3i> tmp_indices;
 	int tri_size, vrtx[3];
-	Vector4 v4;
+	glsl::vec4 v4;
 	for (int gen = 1; gen < SPHERE_GEN; ++gen) {
 		tri_size = _indices.size();
 		for (int t = 0; t < tri_size; ++t) {

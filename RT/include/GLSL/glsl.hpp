@@ -1,11 +1,5 @@
 #pragma once
 
-#include <cmath>
-#include <cfloat>
-#include <cstring>
-
-#include "cuda_simd.hpp"
-
 /**
  * GLSLangSpec.4.60.pdf (p.123)
  * 
@@ -30,14 +24,16 @@
  * В разделе «Операции с векторами и матрицами» более подробно объясняется, как выполняются операции с векторами и матрицами.
  */
 
-namespace glsl {
-	#include "vec2.hpp"
-	#include "vec3.hpp"
-	#include "vec4.hpp"
-	#include "mat2.hpp"
-	#include "mat3.hpp"
-	#include "mat4.hpp"
-	#include "angle.hpp"
-	#include "geometric.hpp"
-	#include "matrix.hpp"
-}
+#include "GLSL/types.hpp"
+#include "GLSL/vec2.hpp"
+#include "GLSL/vec3.hpp"
+#include "GLSL/vec4.hpp"
+#include "GLSL/vec_x.inl"
+#include "GLSL/mat2.hpp"
+#include "GLSL/mat3.hpp"
+#include "GLSL/mat4.hpp"
+#include "GLSL/angle.hpp"
+#include "GLSL/geometric.hpp"
+#include "GLSL/matrix.hpp"
+#include "GLSL/quaternion.hpp"
+#include "GLSL/ostream.hpp"

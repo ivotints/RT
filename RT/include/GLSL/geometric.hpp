@@ -1,120 +1,78 @@
 #pragma once
-#include "glsl.hpp"
+#include "GLSL/glsl.hpp"
 
-/**
- * @brief Returns the length of a vector
- * @tparam v is a vector (vec2, vec3 or vec4)
- * @return sqrt( v.x² + v.y² + … )
-*/
-template <typename T>
-inline auto length(const T& v) {
-	return std::sqrt(dot(v, v));
-};
+namespace glsl {
+	/**
+	 * @brief Returns the length of a vector
+	 * @tparam v is a vector (vec2, vec3 or vec4)
+	 * @return sqrt( v.x² + v.y² + … )
+	*/
+	template <int L>
+	CUDA_DEVICE auto length(const vec<L>& v) {
+		return std::sqrt(dot(v, v));
+	};
 
-/**
- * @brief Returns the distance between v0 and v1
- * @tparam v0 is a vector (vec2, vec3 or vec4)
- * @tparam v1 is a vector (vec2, vec3 or vec4)
- * @attention The parameters must be of the same type.
- * @return length(v0 - v1)
-*/
-template <typename T>
-inline auto distance(const T& v0, const T& v1) {
-	return length(v0 - v1);
-}
-
-/**
- * @brief Returns the dot product of v0 and v1
- * @tparam v0 is a vector (vec2, vec3 or vec4)
- * @tparam v1 is a vector (vec2, vec3 or vec4)
- * @attention The parameters must be of the same type.
- * @return v0.x · v1.x + v0.y · v1.y + …
-*/
-template <typename T>
-inline auto dot(const T& v0, const T& v1) {
-	using ComponentType = decltype(v0.x);
-	ComponentType _dot;
-	if constexpr (std::is_same_v<T, vec2>) {
-		_dot = v0.x * v1.x + v0.y * v1.y;
-	} else if constexpr (std::is_same_v<T, vec3>) {
-		_dot = v0.x * v1.x + v0.y * v1.y + v0.z * v1.z;
-	} else if constexpr (std::is_same_v<T, vec4>) {
-		#ifdef SSE4_1
-			__m128 a = _mm_load_ps(&v0);
-			__m128 b = _mm_load_ps(&v1);
-			__m128 r = _mm_dp_ps(a, b, 0xF1);
-			_dot = _mm_cvtss_f32(r);
-		#else
-			_dot = v0.x * v1.x + v0.y * v1.y + v0.z * v1.z + v0.w * v1.w;
-		#endif
-	} else {
-		static_assert(false, "Unsupported vector type for dot function");
+	/**
+	 * @brief Returns the distance between v0 and v1
+	 * @tparam v0 is a vector (vec2, vec3 or vec4)
+	 * @tparam v1 is a vector (vec2, vec3 or vec4)
+	 * @attention The parameters must be of the same type.
+	 * @return length(v0 - v1)
+	*/
+	template <int L>
+	CUDA_DEVICE auto distance(const vec<L>& v0, const vec<L>& v1) {
+		return length(v0 - v1);
 	}
-	return _dot;
-}
 
-/**
- * @brief Returns the cross product of v0 and v1
- * @param v0 is a vector vec3
- * @param v1 is a vector vec3
- * @return v0.y · v1.z - v1.y · v0.z, v0.z · v1.x - v1.z · v0.x, v0.x · v1.y - v1.x · v0.y
-*/
-inline vec3 cross(vec3& v0, vec3& v1) {
-	(void)v0;
-	(void)v1;
-	return vec3();
-};
-
-// Returns a vector in the same direction as x but with a length of 1, i.e. x / length(x).
-/**
- * @brief Returns the length of a vector
- * @tparam v is a vector (vec2, vec3 or vec4)
- * @return sqrt( v.x² + v.y² + … )
-*/
-template <typename T>
-inline auto  normalize(const T& v) {
-	using ComponentType = decltype(v.x);
-	ComponentType len = length(v);
-
-	if (len < std::numeric_limits<ComponentType>::epsilon()) {
-		if constexpr (std::is_same_v<T, vec2>) {
-			return vec2(0, 0);
-		} else if constexpr (std::is_same_v<T, vec3>) {
-			return vec3(0, 0, 0);
-		} else if constexpr (std::is_same_v<T, vec4>) {
-			return vec3(0, 0, 0, 0);
-		} else {
-			static_assert(false, "Unsupported vector type for normalize function");
+	/**
+	 * @brief Returns the dot product of v0 and v1
+	 * @tparam v0 is a vector (vec2, vec3 or vec4)
+	 * @tparam v1 is a vector (vec2, vec3 or vec4)
+	 * @attention The parameters must be of the same type.
+	 * @return v0.x · v1.x + v0.y · v1.y + …
+	*/
+	template <int L>
+	CUDA_DEVICE auto dot(const vec<L>& v0, const vec<L>& v1) {
+		vec<L> tmp = v0 * v1;
+		if constexpr (L == 2) {
+			return tmp.x + tmp.y;
+		} else if constexpr (L == 3) {
+			return tmp.x + tmp.y + tmp.z;
+		} else if constexpr (L == 4) {
+			#ifdef SSE4_1
+				__m128 a = _mm_load_ps(v0.data);
+				__m128 b = _mm_load_ps(v1.data);
+				__m128 r = _mm_dp_ps(a, b, 0xF1);
+				return _mm_cvtss_f32(r);
+			#else
+				return tmp.x + tmp.y + tmp.z + tmp.w;
+			#endif
 		}
+		return 0.f;
 	}
 
-	T _v;
-	if constexpr (std::is_same_v<T, vec2>) {
-		_v.x = v.x / len;
-		_v.y = v.y / len;
-	} else if constexpr (std::is_same_v<T, vec3>) {
-		_v.x = v.x / len;
-		_v.y = v.y / len;
-		_v.z = v.z / len;
-	} else if constexpr (std::is_same_v<T, vec4>) {
-		#ifdef SSE4_1
-			__m128 a = _mm_load_ps(&v);
-			__m128 s = _mm_set1_ps(len);
-			__m128 r = _mm_div_ps(a, s);
-			alignas(16) float out[4];
-			_mm_store_ps(out, r);
-			_v.x = out[0];
-			_v.y = out[1];
-			_v.z = out[2];
-			_v.w = out[3];
-		#else
-			_v.x = v.x / len;
-			_v.y = v.y / len;
-			_v.z = v.z / len;
-			_v.w = v.w / len;
-		#endif
-	} else {
-		static_assert(false, "Unsupported vector type for normalize function");
-	}
-	return _v;
-};
+	/**
+	 * @brief Returns the cross product of v0 and v1
+	 * @param v0 is a vector vec3
+	 * @param v1 is a vector vec3
+	 * @return v0.y · v1.z - v1.y · v0.z, v0.z · v1.x - v1.z · v0.x, v0.x · v1.y - v1.x · v0.y
+	*/
+	CUDA_DEVICE vec3 cross(const vec3& v0, const vec3& v1) {	
+		return vec3{v0.y * v1.z - v1.y * v0.z, v0.z * v1.x - v1.z * v0.x, v0.x * v1.y - v1.x * v0.y};
+	};
+
+	// Returns a vector in the same direction as x but with a length of 1, i.e. x / length(x).
+	/**
+	 * @brief Returns the length of a vector
+	 * @tparam v is a vector (vec2, vec3 or vec4)
+	 * @return sqrt( v.x² + v.y² + … )
+	*/
+	template <int L>
+	CUDA_DEVICE auto  normalize(const vec<L>& v) {
+		float len = length(v);
+		if (len < FLT_EPSILON) {
+			return vec<L>();
+		}
+		return v / len;
+	};
+}

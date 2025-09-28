@@ -3,7 +3,6 @@
 #include <vector>
 #include <map>
 #include "basis.hpp"
-#include "matrix4.hpp"
 #include "camera.hpp"
 #include "light.hpp"
 #include "shape.hpp"

@@ -5,81 +5,72 @@
 Basis::Basis()
 {}
 
-Basis::Basis(float _x, float _y, float _z)
-{
-	coord.x = _x;
-	coord.y = _y;
-	coord.z = _z;
-}
+Basis::Basis(float _x, float _y, float _z) :
+	coord(glsl::vec4(_x, _y, _z, 1.f))
+{}
 
-Basis::Basis(Vector4& v)
+Basis::Basis(glsl::vec4& v)
 {
 	this->CreateFromUp(v);
 }
 
-Basis::Basis(Vector4 v)
+Basis::Basis(glsl::vec4 v)
 {
 	this->CreateFromUp(v);
 }
 
-Basis::Basis(Vector4& v, float _x, float _y, float _z) {
+Basis::Basis(float _x, float _y, float _z, glsl::vec4& v) :
+	coord(glsl::vec4(_x, _y, _z, 1.f))
+{
 	this->CreateFromUp(v);
-	coord.x = _x;
-	coord.y = _y;
-	coord.z = _z;
 }
 
 Basis::~Basis()
 {}
 
 // Объект: задаём вверх (ось j)
-void Basis::CreateFromUp(const Vector4& up) {
-	if (up.length() < FLT_EPSILON) {
-		this->i.set(1.f, 0.f, 0.f, 0.f);
-		this->j.set(0.f, 1.f, 0.f, 0.f);
-		this->k.set(0.f, 0.f, 1.f, 0.f);
+void Basis::CreateFromUp(const glsl::vec4& up) {
+	if (glsl::length(up) < FLT_EPSILON) {
+		this->i = glsl::vec4(1.f, 0.f, 0.f, 0.f);
+		this->j = glsl::vec4(0.f, 1.f, 0.f, 0.f);
+		this->k = glsl::vec4(0.f, 0.f, 1.f, 0.f);
 		return;
 	}
 
-	Vector3 jv = up.getVector3().normalize();
+	glsl::vec3 jv = glsl::normalize(glsl::vec3(up));
 
 	// Выбираем хелпер, чтобы не был коллинеарен j
-	Vector3 helper = (std::fabs(jv.y) < 0.9f)
-		? Vector3(0.f, 1.f, 0.f)
-		: Vector3(1.f, 0.f, 0.f);
+	glsl::vec3 helper = (std::fabs(jv.y) < 0.9f)
+		? glsl::vec3(0.f, 1.f, 0.f)
+		: glsl::vec3(1.f, 0.f, 0.f);
 
-	Vector3 iv = helper.cross(jv).normalize();
-	Vector3 kv = jv.cross(iv).normalize();
+	glsl::vec3 iv = glsl::normalize(glsl::cross(helper, jv));
+	glsl::vec3 kv = glsl::normalize(glsl::cross(jv, iv));
 
-	this->i = iv.getVector4_Direction();
-	this->j = jv.getVector4_Direction();
-	this->k = kv.getVector4_Direction();
+	this->i = glsl::vec4(iv, 0.f);
+	this->j = glsl::vec4(jv, 0.f);
+	this->k = glsl::vec4(kv, 0.f);
 }
 
 // Камера: задаём forward (ось k)
-void Basis::CreateFromForward(const Vector4& forward) {
-	if (forward.length() < FLT_EPSILON) {
-		this->i.set(1.f, 0.f, 0.f, 0.f);
-		this->j.set(0.f, 1.f, 0.f, 0.f);
-		this->k.set(0.f, 0.f, 1.f, 0.f);
+void Basis::CreateFromForward(const glsl::vec4& forward) {
+	if (glsl::length(forward) < FLT_EPSILON) {
+		this->i = glsl::vec4(1.f, 0.f, 0.f, 0.f);
+		this->j = glsl::vec4(0.f, 1.f, 0.f, 0.f);
+		this->k = glsl::vec4(0.f, 0.f, 1.f, 0.f);
 		return;
 	}
 
-	Vector3 kv = forward.getVector3().normalize(); // камера смотрит вдоль +Z
-	Vector3 helper = (std::fabs(kv.y) < 0.9f)
-		? Vector3(0.f, 1.f, 0.f)
-		: Vector3(1.f, 0.f, 0.f);
+	glsl::vec3 kv = glsl::normalize(glsl::vec3(forward)); // камера смотрит вдоль +Z
 
-	Vector3 iv = helper.cross(kv).normalize();
-	Vector3 jv = kv.cross(iv).normalize();
+	glsl::vec3 helper = (std::fabs(kv.y) < 0.9f)
+		? glsl::vec3(0.f, 1.f, 0.f)
+		: glsl::vec3(1.f, 0.f, 0.f);
 
-	this->i = iv.getVector4_Direction();
-	this->j = jv.getVector4_Direction();
-	this->k = kv.getVector4_Direction();
-}
+	glsl::vec3 iv = glsl::normalize(glsl::cross(helper, kv));
+	glsl::vec3 jv = glsl::normalize(glsl::cross(kv, iv));
 
-
-void Basis::Rotate(Vector4& vec, float angle) {
-	(void)vec;
-	(void)angle;
+	this->i = glsl::vec4(iv, 0.f);
+	this->j = glsl::vec4(jv, 0.f);
+	this->k = glsl::vec4(kv, 0.f);
 }

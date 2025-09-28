@@ -1,108 +1,128 @@
 #pragma once
 
 #include "GLSL/types.hpp"
+#include "GLSL/vec2.hpp"
 
 namespace glsl {
-	template<typename T>
-	struct mat<4, 4, T> {
+	template<>
+	struct mat<2, 2> {
 		union {
-			struct { T x, y, z, w; };
-			struct { T r, g, b, a; };
-			struct { T s, t, p, q; };
-			T data[4];
+			vec2 column[2];
+			float data[4];
+		};
+
+		CUDA_DEVICE static int length(){return 2;};
+
+		CUDA_DEVICE mat() :
+			column{vec2(), vec2()}
+		{};
+
+		CUDA_DEVICE mat(vec2 v0, vec2 v1) :
+			column{v0, v1}
+		{};
+
+		CUDA_DEVICE mat(const mat2& m) :
+			column{vec2(m[0]), vec2(m[1])}
+		{};
+
+		CUDA_DEVICE mat(float scalar) :
+			column{vec2(scalar, 0.f), vec2(0.f, scalar)}
+		{};
+
+		CUDA_DEVICE mat(float x0, float y0, float x1, float y1) :
+			column{vec2(x0, y0), vec2(x1, y1)}
+		{};
+
+		CUDA_DEVICE  vec2& operator[](int i) {
+			switch(i) {
+				case 0:
+				case 1:
+					return this->column[i];
+				default:
+					return this->column[0];
+				};
+		};
+
+		CUDA_DEVICE  const vec2& operator[](int i) const {
+			switch(i) {
+				case 0:
+				case 1:
+					return this->column[i];
+				default:
+					return this->column[0];
+				};
+		};
+
+		CUDA_DEVICE bool operator==(const mat2& m) const {
+			return (*this)[0] == m[0] &&
+				(*this)[1] == m[1];
+		};
+
+		CUDA_DEVICE bool operator!=(const mat2& m) const {
+			return !(*this == m);
+		};
+
+		CUDA_DEVICE mat2& operator=(const mat2& m) {
+			(*this)[0] = m[0];
+			(*this)[1] = m[1];
+			return *this;
+		};
+
+		CUDA_DEVICE mat2 operator+(const mat2& m) const {
+			return mat2((*this)[0] + m[0],
+				(*this)[1] + m[1]);
+		};
+
+		CUDA_DEVICE mat2 operator-(const mat2& m) const {
+			return mat2((*this)[0] - m[0],
+				(*this)[1] - m[1]);
+		};
+
+		CUDA_DEVICE mat2 operator*(const mat2& m) const {
+			return mat2(
+				// column 0
+				(*this)[0][0] * m[0][0] + (*this)[1][0] * m[0][1],
+				(*this)[0][1] * m[0][0] + (*this)[1][1] * m[0][1],
+				// column 1
+				(*this)[0][0] * m[1][0] + (*this)[1][0] * m[1][1],
+				(*this)[0][1] * m[1][0] + (*this)[1][1] * m[1][1]
+			);
+		};
+
+		CUDA_DEVICE mat2 operator/(const mat2& m) const {
+			return mat2((*this)[0] / m[0],
+				(*this)[1] / m[1]);
+		};
+
+		CUDA_DEVICE mat2 operator-() const {
+			return mat2(-(*this)[0], -(*this)[1]);
+		};
+
+		CUDA_DEVICE mat2 operator+(const float scalar) const {
+			return mat2((*this)[0] + scalar,
+				(*this)[1] + scalar);
+		};
+
+		CUDA_DEVICE mat2 operator-(const float scalar) const {
+			return mat2((*this)[0] - scalar,
+				(*this)[1] - scalar);
+		};
+
+		CUDA_DEVICE mat2 operator*(const float scalar) const {
+			return mat2((*this)[0] * scalar,
+				(*this)[1] * scalar);
+		};
+
+		CUDA_DEVICE mat2 operator/(const float scalar) const {
+			return mat2((*this)[0] / scalar,
+				(*this)[1] / scalar);
+		};
+
+		CUDA_DEVICE vec2 operator*(const vec2& v) const {
+			return vec2(
+				(*this)[0][0] * v[0] + (*this)[1][0] * v[1],
+				(*this)[0][1] * v[0] + (*this)[1][1] * v[1]
+			);
 		};
 	};
 }
-
-// class mat2
-// {
-// private:
-// public:
-// 	union {
-// 		float data[9];
-// 		vec2 data_v[3];
-// 	};
-
-// 	CUDA_HOST CUDA_DEVICE inline mat2() {	// all elements set to zero
-// 		std::memset(this->data, 0, sizeof(this->data));
-// 	};
-// 	CUDA_HOST CUDA_DEVICE inline mat2(float val) {	//initialize the diagonal of a matrix with all other elements set to zero
-// 		std::memset(this->data, 0, sizeof(this->data));
-// 		this->data[0] = val;
-// 		this->data[3] = val;
-// 	};
-// 	CUDA_HOST CUDA_DEVICE inline mat2(vec2 v0, vec2 v1) {	// one column per argument
-// 		this->data_v[0] = v0;	// first column
-// 		this->data_v[1] = v1;	// second column
-// 	};
-// 	CUDA_HOST CUDA_DEVICE inline mat2(float e0, float e1,	// first column
-// 		float e2, float e3)	// second column
-// 	{
-// 		this->data[0] = e0;
-// 		this->data[1] = e1;
-// 		this->data[2] = e2;
-// 		this->data[3] = e3;
-// 	};
-
-// 	CUDA_HOST CUDA_DEVICE inline ~mat2() {};
-
-// 	inline vec2& operator[](int idx) {
-// 		return this->data_v[idx];
-// 	}
-
-// 	inline bool operator==(const mat2& other) const {
-// 		return this->data_v[0] == other.data_v[0] &&
-// 			this->data_v[1] == other.data_v[1];
-// 	}
-
-// 	inline bool operator!=(const mat2& other) const {
-// 		return !(*this == other);
-// 	}
-
-// 	inline mat2& operator=(const mat2& other) {
-// 		if (this == &other)
-// 			return *this;
-// 		this->data_v[0] = other.data_v[0];
-// 		this->data_v[1] = other.data_v[1];
-// 	}
-
-// 	inline mat2 operator+(const mat2& other) const {
-// 		return mat2(this->data_v[0] + other.data_v[0], this->data_v[1] + other.data_v[1]);
-// 	}
-
-// 	inline mat2 operator-(const mat2& other) const {
-// 		return mat2(this->data_v[0] - other.data_v[0], this->data_v[1] - other.data_v[1]);
-// 	}
-
-// 	inline mat2 operator*(const mat2& other) const {
-// 		return mat2(this->data_v[0].x *  other.data_v[0].x + this->data_v[1].x *  other.data_v[0].y,
-// 			this->data_v[0].x *  other.data_v[1].x + this->data_v[1].x *  other.data_v[1].y,
-// 			this->data_v[0].y *  other.data_v[0].y + this->data_v[1].y *  other.data_v[0].y,
-// 			this->data_v[0].y *  other.data_v[1].y + this->data_v[1].y *  other.data_v[1].y);
-// 	}
-
-// 	inline mat2 operator/(const mat2& other) const {
-// 		return mat2(this->data_v[0] / other.data_v[0], this->data_v[1] / other.data_v[1]);
-// 	}
-
-// 	inline mat2 operator+(const float scalar) const {
-// 		return mat2(this->data_v[0] + scalar, this->data_v[1] + scalar);
-// 	}
-
-// 	inline mat2 operator-(const float scalar) const {
-// 		return mat2(this->data_v[0] - scalar, this->data_v[1] - scalar);
-// 	}
-
-// 	inline mat2 operator*(const float scalar) const {
-// 		return mat2(this->data_v[0] * scalar, this->data_v[1] * scalar);
-// 	}
-
-// 	inline mat2 operator/(const float scalar) const {
-// 		return mat2(this->data_v[0] / scalar, this->data_v[1] / scalar);
-// 	}
-
-// 	inline vec2 operator*(const vec2& v) const {
-// 		return vec2(this->data_v[0].x * v.x + this->data_v[1].x * v.y,
-// 			this->data_v[0].y * v.x + this->data_v[1].y * v.y);
-// 	}
-// };

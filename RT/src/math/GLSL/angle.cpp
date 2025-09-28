@@ -1,5 +1,1 @@
-#pragma once
-#include "glsl.hpp"
-
-namespace glsl {
-};
+#include "GLSL/glsl.hpp"

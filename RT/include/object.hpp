@@ -1,5 +1,7 @@
 #pragma once
 
+#include "logger.hpp"
+#include "GLSL/glsl.hpp"
 #include "graphics.hpp"
 #include "basis.hpp"
 #include "material.hpp"
@@ -31,7 +33,7 @@ public:
 	bool isFlagSet(Uint16);
 	bool toggleFlag(Uint16);
 
-	void Rotate(Vector4, float);
+	void Rotate(glsl::vec4&, float);
 
-	void Basis2CameraSpace(Matrix4&);
+	void Basis2CameraSpace(const glsl::mat4&);
 };

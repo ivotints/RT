@@ -168,16 +168,16 @@ void AppWindow::drawObjects() {
 		if ((*it)->isFlagSet(CHANGED)) {
 			Logger::log(DEBUG, "Shape transform");
 			(*it)->setTransform();
-			(*it)->Transform((*it)->vertices, (*it)->vertices_w, (*it)->transform);
+			(*it)->Transform((*it)->transform, (*it)->vertices, (*it)->vertices_w);
 			Logger::log(DEBUG, "Camera transform");
-			(*it)->Transform((*it)->vertices_w, (*it)->vertices_c, this->p_world->cameras[this->active_camera]->view_matrix);
-			(*it)->Transform((*it)->vertices_c, (*it)->vertices_pm, this->p_world->cameras[this->active_camera]->perspective_projection);
+			(*it)->Transform(this->p_world->cameras[this->active_camera]->view_matrix, (*it)->vertices_w, (*it)->vertices_c);
+			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_projection, (*it)->vertices_c, (*it)->vertices_pm);
 			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
 			(*it)->resetFlag(CHANGED);
 		} else if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
 			Logger::log(DEBUG, "Camera transform");
-			(*it)->Transform((*it)->vertices_w, (*it)->vertices_c, this->p_world->cameras[this->active_camera]->view_matrix);
-			(*it)->Transform((*it)->vertices_c, (*it)->vertices_pm, this->p_world->cameras[this->active_camera]->perspective_projection);
+			(*it)->Transform(this->p_world->cameras[this->active_camera]->view_matrix, (*it)->vertices_w, (*it)->vertices_c);
+			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_projection, (*it)->vertices_c, (*it)->vertices_pm);
 			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
 		}
 		Uint32 color = SHAPE_COLOR;

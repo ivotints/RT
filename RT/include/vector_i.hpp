@@ -1,13 +1,5 @@
 #pragma once
 
-// struct alignas(16) Vector2i {
-// 	int x, y;
-
-// 	Vector2i() : x(0), y(0) {}
-// 	Vector2i(int _x, int _y)
-// 		: x(_x), y(_y) {}
-// };
-
 struct alignas(16) Vector3i {
 	int x, y, z, pad;
 

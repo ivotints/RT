@@ -1,13 +1,13 @@
 #pragma once
 #include <cmath>
 #include <string>
-#include "vector4.hpp"
+#include "GLSL/glsl.hpp"
 
 class alignas(16) Vertex
 {
 private:
 public:
-	Vector4	xyzw;
+	glsl::vec4	xyzw;
 
 	Vertex();
 	Vertex(float, float, float, float = NAN);

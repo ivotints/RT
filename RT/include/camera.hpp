@@ -1,15 +1,14 @@
 #pragma once
 
 #include "object.hpp"
-#include "matrix4.hpp"
 
 class Camera : public Object
 {
 private:
 public:
-	Vector4 forward;
-	Matrix4 perspective_projection;
-	Matrix4 view_matrix;
+	glsl::vec4 forward;
+	glsl::mat4 perspective_projection;
+	glsl::mat4 view_matrix;
 
 	float fovY;
 

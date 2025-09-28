@@ -49,34 +49,52 @@ Shape::~Shape()
 
 void Shape::setTransform()
 {
-	// Row 0 = i
-	this->transform.m4[0] = this->basis.i.x;  this->transform.m4[1] = this->basis.i.y;  this->transform.m4[2] = this->basis.i.z;  this->transform.m4[3] = 0.f;
-	// Row 1 = j
-	this->transform.m4[4] = this->basis.j.x;  this->transform.m4[5] = this->basis.j.y;  this->transform.m4[6] = this->basis.j.z;  this->transform.m4[7] = 0.f;
-	// Row 2 = k
-	this->transform.m4[8] = this->basis.k.x;  this->transform.m4[9] = this->basis.k.y;  this->transform.m4[10] = this->basis.k.z; this->transform.m4[11] = 0.f;
-	// Row 3 = p
-	this->transform.m4[12] = this->basis.coord.x; this->transform.m4[13] = this->basis.coord.y; this->transform.m4[14] = this->basis.coord.z; this->transform.m4[15] = 1.f;
+	this->transform[0] = this->basis.i;
+	this->transform[1] = this->basis.j;
+	this->transform[2] = this->basis.k;
+	this->transform[0][3] = this->basis.coord.x;
+	this->transform[1][3] = this->basis.coord.y;
+	this->transform[2][3] = this->basis.coord.z;
+	this->transform[3] = glsl::vec4(0.f, 0.f, 0.f, 1.f);
+	
+	// // Row 0 = i
+	// this->transform.m4[0] = this->basis.i.x;  this->transform.m4[1] = this->basis.i.y;  this->transform.m4[2] = this->basis.i.z;  this->transform.m4[3] = 0.f;
+	// // Row 1 = j
+	// this->transform.m4[4] = this->basis.j.x;  this->transform.m4[5] = this->basis.j.y;  this->transform.m4[6] = this->basis.j.z;  this->transform.m4[7] = 0.f;
+	// // Row 2 = k
+	// this->transform.m4[8] = this->basis.k.x;  this->transform.m4[9] = this->basis.k.y;  this->transform.m4[10] = this->basis.k.z; this->transform.m4[11] = 0.f;
+	// // Row 3 = p
+	// this->transform.m4[12] = this->basis.coord.x; this->transform.m4[13] = this->basis.coord.y; this->transform.m4[14] = this->basis.coord.z; this->transform.m4[15] = 1.f;
 }
 
-void Shape::Transform(std::vector<Vector4>& src_vertices, std::vector<Vector4>& dst_vertices, Matrix4& m_transform) {
+inline Vector4i GetVector4i(glsl::vec4& v) {
+	return Vector4i(
+		static_cast<int>(round(v.x / v.w)),
+		static_cast<int>(round(v.y / v.w)),
+		static_cast<int>(round(v.z / v.w)),
+		static_cast<int>(round(v.w))
+	);
+};
+
+
+void Shape::Transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vertices, std::vector<glsl::vec4>& dst_vertices) {
 	if (this->type == ObjectType::PLANE ||
 		src_vertices.size() == 0)
 		return;
 	dst_vertices = src_vertices;
 	#ifdef CUDACC
-		this->cuTransfomLuncher(&dst_vertices, &m_transform);
+		this->cuTransfomLuncher(&m_transform, &dst_vertices);
 	#else
-		std::vector<Vector4>::iterator it1 = dst_vertices.begin();
+		std::vector<glsl::vec4>::iterator it1 = dst_vertices.begin();
 		for (; it1 != dst_vertices.end(); ++it1)
 			*it1 = m_transform * *it1;
 	#endif
 	if (&dst_vertices == &this->vertices_pm) {
 		this->vertices_i.resize(dst_vertices.size());
 		std::size_t idx = 0;
-		std::vector<Vector4>::iterator it2= dst_vertices.begin();
+		std::vector<glsl::vec4>::iterator it2= dst_vertices.begin();
 		for (; it2 != dst_vertices.end(); ++it2) {
-			this->vertices_i[idx] = it2->GetVector4i();
+			this->vertices_i[idx] = GetVector4i(*it2);
 			std::cout << "World coord: " << this->vertices_w[idx];
 			std::cout << " View Matrix: " << this->vertices_c[idx];
 			std::cout << " Perspective Projection: " << *it2;

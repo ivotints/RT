@@ -1,6 +1,4 @@
 #include "object.hpp"
-#include "matrix4.hpp"
-#include "quaternion.hpp"
 
 Object::Object()
 {
@@ -32,18 +30,17 @@ bool Object::toggleFlag(Uint16 flag) {
 	return (this->flags & flag) != 0;
 }
 
-void Object::Rotate(Vector4 v, float angle) {
-	Quaternion q;
-	q = q.fromAxisAngle(v, angle);
-	float len[3] = {this->basis.i.length(), this->basis.j.length(), this->basis.k.length()};
+void Object::Rotate(glsl::vec4& v, float angle) {
+	glsl::quaternion q = glsl::fromAxisAngle(v, angle);
+	float len[3] = {glsl::length(this->basis.i), glsl::length(this->basis.j), glsl::length(this->basis.k)};
 	this->basis.i = q.rotate(basis.i);
 	this->basis.j = q.rotate(basis.j);
 	this->basis.k = q.rotate(basis.k);
-	this->basis.i.normalize()*len[0];
-	this->basis.j.normalize()*len[1];
-	this->basis.k.normalize()*len[2];
+	this->basis.i = glsl::normalize(basis.i)*len[0];
+	this->basis.j = glsl::normalize(basis.j)*len[1];
+	this->basis.k = glsl::normalize(basis.k)*len[2];
 }
 
-void Object::Basis2CameraSpace(Matrix4& view_matrix) {
-	this->basis_c.coord = this->basis.coord * view_matrix;
+void Object::Basis2CameraSpace(const glsl::mat4& view_matrix) {
+	this->basis_c.coord =  view_matrix * this->basis.coord;
 }

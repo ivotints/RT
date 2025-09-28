@@ -52,16 +52,8 @@ UTILS_SRC := $(addprefix $(UTILS_DIR)/, $(UTILS_CPP))
 
 # ===== Math =====
 MATH_DIR := math
-MATH_CPP := vector2.cpp \
-			vector3.cpp \
-			vector4.cpp \
-			quaternion.cpp \
-			matrix4.cpp
-MATH_CU  := vector2_GPU.cu \
-			vector3_GPU.cu \
-			vector4_GPU.cu \
-			matrix4_GPU.cu \
-			quaternion_GPU.cu
+MATH_CPP :=
+MATH_CU  :=
 MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
 ifeq ($(HAVE_CUDA),1)
 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
@@ -71,14 +63,14 @@ endif
 GLSL_DIR := $(MATH_DIR)/GLSL
 GLSL_CPP := vec2.cpp \
 			vec3.cpp \
-			vec4.cpp
-# 			mat2.cpp \
-# 			mat3.cpp \
-# 			mat4.cpp \
-# 			matrix.cpp \
-# 			angle.cpp \
-# 			geometric.cpp
-# GLSL_CU  := mat4_GPU.cu
+			vec4.cpp \
+ 			mat2.cpp \
+ 			mat3.cpp \
+ 			mat4.cpp \
+			matrix.cpp \
+ 			angle.cpp \
+ 			geometric.cpp \
+			quaternion.cpp
 GLSL_CU  := 
 GLSL_SRC := $(addprefix $(GLSL_DIR)/, $(GLSL_CPP))
 ifeq ($(HAVE_CUDA),1)
