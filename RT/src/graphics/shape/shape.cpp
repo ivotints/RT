@@ -56,6 +56,7 @@ void Shape::setTransform()
 	this->transform[1][3] = this->basis.coord.y;
 	this->transform[2][3] = this->basis.coord.z;
 	this->transform[3] = glsl::vec4(0.f, 0.f, 0.f, 1.f);
+	this->transform = glsl::transpose(this->transform);
 	
 	// // Row 0 = i
 	// this->transform.m4[0] = this->basis.i.x;  this->transform.m4[1] = this->basis.i.y;  this->transform.m4[2] = this->basis.i.z;  this->transform.m4[3] = 0.f;
@@ -81,13 +82,13 @@ void Shape::Transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vert
 		src_vertices.size() == 0)
 		return;
 	dst_vertices = src_vertices;
-	#ifdef CUDACC
-		this->cuTransfomLuncher(&m_transform, &dst_vertices);
-	#else
+	// #ifdef CUDACC
+	// 	this->cuTransfomLuncher(&m_transform, &dst_vertices);
+	// #else
 		std::vector<glsl::vec4>::iterator it1 = dst_vertices.begin();
 		for (; it1 != dst_vertices.end(); ++it1)
 			*it1 = m_transform * *it1;
-	#endif
+	// #endif
 	if (&dst_vertices == &this->vertices_pm) {
 		this->vertices_i.resize(dst_vertices.size());
 		std::size_t idx = 0;

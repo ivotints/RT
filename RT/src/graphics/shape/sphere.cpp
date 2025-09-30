@@ -15,7 +15,7 @@ inline glsl::vec4 newVertex(const glsl::vec4& v0, const glsl::vec4& v1, float r)
 
 	result = (v0 + v1) * .5f;
 	result.w = 0.f;
-	float f = result.length();
+	float f = glsl::length(result);
 
 	f = r / f;
 	if (f > FLT_EPSILON)
@@ -38,16 +38,16 @@ inline int getVertex (const glsl::vec4& v4, std::vector<glsl::vec4>& vrtxs) {
 
 bool Sphere::build() {
 	std::vector<Vector3i> _indices;
-	this->vertices.push_back(glsl::vec4(0.f, this->radius, 0.f, 1.f));
-	this->vertices.push_back(glsl::vec4(0.f, 0.f, this->radius, 1.f));
-	this->vertices.push_back(glsl::vec4(this->radius, 0.f, 0.f, 1.f));
+	this->vertices.push_back(glsl::vec4(0.f, this->radius, 0.f, 1.f));	// front
+	this->vertices.push_back(glsl::vec4(0.f, 0.f, this->radius, 1.f));	// up
+	this->vertices.push_back(glsl::vec4(this->radius, 0.f, 0.f, 1.f));	// right
 	_indices.push_back(Vector3i(0, 1, 2));
-	this->vertices.push_back(glsl::vec4(0.f, 0.f, -this->radius, 1.f));
+	this->vertices.push_back(glsl::vec4(0.f, 0.f, -this->radius, 1.f));	// down
 	_indices.push_back(Vector3i(0, 2, 3));
-	this->vertices.push_back(glsl::vec4(-this->radius, 0.f, 0.f, 1.f));
+	this->vertices.push_back(glsl::vec4(-this->radius, 0.f, 0.f, 1.f));	// left
 	_indices.push_back(Vector3i(0, 3, 4));
 	_indices.push_back(Vector3i(0, 4, 1));
-	this->vertices.push_back(glsl::vec4(0.f, -this->radius, 0.f, 1.f));
+	this->vertices.push_back(glsl::vec4(0.f, -this->radius, 0.f, 1.f));	// back
 	_indices.push_back(Vector3i(5, 1, 2));
 	_indices.push_back(Vector3i(5, 2, 3));
 	_indices.push_back(Vector3i(5, 3, 4));
