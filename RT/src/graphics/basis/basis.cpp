@@ -1,6 +1,7 @@
 #include <cfloat>
 #include "basis.hpp"
 #include "quaternion.hpp"
+#include "ANSI_color_codes.hpp"
 
 Basis::Basis()
 {}
@@ -73,4 +74,12 @@ void Basis::CreateFromForward(const glsl::vec4& forward) {
 	this->i = glsl::vec4(iv, 0.f);
 	this->j = glsl::vec4(jv, 0.f);
 	this->k = glsl::vec4(kv, 0.f);
+}
+
+std::ostream&	operator<<(std::ostream& out, const Basis& basis) {
+	out << "Basis:" << std::endl;
+	out << RED << "i: " << basis.i.x << ", " << basis.i.y  << ", " << basis.i.z << std::endl;
+	out << GRN << "j: " << basis.i.x << ", " << basis.i.y  << ", " << basis.i.z << std::endl;
+	out << BLU << "k: " << basis.i.x << ", " << basis.i.y  << ", " << basis.i.z << RESET << std::endl;
+	return (out);
 }

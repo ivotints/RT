@@ -11,7 +11,7 @@ namespace glsl {
 			float data[9];
 		};
 
-		CUDA_DEVICE static int length(){return 3;};
+		CUDA_DEVICE inline static int length(){return 3;};
 
 		CUDA_DEVICE mat() :
 			column{vec3(), vec3(), vec3()}
@@ -34,25 +34,11 @@ namespace glsl {
 		{};
 
 		CUDA_DEVICE  vec3& operator[](int i) {
-			switch(i) {
-				case 0:
-				case 1:
-				case 2:
-					return this->column[i];
-				default:
-					return this->column[0];
-				};
+			return column[i];
 		};
 
 		CUDA_DEVICE  const vec3& operator[](int i) const {
-			switch(i) {
-				case 0:
-				case 1:
-				case 2:
-					return this->column[i];
-				default:
-					return this->column[0];
-				};
+			return column[i];
 		};
 
 		CUDA_DEVICE bool operator==(const mat3& m) const {
@@ -85,6 +71,9 @@ namespace glsl {
 		};
 
 		/**
+		 * mat3 m, n, r;
+		 * r = m * n;
+		 * 
 		 * r[0].x = m[0].x * n[0].x + m[1].x * n[0].y + m[2].x * n[0].z;
 		 * r[0].y = m[0].y * n[0].x + m[1].y * n[0].y + m[2].y * n[0].z;
 		 * r[0].z = m[0].z * n[0].x + m[1].z * n[0].y + m[2].z * n[0].z;

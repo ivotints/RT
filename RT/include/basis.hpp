@@ -22,3 +22,5 @@ public:
 	void CreateFromUp(const glsl::vec4&);
 	void CreateFromForward(const glsl::vec4&);
 };
+
+std::ostream&	operator<<(std::ostream& out, const Basis& basis);

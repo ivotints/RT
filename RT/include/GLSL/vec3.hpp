@@ -13,51 +13,25 @@ namespace glsl {
 			float data[3];
 		};
 
-		CUDA_DEVICE static int length(){return 3;};
+		CUDA_DEVICE inline static int length(){return 3;};
+		// CUDA_DEVICE inline static int getMaxIndex(){return length() - 1;};
 
-		CUDA_DEVICE vec()
-			: x(0.f), y(0.f), z(0.f)
-		{};
-
-		CUDA_DEVICE vec(float _x, float _y, float _z)
-			: x(_x), y(_y), z(_z)
-		{}
-
-		CUDA_DEVICE vec(const vec2& v, float _z);
-
-		CUDA_DEVICE vec(float _x, const vec2& v);
-
-		CUDA_DEVICE vec(const vec3& v)
-			: x(v.x), y(v.y), z(v.z)
-		{};
-
-		CUDA_DEVICE vec(const vec4& v);
-
-		CUDA_DEVICE vec(float scalar)
-			: x(scalar), y(scalar), z(scalar)
-		{};
+		CUDA_DEVICE vec();
+		CUDA_DEVICE vec(float, float, float);
+		CUDA_DEVICE vec(float [3]);
+		CUDA_DEVICE vec(const vec3&);
+		CUDA_DEVICE vec(float);
+		CUDA_DEVICE vec(const vec2&, float);
+		CUDA_DEVICE vec(float, const vec2&);
+		CUDA_DEVICE vec(const vec4&);
 
 		CUDA_DEVICE float& operator[](int i) {
-			switch(i) {
-			case 0:
-			case 1:
-			case 2:
-				return this->data[i];
-			default:
-				return this->data[0];
-			};
-		};
+			return data[i];
+		}
 
-		CUDA_DEVICE float const& operator[](int i) const {
-			switch(i) {
-			case 0:
-			case 1:
-			case 2:
-				return this->data[i];
-			default:
-				return this->data[0];
-			};
-		};
+		CUDA_DEVICE const float& operator[](int i) const {
+			return data[i];
+		}
 
 		CUDA_DEVICE bool operator==(const vec3& v) const {
 			vec3 result = *this - v;
@@ -112,5 +86,7 @@ namespace glsl {
 		CUDA_DEVICE vec3 operator/(float scalar) const {
 			return vec3(this->x / scalar, this->y / scalar, this->z / scalar);
 		};
+
+		CUDA_DEVICE vec3 operator*(const mat3&) const;
 	};
 }

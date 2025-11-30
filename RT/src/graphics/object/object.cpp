@@ -39,6 +39,7 @@ void Object::Rotate(glsl::vec4& v, float angle) {
 	this->basis.i = glsl::normalize(basis.i)*len[0];
 	this->basis.j = glsl::normalize(basis.j)*len[1];
 	this->basis.k = glsl::normalize(basis.k)*len[2];
+	std::cout << this->basis; 
 }
 
 void Object::Basis2CameraSpace(const glsl::mat4& view_matrix) {

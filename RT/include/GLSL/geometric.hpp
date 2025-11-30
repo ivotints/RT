@@ -33,18 +33,20 @@ namespace glsl {
 	*/
 	template <int L>
 	CUDA_DEVICE auto dot(const vec<L>& v0, const vec<L>& v1) {
-		vec<L> tmp = v0 * v1;
-		if constexpr (L == 2) {
-			return tmp.x + tmp.y;
-		} else if constexpr (L == 3) {
-			return tmp.x + tmp.y + tmp.z;
+		if constexpr (L == 2 || L == 3) {
+			vec<L> tmp = v0 * v1;
+			if constexpr (L == 2) 
+				return tmp.x + tmp.y;
+			else if constexpr (L == 3)
+				return tmp.x + tmp.y + tmp.z;
 		} else if constexpr (L == 4) {
 			#ifdef SSE4_1
 				__m128 a = _mm_load_ps(v0.data);
 				__m128 b = _mm_load_ps(v1.data);
-				__m128 r = _mm_dp_ps(a, b, 0xF1);
+				__m128 r = _mm_dp_ps(a, b, 0xFF);
 				return _mm_cvtss_f32(r);
 			#else
+				vec<4> tmp = v0 * v1;
 				return tmp.x + tmp.y + tmp.z + tmp.w;
 			#endif
 		}

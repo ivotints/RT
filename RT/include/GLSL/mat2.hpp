@@ -5,13 +5,13 @@
 
 namespace glsl {
 	template<>
-	struct mat<2, 2> {
+	struct alignas(16) mat<2, 2> {
 		union {
 			vec2 column[2];
 			float data[4];
 		};
 
-		CUDA_DEVICE static int length(){return 2;};
+		CUDA_DEVICE inline static int length(){return 2;};
 
 		CUDA_DEVICE mat() :
 			column{vec2(), vec2()}
@@ -33,24 +33,20 @@ namespace glsl {
 			column{vec2(x0, y0), vec2(x1, y1)}
 		{};
 
+		CUDA_DEVICE mat(float f1[2], float f2[2]) :
+			column{vec2(f1[0], f1[1]), vec2(f2[0], f2[1])}
+		{};
+
+		CUDA_DEVICE mat(float f[4]) :
+			column{vec2(f[0], f[1]), vec2(f[2], f[3])}
+		{};
+
 		CUDA_DEVICE  vec2& operator[](int i) {
-			switch(i) {
-				case 0:
-				case 1:
-					return this->column[i];
-				default:
-					return this->column[0];
-				};
+			return column[i];
 		};
 
 		CUDA_DEVICE  const vec2& operator[](int i) const {
-			switch(i) {
-				case 0:
-				case 1:
-					return this->column[i];
-				default:
-					return this->column[0];
-				};
+			return column[i];
 		};
 
 		CUDA_DEVICE bool operator==(const mat2& m) const {
