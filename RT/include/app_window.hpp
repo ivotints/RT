@@ -18,14 +18,14 @@ private:
 	const char* title;
 	Uint16 flags;
 	Uint32 sdl_window_flags;
-	int width = WIDTH;
-	int height = HEIGHT;
 	std::size_t active_camera = 0;
 	std::size_t active_shape = 0;
 	std::size_t active_light = 0;
 	Information* p_info = nullptr;
 public:
 	static bool running;
+	static int width;
+	static int height;
 
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;

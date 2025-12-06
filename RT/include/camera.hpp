@@ -15,9 +15,7 @@ public:
 	Camera();
 	~Camera();
 
-	void Perspective(float, float = .1f, float = 500.f);
+	void Perspective(float, float = 1.f, float = 1000.f);
 	void Frustum(float, float, float, float, float, float);
-
-	void setPerspectiveProjection(float = WIDTH/HEIGHT, float = .01f, float = 80.f);
 	void setViewMatrix();
 };

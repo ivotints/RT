@@ -11,6 +11,8 @@
 #include "rt_parser.hpp"
 
 bool AppWindow::running = true;
+int AppWindow::width = WIDTH;
+int AppWindow::height = HEIGHT;
 
 int main(int argc, char* argv[])
 {

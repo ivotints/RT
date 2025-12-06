@@ -13,7 +13,7 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	Camera* p_camera = new Camera();
 
 	// Get coordinates
-	if (!getVector4_Point(p_camera->basis.coord, line_s)) {
+	if (!getVector3(p_camera->basis.coord, line_s)) {
 		delete p_camera;
 		return false;
 	}
@@ -49,7 +49,7 @@ bool RT_Parser::createPlane(std::stringstream& line_s, RT_Parser& parser) {
 	Plane* p_plane = new Plane();
 	
 	// Get coordinates
-	if (!getVector4_Point(p_plane->basis.coord, line_s)) {
+	if (!getVector3(p_plane->basis.coord, line_s)) {
 		delete p_plane;
 		return false;
 	}
@@ -75,7 +75,7 @@ bool RT_Parser::createPlaneNew(std::stringstream& line_s, RT_Parser& parser) {
 	Plane* p_plane = new Plane();
 
 	// Get coordinates
-	if (!getVector4_Point(p_plane->basis.coord, line_s)) {
+	if (!getVector3(p_plane->basis.coord, line_s)) {
 		delete p_plane;
 		return false;
 	}

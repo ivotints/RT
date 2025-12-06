@@ -33,7 +33,7 @@ public:
 	bool isFlagSet(Uint16);
 	bool toggleFlag(Uint16);
 
-	void Rotate(glsl::vec4&, float);
+	void Rotate(glsl::vec3&, float);
 
 	void Basis2CameraSpace(const glsl::mat4&);
 };

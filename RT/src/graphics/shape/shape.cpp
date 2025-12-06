@@ -1,31 +1,18 @@
 #include <cfloat>
 #include "shape.hpp"
+#include "app_window.hpp"
 
 inline void putPixel(SDL_Surface* p_surface, Vector4i p, Uint32 color) {
-	// if (p.z < FLT_EPSILON)
-	// 	return;
-
-	int x = p.x + p_surface->w * 0.5;
-	int y = p.y + p_surface->h * 0.5;
-	if (x < 0 || y < 0 || x >= p_surface->w || y >= p_surface->h)
+	if (p.x < 0 || p.y < 0 || p.x >= p_surface->w || p.y >= p_surface->h)
 		return; // Защита
-	((Uint32*)p_surface->pixels)[y * (p_surface->pitch / 4) + x] = color; // pitch в байтах, делим на 4 для RGBA8888
+	((Uint32*)p_surface->pixels)[p.y * (p_surface->pitch / 4) + p.x] = color; // pitch в байтах, делим на 4 для RGBA8888
 }
 
 inline void drawLine(SDL_Surface* p_surface, Vector4i p1, Vector4i p2, Uint32 color) {
-	// if (p1.z < FLT_EPSILON || p2.z < FLT_EPSILON)
-	// 	return;
-
-	int x1 = p1.x + p_surface->w * 0.5;
-	int y1 = p1.y + p_surface->h * 0.5;
-
-	if (x1 < 0 || y1 < 0 || x1 >= p_surface->w || y1 >= p_surface->h)
+	if (p1.x < 0 || p1.y < 0 || p1.x >= p_surface->w || p1.y >= p_surface->h)
 		return; // Защита
 
-	int x2 = p2.x + p_surface->w * 0.5;
-	int y2 = p2.y + p_surface->h * 0.5;
-
-	if (x2 < 0 || y2 < 0 || x2 >= p_surface->w || y2 >= p_surface->h)
+	if (p2.x < 0 || p2.y < 0 || p2.x >= p_surface->w || p2.y >= p_surface->h)
 		return; // Защита
 
 	int dx =  std::abs(p2.x - p1.x), sx = p1.x < p2.x ? 1 : -1;
@@ -49,31 +36,28 @@ Shape::~Shape()
 
 void Shape::setTransform()
 {
-	this->transform[0] = this->basis.i;
-	this->transform[1] = this->basis.j;
-	this->transform[2] = this->basis.k;
-	this->transform[0][3] = this->basis.coord.x;
-	this->transform[1][3] = this->basis.coord.y;
-	this->transform[2][3] = this->basis.coord.z;
-	this->transform[3] = glsl::vec4(0.f, 0.f, 0.f, 1.f);
-	this->transform = glsl::transpose(this->transform);
-	
-	// // Row 0 = i
-	// this->transform.m4[0] = this->basis.i.x;  this->transform.m4[1] = this->basis.i.y;  this->transform.m4[2] = this->basis.i.z;  this->transform.m4[3] = 0.f;
-	// // Row 1 = j
-	// this->transform.m4[4] = this->basis.j.x;  this->transform.m4[5] = this->basis.j.y;  this->transform.m4[6] = this->basis.j.z;  this->transform.m4[7] = 0.f;
-	// // Row 2 = k
-	// this->transform.m4[8] = this->basis.k.x;  this->transform.m4[9] = this->basis.k.y;  this->transform.m4[10] = this->basis.k.z; this->transform.m4[11] = 0.f;
-	// // Row 3 = p
-	// this->transform.m4[12] = this->basis.coord.x; this->transform.m4[13] = this->basis.coord.y; this->transform.m4[14] = this->basis.coord.z; this->transform.m4[15] = 1.f;
+	glsl::mat4& M = this->transform;
+    M[0] = glsl::vec4(basis.i, 0.f);       // right
+    M[1] = glsl::vec4(basis.j, 0.f);       // up
+    M[2] = glsl::vec4(basis.k, 0.f);       // forward
+    M[3] = glsl::vec4(basis.coord, 1.f);   // position
+
+	std::cout << "set Transform Matrix (" << this << "):" << std::endl << M;
 }
 
-inline Vector4i GetVector4i(glsl::vec4& v) {
+inline glsl::vec3 GetNDC (glsl::vec4& v) {
+	return glsl::vec3(
+		v.x / v.w,
+		v.y / v.w,
+		v.z / v.w
+	);
+};
+
+inline Vector4i GetVector4i(glsl::vec3& ndc) {
 	return Vector4i(
-		static_cast<int>(round(v.x / v.w)),
-		static_cast<int>(round(v.y / v.w)),
-		static_cast<int>(round(v.z / v.w)),
-		static_cast<int>(round(v.w))
+		static_cast<int>(round((ndc.x + 1) * 0.5f * AppWindow::width)),
+		static_cast<int>(round((1 - ndc.y) * 0.5f * AppWindow::height)),
+		0, 0
 	);
 };
 
@@ -91,14 +75,17 @@ void Shape::Transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vert
 	// #endif
 	if (&dst_vertices == &this->vertices_pm) {
 		this->vertices_i.resize(dst_vertices.size());
+		this->NDC.resize(dst_vertices.size());
 		std::size_t idx = 0;
 		std::vector<glsl::vec4>::iterator it2= dst_vertices.begin();
 		for (; it2 != dst_vertices.end(); ++it2) {
-			this->vertices_i[idx] = GetVector4i(*it2);
+			this->NDC[idx] = GetNDC(*it2);
+			this->vertices_i[idx] = GetVector4i(this->NDC[idx]);
 			std::cout << "World coord: " << this->vertices_w[idx];
 			std::cout << " View Matrix: " << this->vertices_c[idx];
 			std::cout << " Perspective Projection: " << *it2;
-			std::cout << " to screen coord: " << RED << this->vertices_i[idx].x << RESET << ", " << GRN << this->vertices_i[idx].y;
+			std::cout << " NDC: " << this->NDC[idx];
+			std::cout << " Screen coord: " << RED << this->vertices_i[idx].x << RESET << ", " << GRN << this->vertices_i[idx].y;
 			std::cout << RESET << ", " << BLU << this->vertices_i[idx].z << RESET << ", " << YEL << this->vertices_i[idx].w << RESET << std::endl;
 			++idx;
 		}

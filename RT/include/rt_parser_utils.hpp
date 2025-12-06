@@ -4,6 +4,7 @@
 #include <fstream>
 #include <vector>
 
+bool getVector3(glsl::vec3&, std::stringstream&);
 bool getVector4_Point(glsl::vec4&, std::stringstream&);
 bool getVector4_Direction(glsl::vec4&, std::stringstream&);
 bool getUpBasis(Basis&, std::stringstream&);

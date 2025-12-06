@@ -6,6 +6,14 @@
 #include "logger.hpp"
 #include "rt_parser_utils.hpp"
 
+bool getVector3(glsl::vec3& v3, std::stringstream& line_s) {
+	std::vector<float> arr;
+	if (!getN_T(arr, 3, line_s))
+		return false;
+	v3 = glsl::vec3(arr[0], arr[1], arr[2]);
+	return true;
+}
+
 bool getVector4_Point(glsl::vec4& coord, std::stringstream& line_s) {
 	std::vector<float> arr;
 	if (!getN_T(arr, 3, line_s))

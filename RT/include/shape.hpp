@@ -21,7 +21,8 @@ public:
 	std::vector<glsl::vec4> vertices_w;		// vertex data after rotation, translation, scaling
 	std::vector<glsl::vec4> vertices_c;		// eye vertex data
 	std::vector<glsl::vec4> vertices_pm;	// clip coordinates
-	std::vector<Vector4i> vertices_i;		// Normalized Device Coordinates (NDC)
+	std::vector<glsl::vec3> NDC;			// Normalized Device Coordinates (NDC)
+	std::vector<Vector4i> vertices_i;		// display coordinates
 
 	std::vector<Vector3i> triangles_indices;
 

@@ -159,8 +159,7 @@ void AppWindow::drawObjects() {
 	if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
 		Logger::log(DEBUG, "Camera changed");
 		this->p_world->cameras[this->active_camera]->setViewMatrix();
-		this->p_world->cameras[this->active_camera]->Perspective(this->width/this->height);
-		// this->p_world->cameras[this->active_camera]->setPerspectiveProjection();
+		this->p_world->cameras[this->active_camera]->Perspective(static_cast<float>(this->width) / this->height);
 	}
 
 	std::vector<Shape*>::iterator it = this->p_world->shapes.begin();

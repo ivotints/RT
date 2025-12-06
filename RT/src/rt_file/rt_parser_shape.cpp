@@ -12,7 +12,7 @@ bool RT_Parser::createSphereShape(std::stringstream& line_s, RT_Parser& parser) 
 	Sphere* p_sphere = new Sphere;
 
 	// Get coordinates
-	if (!getVector4_Point(p_sphere->basis.coord, line_s)) {
+	if (!getVector3(p_sphere->basis.coord, line_s)) {
 		delete p_sphere;
 		return false;
 	}
@@ -53,7 +53,7 @@ bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parse
 	Sphere* p_sphere = new Sphere;
 
 	// Get coordinates
-	if (!getVector4_Point(p_sphere->basis.coord, line_s)) {
+	if (!getVector3(p_sphere->basis.coord, line_s)) {
 		delete p_sphere;
 		return false;
 	}

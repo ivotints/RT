@@ -41,7 +41,7 @@ bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) 
 	DirectLight* p_light = new DirectLight();
 
 	// Get coordinates
-	if (!getVector4_Point(p_light->basis.coord, line_s)) {
+	if (!getVector3(p_light->basis.coord, line_s)) {
 		delete p_light;
 		return false;
 	}
@@ -74,7 +74,7 @@ bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser
 	ParallelLight* p_light = new ParallelLight();
 
 	// Get coordinates
-	if (!getVector4_Point(p_light->basis.coord, line_s)) {
+	if (!getVector3(p_light->basis.coord, line_s)) {
 		delete p_light;
 		return false;
 	}

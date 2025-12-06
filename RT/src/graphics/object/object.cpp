@@ -30,7 +30,7 @@ bool Object::toggleFlag(Uint16 flag) {
 	return (this->flags & flag) != 0;
 }
 
-void Object::Rotate(glsl::vec4& v, float angle) {
+void Object::Rotate(glsl::vec3& v, float angle) {
 	glsl::quaternion q = glsl::fromAxisAngle(v, angle);
 	float len[3] = {glsl::length(this->basis.i), glsl::length(this->basis.j), glsl::length(this->basis.k)};
 	this->basis.i = q.rotate(basis.i);
@@ -43,5 +43,5 @@ void Object::Rotate(glsl::vec4& v, float angle) {
 }
 
 void Object::Basis2CameraSpace(const glsl::mat4& view_matrix) {
-	this->basis_c.coord =  view_matrix * this->basis.coord;
+	this->basis_c.coord = view_matrix * glsl::vec4(this->basis.coord, 1.f);
 }

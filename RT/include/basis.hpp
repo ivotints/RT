@@ -7,20 +7,20 @@ class Basis
 {
 private:
 public:
-	glsl::vec4 coord = {0.f, 0.f, 0.f, 1.f};
-	glsl::vec4 i = {1.f, 0.f, 0.f, 0.f};
-	glsl::vec4 j = {0.f, 1.f, 0.f, 0.f};
-	glsl::vec4 k = {0.f, 0.f, 1.f, 0.f};
+	glsl::vec3 coord = {0.f, 0.f, 0.f};
+	glsl::vec3 i = {1.f, 0.f, 0.f};
+	glsl::vec3 j = {0.f, 1.f, 0.f};
+	glsl::vec3 k = {0.f, 0.f, 1.f};
 
 	Basis();
 	Basis(float, float, float);
-	Basis(glsl::vec4&);
-	Basis(glsl::vec4);
-	Basis(float, float, float, glsl::vec4&);
+	Basis(glsl::vec3&);
+	Basis(glsl::vec3);
+	Basis(float, float, float, glsl::vec3&);
 	~Basis();
 
-	void CreateFromUp(const glsl::vec4&);
-	void CreateFromForward(const glsl::vec4&);
+	void CreateFromUp(const glsl::vec3&);
+	void CreateFromForward(const glsl::vec3&);
 };
 
 std::ostream&	operator<<(std::ostream& out, const Basis& basis);

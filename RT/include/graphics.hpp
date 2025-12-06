@@ -6,6 +6,8 @@
 
 #define WIDTH 1280
 #define HEIGHT 720
+// #define WIDTH 1000
+// #define HEIGHT 1000
 
 // #define TTF "./RT/assets/ubuntu.mono.ttf"
 // #define TTF "./RT/assets/OpenSans_Condensed-SemiBold.ttf"
