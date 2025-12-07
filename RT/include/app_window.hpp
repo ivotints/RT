@@ -26,6 +26,7 @@ public:
 	static bool running;
 	static int width;
 	static int height;
+	float dt;
 
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;

@@ -85,7 +85,15 @@ int main(int argc, char* argv[])
 
 	RGBA8 bg_color;
 	bg_color.rgba = BACKGROUND_COLOR;
+
+	Uint64 NOW = SDL_GetPerformanceCounter();
+	Uint64 LAST = 0;
+
 	while (AppWindow::running) {
+		LAST = NOW;
+		NOW = SDL_GetPerformanceCounter();
+		appWin.dt = (float)(NOW - LAST) / (float)SDL_GetPerformanceFrequency(); // float в секундах
+
 		while (SDL_PollEvent(&e)) {
 			switch (e.type)
 			{

@@ -3,7 +3,7 @@
 FPSCamera::FPSCamera(glsl::vec3 startPos, float startYaw, float startPitch)
 	: yaw(startYaw),
 		pitch(startPitch),
-		speed(5.f),
+		speed(25.f),
 		sensitivity(.1f)
 {
 	basis.coord = startPos;
@@ -15,15 +15,15 @@ void FPSCamera::moveForward(float dt) {
 }
 
 void FPSCamera::moveBackward(float dt) {
-	basis.coord -= forward * speed * dt; 
+	basis.coord -= forward * speed * dt;
 }
 
-void FPSCamera::moveRight(float dt)    {
-	basis.coord += right   * speed * dt; 
+void FPSCamera::moveRight(float dt) {
+	basis.coord += right   * speed * dt;
 }
 
-void FPSCamera::moveLeft(float dt)     {
-	basis.coord -= right   * speed * dt; 
+void FPSCamera::moveLeft(float dt) {
+	basis.coord -= right   * speed * dt;
 }
 
 // Обработка мыши
