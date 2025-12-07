@@ -110,7 +110,8 @@ OBJECT_CPP :=	object.cpp \
 OBJECT_SRC := $(addprefix $(OBJECT_DIR)/, $(OBJECT_CPP))
 ## ===== Camera =====
 CAMERA_DIR := $(GRATH_DIR)/camera
-CAMERA_CPP :=	camera.cpp
+CAMERA_CPP :=	camera.cpp \
+				FPScamera.cpp
 CAMERA_SRC := $(addprefix $(CAMERA_DIR)/, $(CAMERA_CPP))
 ## ===== Shape =====
 SHAPE_DIR := $(GRATH_DIR)/shape

@@ -55,8 +55,22 @@ namespace glsl {
 			return vec3(this->x + v.x, this->y + v.y, this->z + v.z);
 		};
 
+		CUDA_DEVICE vec3& operator+=(const vec3& v) {
+			this->x += v.x;
+			this->y += v.y;
+			this->z += v.z;
+			return *this;
+		};
+
 		CUDA_DEVICE vec3 operator-(const vec3& v) const {
 			return vec3(this->x - v.x, this->y - v.y, this->z - v.z);
+		};
+
+		CUDA_DEVICE vec3& operator-=(const vec3& v) {
+			this->x -= v.x;
+			this->y -= v.y;
+			this->z -= v.z;
+			return *this;
 		};
 
 		CUDA_DEVICE vec3 operator*(const vec3& v) const {

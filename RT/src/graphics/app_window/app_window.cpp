@@ -158,8 +158,10 @@ void AppWindow::drawObjects() {
 
 	if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
 		Logger::log(DEBUG, "Camera changed");
-		this->p_world->cameras[this->active_camera]->setViewMatrix();
-		this->p_world->cameras[this->active_camera]->Perspective(static_cast<float>(this->width) / this->height);
+		glsl::mat4 M = this->p_world->cameras[this->active_camera]->createViewMatrix();
+		this->p_world->cameras[this->active_camera]->setViewMatrix(M);
+		M = this->p_world->cameras[this->active_camera]->createPerspectiveMatrix(static_cast<float>(this->width) / this->height);
+		this->p_world->cameras[this->active_camera]->setPerspectiveMatrix(M);
 	}
 
 	std::vector<Shape*>::iterator it = this->p_world->shapes.begin();
@@ -170,13 +172,13 @@ void AppWindow::drawObjects() {
 			(*it)->Transform((*it)->transform, (*it)->vertices, (*it)->vertices_w);
 			Logger::log(DEBUG, "Camera transform");
 			(*it)->Transform(this->p_world->cameras[this->active_camera]->view_matrix, (*it)->vertices_w, (*it)->vertices_c);
-			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_projection, (*it)->vertices_c, (*it)->vertices_pm);
+			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_matrix, (*it)->vertices_c, (*it)->vertices_pm);
 			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
 			(*it)->resetFlag(CHANGED);
 		} else if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
 			Logger::log(DEBUG, "Camera transform");
 			(*it)->Transform(this->p_world->cameras[this->active_camera]->view_matrix, (*it)->vertices_w, (*it)->vertices_c);
-			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_projection, (*it)->vertices_c, (*it)->vertices_pm);
+			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_matrix, (*it)->vertices_c, (*it)->vertices_pm);
 			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
 		}
 		Uint32 color = SHAPE_COLOR;

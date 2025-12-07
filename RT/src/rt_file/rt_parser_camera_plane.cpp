@@ -5,12 +5,12 @@
 #include "rt_parser.hpp"
 #include "rt_parser_utils.hpp"
 #include "logger.hpp"
-#include "camera.hpp"
+#include "FPScamera.hpp"
 #include "plane.hpp"
 
-bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createFPSCamera(std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create camera");
-	Camera* p_camera = new Camera();
+	FPSCamera* p_camera = new FPSCamera();
 
 	// Get coordinates
 	if (!getVector3(p_camera->basis.coord, line_s)) {
@@ -19,7 +19,7 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	}
 
 	// Get forward vector
-	if (!getVector4_Direction(p_camera->forward, line_s)) {
+	if (!getVector3(p_camera->forward, line_s)) {
 		delete p_camera;
 		return false;
 	}

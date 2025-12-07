@@ -6,16 +6,19 @@ class Camera : public Object
 {
 private:
 public:
-	glsl::vec4 forward;
-	glsl::mat4 perspective_projection;
+	glsl::vec3 forward;
+	float fovY;
+	glsl::mat4 perspective_matrix;
 	glsl::mat4 view_matrix;
 
-	float fovY;
-
 	Camera();
-	~Camera();
+	virtual ~Camera();
 
-	void Perspective(float, float = 1.f, float = 1000.f);
-	void Frustum(float, float, float, float, float, float);
-	void setViewMatrix();
+	void setViewMatrix(glsl::mat4&);
+	void setPerspectiveMatrix(glsl::mat4&);
+	// void Perspective(float, float = 1.f, float = 200.f);
+	// void Frustum(float, float, float, float, float, float);
+	virtual glsl::mat4 createViewMatrix() = 0;
+	virtual glsl::mat4 createPerspectiveMatrix(float, float = .1f, float = 100.f) = 0;
+	
 };

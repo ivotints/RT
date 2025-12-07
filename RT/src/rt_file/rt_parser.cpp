@@ -11,7 +11,7 @@
 RT_Parser::RT_Parser(World& _world) : world(_world)
 {
 	// old rt file
-	this->map_str_f["C"] = &RT_Parser::createCamera;
+	this->map_str_f["C"] = &RT_Parser::createFPSCamera;
 	this->map_str_f["A"] = &RT_Parser::createAmbianceLight;
 	this->map_str_f["L"] = &RT_Parser::createDirectLight;
 	this->map_str_f["pl"] = &RT_Parser::createPlane;
