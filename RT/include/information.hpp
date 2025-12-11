@@ -3,7 +3,7 @@
 #include "graphics.hpp"
 #include "object.hpp"
 
-#define INFO_TTF "./RT/assets/OpenSans_Condensed-ExtraBold.ttf"
+#define INFO_TTF "./assets/OpenSans_Condensed-ExtraBold.ttf"
 #define INFO_TTF_SIZE 12
 #define INFO_TTF_COLOR 0xffffff6f
 

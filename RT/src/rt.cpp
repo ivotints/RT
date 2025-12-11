@@ -9,6 +9,7 @@
 #include "app_window.hpp"
 #include "key_mouse.hpp"
 #include "rt_parser.hpp"
+#include "files.hpp"
 
 bool AppWindow::running = true;
 int AppWindow::width = WIDTH;
@@ -73,6 +74,12 @@ int main(int argc, char* argv[])
 	} else
 		Logger::log(INFO, "SDL_ttf initialize - OK");
 
+	SDL_SetHint("SDL_FILE_DIALOG_BACKEND", "zenity");
+
+	// Logger::log(INFO, "SDL_MAJOR_VERSION: ", SDL_MAJOR_VERSION);
+	// Logger::log(INFO, "SDL_MINOR_VERSION: ", SDL_MINOR_VERSION);
+	// Logger::log(INFO, "SDL_MICRO_VERSION: ", SDL_MICRO_VERSION);
+
 	AppWindow appWin;
 
 	if (!appWin.init(&world)) {
@@ -119,6 +126,11 @@ int main(int argc, char* argv[])
 			default:
 				break;
 			}
+		}
+
+		if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
+			SDL_ShowSaveFileDialog(saveCallback, nullptr, nullptr, filters_png, SDL_arraysize(filters_png), nullptr);
+			appWin.resetFlag(AW_SHOW_FSAVE);
 		}
 
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);

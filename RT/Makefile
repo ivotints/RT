@@ -227,7 +227,7 @@ INCLUDE_DIR :=	./include \
 INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL_INCLUDE) $(SDL_TTF_INCLUDE) $(SDL_IMAGE_INCLUDE)
 
 # ===== Compilers =====
-CXX := g++
+CXX := g++ -std=c++17
 NVCC := nvcc
 
 # ===== Flags =====

@@ -4,8 +4,9 @@
 #include "world.hpp"
 #include "information.hpp"
 
-#define AW_SHOW_BG 0x00000001
-#define AW_SHOW_INFO 0x00000002
+#define AW_SHOW_BG 0x0001
+#define AW_SHOW_INFO 0x0002
+#define AW_SHOW_FSAVE 0x0004
 
 #define BORDER_PADDING 5
 
