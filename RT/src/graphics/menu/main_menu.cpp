@@ -5,13 +5,14 @@
 #include "menu.hpp"
 #include "menu_f.hpp"
 
-MainMenu::MainMenu() {}
+MainMenu::MainMenu(AppWindow* _p_appWin) :
+	p_appWin(_p_appWin)
+{}
 
 MainMenu::~MainMenu() {
 }
 
-bool MainMenu::init(AppWindow* _p_appWin) {
-	this->p_appWin = _p_appWin;
+bool MainMenu::init() {
 	TTF_Font* p_font = TTF_OpenFont(TTF, TTF_SIZE);
 	if (!p_font) {
 		Logger::log(ERROR, "Can't open ttf", SDL_GetError());
@@ -39,7 +40,7 @@ bool MainMenu::initFile(SDL_Renderer* _p_renderer, SDL_FRect& _frect, TTF_Font* 
 	Menu* next_menu = new Menu(p_menu, MENU_FILE_OPEN, _p_renderer, tmp_frect, p_font, FLAG_MENU_ITEM, nullptr);
 	p_menu->add(next_menu);
 	tmp_frect.y += next_menu->getFRectPtr()->h;
-	next_menu = new Menu(p_menu, MENU_FILE_SAVE, _p_renderer, tmp_frect, p_font, FLAG_MENU_ITEM, &m_save_png);
+	next_menu = new Menu(p_menu, MENU_FILE_SAVE, _p_renderer, tmp_frect, p_font, FLAG_MENU_ITEM, &m_save, p_appWin);
 	p_menu->add(next_menu);
 	tmp_frect.y += next_menu->getFRectPtr()->h;
 	next_menu = new Menu(p_menu, MENU_FILE_EXIT, _p_renderer, tmp_frect, p_font, FLAG_MENU_ITEM, &m_exit);

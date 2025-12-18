@@ -19,8 +19,8 @@ bool AppWindow::init(World* _p_world) {
 	}
 	Logger::log(DEBUG, "SDL create window and renderer - OK");
 	
-	p_main_menu = new MainMenu;
-	this->p_main_menu->init(this);
+	p_main_menu = new MainMenu(this);
+	this->p_main_menu->init();
 	
 	SDL_Surface* p_surface = IMG_Load(BACKGROUND_IMG);
 	if (!p_surface) {

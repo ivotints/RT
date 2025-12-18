@@ -129,7 +129,7 @@ int main(int argc, char* argv[])
 		}
 
 		if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
-			SDL_ShowSaveFileDialog(saveCallback, nullptr, nullptr, filters_png, SDL_arraysize(filters_png), nullptr);
+			SDL_ShowSaveFileDialog(saveCallback, nullptr, appWin.p_window, filters_png, SDL_arraysize(filters_png), nullptr);
 			appWin.resetFlag(AW_SHOW_FSAVE);
 		}
 

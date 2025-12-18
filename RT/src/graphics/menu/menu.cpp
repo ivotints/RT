@@ -12,8 +12,8 @@ Menu::Menu() : title(".")
 	this->F = nullptr;
 }
 
-Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer, SDL_FRect _frect, TTF_Font* p_font, Uint8 _flags, bool (*_F)(AppWindow*)) :
-	p_parent(_p_parent), title(_title), p_renderer(_p_renderer), frect(_frect), flags(_flags), F(_F)
+Menu::Menu(Menu* _p_parent, const std::string& _title, SDL_Renderer* _p_renderer, SDL_FRect _frect, TTF_Font* p_font, Uint8 _flags, bool (*_F)(void*), void* _ptrFArg) :
+	p_parent(_p_parent), title(_title), p_renderer(_p_renderer), frect(_frect), flags(_flags), F(_F), ptrFArg(_ptrFArg)
 {
 	Logger::log(DEBUG, "Create Menu", _title);
 	RGBA8 f_color;
@@ -201,7 +201,7 @@ bool Menu::click(SDL_FPoint* p_fpoint) {
 					}
 					p_menu->select();
 					if (p_menu->checkFlag(FLAG_MENU_ITEM) && p_menu->checkF())
-						p_menu->F(nullptr);
+						p_menu->F(p_menu->ptrFArg);
 				}
 				return true;
 			} else {

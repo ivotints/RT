@@ -45,11 +45,12 @@ private:
 	SDL_Texture* p_texture_select_text = nullptr;
 	
 	Uint8 flags;
-	bool (*F)(AppWindow*);
+	bool (*F)(void*);
+	void* ptrFArg = nullptr;
 public:
 
 	Menu();
-	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_FRect, TTF_Font*, Uint8, bool (*)(AppWindow*) = nullptr);
+	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_FRect, TTF_Font*, Uint8, bool (*)(void*) = nullptr, void* = nullptr);
 	~Menu();
 
 	SDL_Texture* createTextTexture(TTF_Font*, RGBA8&);
