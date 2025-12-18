@@ -7,6 +7,7 @@
 #define AW_SHOW_BG 0x0001
 #define AW_SHOW_INFO 0x0002
 #define AW_SHOW_FSAVE 0x0004
+#define AW_SHOW_DIALOG 0x0008
 
 #define BORDER_PADDING 5
 

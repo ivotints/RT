@@ -129,8 +129,11 @@ int main(int argc, char* argv[])
 		}
 
 		if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
-			SDL_ShowSaveFileDialog(saveCallback, nullptr, appWin.p_window, filters_png, SDL_arraysize(filters_png), nullptr);
 			appWin.resetFlag(AW_SHOW_FSAVE);
+			if (!appWin.isFlagSet(AW_SHOW_DIALOG)) {	
+				appWin.setFlag(AW_SHOW_DIALOG);
+				SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), nullptr);
+			}
 		}
 
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);

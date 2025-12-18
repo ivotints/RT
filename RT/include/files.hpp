@@ -1,6 +1,7 @@
 #pragma once
 
 #include "SDL3/SDL.h"
+#include "app_window.hpp"
 
 static const SDL_DialogFileFilter filters_png[] = {
 	{ "PNG images",  "png" },
@@ -9,7 +10,7 @@ static const SDL_DialogFileFilter filters_png[] = {
 
 static void SDLCALL saveCallback(void* userdata, const char* const* filelist, int filter)
 {
-	(void)userdata;
+	((AppWindow*)userdata)->resetFlag(AW_SHOW_DIALOG);
     if (!filelist) {
         SDL_Log("An error occured: %s", SDL_GetError());
         return;

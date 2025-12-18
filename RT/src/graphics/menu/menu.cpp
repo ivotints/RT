@@ -190,6 +190,11 @@ bool Menu::click(SDL_FPoint* p_fpoint) {
 		p_menu = *it;
 		if (p_menu->isVisible()) {
 			if (SDL_PointInRectFloat(p_fpoint, p_menu->getFRectPtr())) {
+				if (p_menu->checkFlag(FLAG_MENU_ITEM) && p_menu->checkF()) {
+					p_menu->F(p_menu->ptrFArg);
+					return false;
+				}
+
 				if (p_menu->isSelected())
 					p_menu->unselect();
 				else {
@@ -200,10 +205,9 @@ bool Menu::click(SDL_FPoint* p_fpoint) {
 						tmp_p_menu->unselect();
 					}
 					p_menu->select();
-					if (p_menu->checkFlag(FLAG_MENU_ITEM) && p_menu->checkF())
-						p_menu->F(p_menu->ptrFArg);
 				}
 				return true;
+
 			} else {
 				if (!p_menu->checkFlag(FLAG_MENU_ITEM))
 					if (p_menu->click(p_fpoint))
