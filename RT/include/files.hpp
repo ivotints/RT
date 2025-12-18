@@ -10,30 +10,33 @@ static const SDL_DialogFileFilter filters_png[] = {
 
 static void SDLCALL saveCallback(void* userdata, const char* const* filelist, int filter)
 {
-	((AppWindow*)userdata)->resetFlag(AW_SHOW_DIALOG);
-    if (!filelist) {
-        SDL_Log("An error occured: %s", SDL_GetError());
-        return;
-    } else if (!*filelist) {
-        SDL_Log("The user did not select any file.");
-        SDL_Log("Most likely, the dialog was canceled.");
-        return;
-    }
-
-    while (*filelist) {
-        SDL_Log("Full path to selected file: '%s'", *filelist);
-        filelist++;
-    }
-
+	AppWindow* pAppWindow = (AppWindow*)userdata;
+	pAppWindow->resetFlag(AW_SHOW_DIALOG);
+	if (!filelist) {
+		SDL_Log("An error occured: %s", SDL_GetError());
+		return;
+	} else if (!*filelist) {
+		SDL_Log("The user did not select any file.");
+		SDL_Log("Most likely, the dialog was canceled.");
+		return;
+	}
 	(void)filter;
-    // if (filter < 0) {
-    //     SDL_Log("The current platform does not support fetching "
-    //             "the selected filter, or the user did not select"
-    //             " any filter.");
-    //     return;
-    // } else if (filter < SDL_arraysize(filters_png)) {
-    //     SDL_Log("The filter selected by the user is '%s' (%s).",
-    //             filters_png[filter].pattern, filters_png[filter].name);
-    //     return;
-    // }
+
+	SDL_Surface* surface = SDL_RenderReadPixels(pAppWindow->p_renderer, nullptr);
+	if (!surface) {
+		SDL_Log("RenderReadPixels failed: %s", SDL_GetError());
+		return;
+	}
+
+	if (!surface) {
+		SDL_Log("CreateSurface failed: %s", SDL_GetError());
+		return;
+	}
+
+	if (IMG_SavePNG(surface, *filelist))
+		SDL_Log("File: '%s' was written", *filelist);
+	else
+		SDL_Log("File: '%s' write failure", *filelist);
+	
+	SDL_DestroySurface(surface);
 };
