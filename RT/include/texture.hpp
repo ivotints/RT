@@ -19,7 +19,7 @@ class Texture {
 public:
 	Texture();
 	Texture(const std::string& filePath, TextureType type);
-	~Texture();
+	virtual ~Texture();
 
 	// load from file
 	bool loadFromFile(const std::string& filePath, TextureType type);

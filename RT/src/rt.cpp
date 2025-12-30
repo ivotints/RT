@@ -108,7 +108,7 @@ int main(int argc, char* argv[])
 					AppWindow::running = false;
 				break;
 			case SDL_EVENT_WINDOW_RESIZED:
-					appWin.createProjectionTexture();
+					appWin.createTextures();
 					appWin.getActiveCamera()->setFlag(CHANGED);
 				break;
 			case SDL_EVENT_KEY_UP:
@@ -128,14 +128,6 @@ int main(int argc, char* argv[])
 			}
 		}
 
-		if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
-			appWin.resetFlag(AW_SHOW_FSAVE);
-			if (!appWin.isFlagSet(AW_SHOW_DIALOG)) {	
-				appWin.setFlag(AW_SHOW_DIALOG);
-				SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), nullptr);
-			}
-		}
-
 		SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 		SDL_SetRenderDrawColor(appWin.p_renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
         SDL_RenderClear(appWin.p_renderer);
@@ -149,6 +141,15 @@ int main(int argc, char* argv[])
 			SDL_RenderTexture(appWin.p_renderer, appWin.p_projection_texture, nullptr, nullptr);
 		appWin.p_main_menu->draw();
 		SDL_RenderPresent(appWin.p_renderer);
+
+		if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
+			appWin.resetFlag(AW_SHOW_FSAVE);
+			if (!appWin.isFlagSet(AW_SHOW_DIALOG)) {	
+				appWin.setFlag(AW_SHOW_DIALOG);
+				const char default_location[] = "~/Pictures";
+				SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), default_location);
+			}
+		}
 	}
 
 	appWin.quit();

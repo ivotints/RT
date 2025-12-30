@@ -14,7 +14,7 @@ public:
 	std::map<std::string, bool (*)(std::stringstream&, RT_Parser&)> map_str_f;
 
 	RT_Parser(World&);
-	~RT_Parser();
+	virtual ~RT_Parser();
 
 	bool open(std::string);
 	bool read();

@@ -16,7 +16,7 @@ private:
 	// SDL_Texture* p_texture = nullptr;
 public:
 	Information();
-	~Information();
+	virtual ~Information();
 
 	bool init(SDL_Renderer*);
 	void setText(Object*);

@@ -31,7 +31,7 @@ bool AppWindow::init(World* _p_world) {
 		SDL_DestroySurface(p_surface); // surface больше не нужна
 		SDL_SetTextureBlendMode(this->p_background_texture, SDL_BLENDMODE_NONE);
 	}
-	this->createProjectionTexture();
+	this->createTextures();
 	this->p_info = new Information;
 	if (!this->p_info || !this->p_info->init(this->p_renderer)) {
 		Logger::log(ERROR, "Information can't init");
@@ -40,9 +40,10 @@ bool AppWindow::init(World* _p_world) {
 	return true;
 }
 
-void AppWindow::createProjectionTexture() {
-	Logger::log(DEBUG, "Create projection texture and surface");
+void AppWindow::createTextures() {
+	Logger::log(DEBUG, "Create textures and surface");
 	SDL_GetWindowSize(this->p_window, &this->width, &this->height);
+
 	if (this->p_projection_texture)
 		SDL_DestroyTexture(this->p_projection_texture);
 	this->p_projection_texture = SDL_CreateTexture(
@@ -52,6 +53,7 @@ void AppWindow::createProjectionTexture() {
 		this->width,
 		this->height
 	);
+
 	if (this->p_projection_surface)
 		SDL_DestroySurface(this->p_projection_surface);
 	this->p_projection_surface = SDL_CreateSurface(

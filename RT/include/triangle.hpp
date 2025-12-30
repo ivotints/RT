@@ -15,5 +15,5 @@ public:
 	glsl::vec4* p_nv3;
 
 	Triangle();
-	~Triangle();
+	virtual ~Triangle();
 };

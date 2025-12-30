@@ -17,6 +17,8 @@ public:
 			  float = -90.0f,
 			  float = 0.0f);
 
+	virtual ~FPSCamera();
+
 	// Обработка движения (WASD)
 	void moveForward(float);
 	void moveBackward(float);

@@ -10,7 +10,7 @@ private:
 	AppWindow* p_appWin = nullptr;
 public:
 	MainMenu(AppWindow*);
-	~MainMenu();
+	virtual ~MainMenu();
 
 	bool init();
 	bool initFile(SDL_Renderer*, SDL_FRect&, TTF_Font*);

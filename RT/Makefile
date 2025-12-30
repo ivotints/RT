@@ -59,60 +59,68 @@ ifeq ($(HAVE_CUDA),1)
 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
 endif
 
-# ===== GLSL =====
-GLSL_DIR := $(MATH_DIR)/GLSL
-GLSL_CPP := 
-# 			vec2.cpp \
-# 			vec3.cpp \
-# 			vec4.cpp \
-#  			mat2.cpp \
-#  			mat3.cpp \
-#  			mat4.cpp \
-# 			matrix.cpp \
-#  			angle.cpp \
-#  			geometric.cpp \
-# 			quaternion.cpp
-GLSL_CU  := 
-GLSL_SRC := $(addprefix $(GLSL_DIR)/, $(GLSL_CPP))
-ifeq ($(HAVE_CUDA),1)
-	GLSL_SRC += $(addprefix $(GLSL_DIR)/, $(GLSL_CU))
-endif
+# # ===== GLSL =====
+# GLSL_DIR := $(MATH_DIR)/GLSL
+# GLSL_CPP := 
+# # 			vec2.cpp \
+# # 			vec3.cpp \
+# # 			vec4.cpp \
+# #  			mat2.cpp \
+# #  			mat3.cpp \
+# #  			mat4.cpp \
+# # 			matrix.cpp \
+# #  			angle.cpp \
+# #  			geometric.cpp \
+# # 			quaternion.cpp
+# GLSL_CU  := 
+# GLSL_SRC := $(addprefix $(GLSL_DIR)/, $(GLSL_CPP))
+# ifeq ($(HAVE_CUDA),1)
+# 	GLSL_SRC += $(addprefix $(GLSL_DIR)/, $(GLSL_CU))
+# endif
 
 # ===== Graphics =====
 GRATH_DIR := graphics
+
 ## ===== Window =====
 WIN_DIR := $(GRATH_DIR)/app_window
 WIN_CPP :=	app_window.cpp
 WIN_SRC := $(addprefix $(WIN_DIR)/, $(WIN_CPP))
+
 ## ===== Menu =====
 MENU_DIR := $(GRATH_DIR)/menu
 MENU_CPP :=	main_menu.cpp \
 			menu.cpp \
 			menu_f.cpp
 MENU_SRC := $(addprefix $(MENU_DIR)/, $(MENU_CPP))
+
 ## ===== Basis =====
 BASIS_DIR := $(GRATH_DIR)/basis
 BASIS_CPP :=	basis.cpp
 BASIS_SRC := $(addprefix $(BASIS_DIR)/, $(BASIS_CPP))
+
 ## ===== Color =====
 COLOR_DIR := $(GRATH_DIR)/color
 COLOR_CPP :=	color.cpp
 COLOR_SRC := $(addprefix $(COLOR_DIR)/, $(COLOR_CPP))
+
 ## ===== World =====
 WORLD_DIR := $(GRATH_DIR)/world
 WORLD_CPP :=	world.cpp
 WORLD_SRC := $(addprefix $(WORLD_DIR)/, $(WORLD_CPP))
+
 ## ===== Object =====
 OBJECT_DIR := $(GRATH_DIR)/object
 OBJECT_CPP :=	object.cpp \
 				material.cpp \
 				information.cpp
 OBJECT_SRC := $(addprefix $(OBJECT_DIR)/, $(OBJECT_CPP))
+
 ## ===== Camera =====
 CAMERA_DIR := $(GRATH_DIR)/camera
 CAMERA_CPP :=	camera.cpp \
 				FPScamera.cpp
 CAMERA_SRC := $(addprefix $(CAMERA_DIR)/, $(CAMERA_CPP))
+
 ## ===== Shape =====
 SHAPE_DIR := $(GRATH_DIR)/shape
 SHAPE_CPP :=	shape.cpp \
@@ -124,6 +132,12 @@ SHAPE_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
 ifeq ($(HAVE_CUDA),1)
 	SHAPE_SRC += $(addprefix $(SHAPE_DIR)/, $(SHAPE_CU))
 endif
+
+## ===== BVH =====
+BVH_DIR := $(GRATH_DIR)/bvh
+BVH_CPP :=	bvh.cpp
+BVH_SRC := $(addprefix $(BVH_DIR)/, $(BVH_CPP))
+
 ## ===== Light =====
 LIGHT_DIR := $(GRATH_DIR)/light
 LIGHT_CPP :=	light.cpp \
@@ -131,6 +145,7 @@ LIGHT_CPP :=	light.cpp \
 				direct_light.cpp \
 				parallel_light.cpp
 LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_CPP))
+
 ## ===== RT file =====
 RT_FILE_DIR := /rt_file
 RT_FILE_CPP :=	rt_parser.cpp \
@@ -148,7 +163,6 @@ OBJF_CPP := vertex.cpp \
 		   face.cpp
 OBJF_SRC := $(addprefix $(OBJF_DIR)/, $(OBJF_CPP))
 
-
 # ===== Source files =====
 SRC_DIR := ./src
 SRC :=	$(MAIN_FILE) \
@@ -165,6 +179,7 @@ SRC :=	$(MAIN_FILE) \
 		$(OBJECT_SRC) \
 		$(CAMERA_SRC) \
 		$(SHAPE_SRC) \
+		$(BVH_SRC) \
 		$(LIGHT_SRC) \
 		$(RT_FILE_SRC) \
 		$(KERNEL_SRC) \

@@ -7,7 +7,7 @@ class Cylinder : public Shape
 private:
 public:
 	Cylinder();
-	~Cylinder();
+	virtual ~Cylinder();
 
 	bool build();
 };

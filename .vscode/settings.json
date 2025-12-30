@@ -6,4 +6,10 @@
 	"editor.detectIndentation": false,
 	"editor.tabSize": 4,
 	"workbench.editor.languageDetection": false,
+	"C_Cpp.default.includePath": [
+		"${workspaceRoot}/RT/include",
+		"${workspaceRoot}/RT/external/SDL/include",
+		"${workspaceRoot}/RT/external/SDL_ttf/include",
+		"${workspaceRoot}/RT/external/SDL_image/include"
+	]
 }

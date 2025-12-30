@@ -7,5 +7,5 @@ class ParallelLight : public Light
 private:
 public:
 	ParallelLight();
-	~ParallelLight();
+	virtual ~ParallelLight();
 };

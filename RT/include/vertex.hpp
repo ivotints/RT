@@ -12,7 +12,7 @@ public:
 	Vertex();
 	Vertex(float, float, float, float = NAN);
 	Vertex(const Vertex &);
-	~Vertex();
+	virtual ~Vertex();
 
 	Vertex &operator=(const Vertex &);
 

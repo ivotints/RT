@@ -29,7 +29,9 @@ inline void drawLine(SDL_Surface* p_surface, Vector4i p1, Vector4i p2, Uint32 co
 }
 
 Shape::Shape()
-{}
+{
+	this->setFlag(DIRTY_AABB);
+}
 
 Shape::~Shape()
 {}
@@ -123,7 +125,7 @@ void Shape::drawNormalss(SDL_Surface* p_surface) {
 	(void)p_surface;
 }
 
-void Shape::drawBVH(SDL_Surface* p_surface) {
+void Shape::drawAABB(SDL_Surface* p_surface) {
 	if (this->type == ObjectType::PLANE)
 		return;
 	(void)p_surface;

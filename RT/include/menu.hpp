@@ -51,7 +51,7 @@ public:
 
 	Menu();
 	Menu(Menu*, const std::string&, SDL_Renderer*, SDL_FRect, TTF_Font*, Uint8, bool (*)(void*) = nullptr, void* = nullptr);
-	~Menu();
+	virtual ~Menu();
 
 	SDL_Texture* createTextTexture(TTF_Font*, RGBA8&);
 	SDL_Texture* createTexture(SDL_Texture*, RGBA8&);

@@ -13,7 +13,7 @@ public:
 	VertexTexture();
 	VertexTexture(float, float = 0.f, float = 0.f);
 	VertexTexture(const VertexTexture &);
-	~VertexTexture();
+	virtual ~VertexTexture();
 
 	VertexTexture &operator=(const VertexTexture &);
 

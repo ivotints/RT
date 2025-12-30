@@ -10,6 +10,9 @@ FPSCamera::FPSCamera(glsl::vec3 startPos, float startYaw, float startPitch)
 	updateVectors();
 }
 
+FPSCamera::~FPSCamera()
+{}
+
 void FPSCamera::moveForward(float dt) {
 	basis.coord += forward * speed * dt;
 }

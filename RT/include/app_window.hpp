@@ -40,9 +40,9 @@ public:
 
 	AppWindow(const char* = "RT", Uint16 = AW_SHOW_INFO, Uint32 = SDL_WINDOW_RESIZABLE);
 	// AppWindow(const char* = "RT", Uint16 = AW_SHOW_BG, Uint32 = SDL_WINDOW_RESIZABLE );
-	~AppWindow();
+	virtual ~AppWindow();
 
-	void createProjectionTexture();
+	void createTextures();
 
 	bool init(World*);
 	

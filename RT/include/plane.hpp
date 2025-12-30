@@ -7,7 +7,7 @@ class Plane : public Shape
 private:
 public:
 	Plane();
-	~Plane();
+	virtual ~Plane();
 
 	bool build();
 };

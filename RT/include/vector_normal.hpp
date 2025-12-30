@@ -13,7 +13,7 @@ public:
 	VectorNormal();
 	VectorNormal(float, float, float);
 	VectorNormal(const VectorNormal &);
-	~VectorNormal();
+	virtual ~VectorNormal();
 
 	VectorNormal &operator=(const VectorNormal &);
 

@@ -13,7 +13,7 @@ enum LogLevel { DEBUG = 0, INFO = 1, WARNING = 3, ERROR = 4, CRITICAL = 5 };
 class Logger {
 public:
 	Logger() {}
-	~Logger() {}
+	virtual ~Logger() {}
 
 	// Logs a message with a given log level
 	static void log(LogLevel level, const string& message, const string& detail = "")

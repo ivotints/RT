@@ -19,7 +19,7 @@ public:
 	std::map<std::string, Material*> materials;
 
 	World();
-	~World();
+	virtual ~World();
 
 	void setFlag(Uint16);
 	void resetFlag(Uint16);

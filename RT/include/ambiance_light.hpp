@@ -7,5 +7,5 @@ class AmbianceLight : public Light
 private:
 public:
 	AmbianceLight();
-	~AmbianceLight();
+	virtual ~AmbianceLight();
 };

@@ -8,5 +8,5 @@ class Color
 private:
 public:
 	Color();
-	~Color();
+	virtual ~Color();
 };

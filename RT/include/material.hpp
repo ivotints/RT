@@ -153,5 +153,5 @@ public:
 	Texture* normalMap		= nullptr;
 
 	Material();
-	~Material();
+	virtual ~Material();
 };
