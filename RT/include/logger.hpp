@@ -16,7 +16,7 @@ public:
 	virtual ~Logger() {}
 
 	// Logs a message with a given log level
-	static void log(LogLevel level, const string& message, const string& detail = "")
+	static void log(LogLevel level, const string& message)
 	{
 		#ifdef LOG_LEVEL
 			if (level < static_cast<LogLevel>(LOG_LEVEL))
@@ -31,11 +31,37 @@ public:
 			// Create log entry
 			ostringstream logEntry;
 			logEntry << "[" << timestamp << "] "
-					<< levelToString(level) << ": " << message;
-			if (detail.empty())
-				logEntry << endl;
+					<< levelToString(level) << ": "
+					<< message
+					<< endl;
+
+			// Output to console
+			if (level < ERROR)
+				cout << logEntry.str();
 			else
-				logEntry << " - " << detail << endl;
+				cerr << logEntry.str();
+		#endif
+	}
+
+	template <typename T>
+	static void log(LogLevel level, const string& message, const T& detail)
+	{
+		#ifdef LOG_LEVEL
+			if (level < static_cast<LogLevel>(LOG_LEVEL))
+				return;
+			// Get current timestamp
+			time_t now = time(0);
+			tm* timeinfo = localtime(&now);
+			char timestamp[20];
+			strftime(timestamp, sizeof(timestamp),
+					"%Y-%m-%d %H:%M:%S", timeinfo);
+
+			// Create log entry
+			ostringstream logEntry;
+			logEntry << "[" << timestamp << "] "
+					<< levelToString(level) << ": "
+					<< message << " - "
+					<< detail << endl;
 
 			// Output to console
 			if (level < ERROR)

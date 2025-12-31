@@ -172,6 +172,7 @@ void AppWindow::drawObjects() {
 			Logger::log(DEBUG, "Shape transform");
 			(*it)->setTransform();
 			(*it)->Transform((*it)->transform, (*it)->vertices, (*it)->vertices_w);
+			(*it)->updateAABB();
 			Logger::log(DEBUG, "Camera transform");
 			(*it)->Transform(this->p_world->cameras[this->active_camera]->view_matrix, (*it)->vertices_w, (*it)->vertices_c);
 			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_matrix, (*it)->vertices_c, (*it)->vertices_pm);

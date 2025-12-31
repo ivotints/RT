@@ -23,10 +23,10 @@ public:
 	std::vector<glsl::vec4> vertices_c;		// eye vertex data
 	std::vector<glsl::vec4> vertices_pm;	// clip coordinates
 	std::vector<glsl::vec3> NDC;			// Normalized Device Coordinates (NDC)
-	std::vector<Vector4i> vertices_i;		// display coordinates
+	std::vector<VectorI4> vertices_i;		// display coordinates
 	AABB aabb;								// Box of BVH
 
-	std::vector<Vector3i> triangles_indices;
+	std::vector<VectorI3> triangles_indices;
 
 	std::vector<glsl::vec3> normals;
 	std::vector<glsl::vec3> tangents;
@@ -52,6 +52,6 @@ public:
 	void drawTriangles(SDL_Surface*, Uint32);
 	void drawBasis(SDL_Surface*);
 	void drawNormalss(SDL_Surface*);
-	void createAABB();
+	void updateAABB();
 	void drawAABB(SDL_Surface*);
 };

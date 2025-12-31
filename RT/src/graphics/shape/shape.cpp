@@ -1,14 +1,15 @@
 #include <cfloat>
 #include "shape.hpp"
 #include "app_window.hpp"
+#include "logger.hpp"
 
-inline void putPixel(SDL_Surface* p_surface, Vector4i p, Uint32 color) {
+inline void putPixel(SDL_Surface* p_surface, VectorI4 p, Uint32 color) {
 	if (p.x < 0 || p.y < 0 || p.x >= p_surface->w || p.y >= p_surface->h)// || p.z <= 0)
 		return; // Защита
 	((Uint32*)p_surface->pixels)[p.y * (p_surface->pitch / 4) + p.x] = color; // pitch в байтах, делим на 4 для RGBA8888
 }
 
-inline void drawLine(SDL_Surface* p_surface, Vector4i p1, Vector4i p2, Uint32 color) {
+inline void drawLine(SDL_Surface* p_surface, VectorI4 p1, VectorI4 p2, Uint32 color) {
 	if (p1.x < 0 || p1.y < 0 || p1.x >= p_surface->w || p1.y >= p_surface->h)// || p1.z <= 0)
 		return; // Защита
 
@@ -55,8 +56,8 @@ inline glsl::vec3 GetNDC (glsl::vec4& v) {
 	);
 };
 
-inline Vector4i getScreenCoords(glsl::vec3& ndc) {
-	return Vector4i(
+inline VectorI4 getScreenCoords(glsl::vec3& ndc) {
+	return VectorI4(
 		static_cast<int>(round((ndc.x + 1) * 0.5f * AppWindow::width)),
 		static_cast<int>(round((1 - ndc.y) * 0.5f * AppWindow::height)),
 		static_cast<int>(round(ndc.z > 0 ? 1 : -1)),
@@ -66,7 +67,8 @@ inline Vector4i getScreenCoords(glsl::vec3& ndc) {
 
 void Shape::Transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vertices, std::vector<glsl::vec4>& dst_vertices) {
 	if (this->type == ObjectType::PLANE ||
-		src_vertices.size() == 0)
+		src_vertices.empty())
+		// src_vertices.size() == 0)
 		return;
 	dst_vertices = src_vertices;
 	// #ifdef CUDACC
@@ -84,11 +86,11 @@ void Shape::Transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vert
 		for (; it2 != dst_vertices.end(); ++it2) {
 			this->NDC[idx] = GetNDC(*it2);
 			this->vertices_i[idx] = getScreenCoords(this->NDC[idx]);
-			std::cout << "World coord: " << this->vertices_w[idx];
-			std::cout << " View Matrix: " << this->vertices_c[idx];
-			std::cout << " Perspective Projection: " << *it2;
-			std::cout << " NDC: " << this->NDC[idx];
-			std::cout << " Screen coord: " << RED << this->vertices_i[idx].x << RESET << ", " << GRN << this->vertices_i[idx].y << RESET << std::endl;
+			// Logger::log(DEBUG, "World coord: ", this->vertices_w[idx]);
+			// Logger::log(DEBUG, "View Matrix: ", this->vertices_c[idx]);
+			// Logger::log(DEBUG, "Perspective Projection: ", *it2);
+			// Logger::log(DEBUG, "NDC: ", this->NDC[idx]);
+			// Logger::log(DEBUG, "Screen coord: ", this->vertices_i[idx]);
 			++idx;
 		}
 	}
@@ -97,7 +99,7 @@ void Shape::Transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vert
 void Shape::drawVertices(SDL_Surface* p_surface, Uint32 _color) {
 	if (this->type == ObjectType::PLANE)
 		return;
-	std::vector<Vector4i>::iterator it = this->vertices_i.begin();
+	std::vector<VectorI4>::iterator it = this->vertices_i.begin();
 	for (; it != this->vertices_i.end(); ++it)
 		putPixel(p_surface, *it, _color);
 }
@@ -105,7 +107,7 @@ void Shape::drawVertices(SDL_Surface* p_surface, Uint32 _color) {
 void Shape::drawTriangles(SDL_Surface* p_surface, Uint32 _color) {
 	if (this->type == ObjectType::PLANE)
 		return;
-	std::vector<Vector3i>::iterator it = this->triangles_indices.begin();
+	std::vector<VectorI3>::iterator it = this->triangles_indices.begin();
 	for (; it != this->triangles_indices.end(); ++it) {
 		drawLine(p_surface, this->vertices_i[(*it).x], this->vertices_i[(*it).y], _color);
 		drawLine(p_surface, this->vertices_i[(*it).y], this->vertices_i[(*it).z], _color);
@@ -124,6 +126,30 @@ void Shape::drawNormalss(SDL_Surface* p_surface) {
 		return;
 	(void)p_surface;
 }
+
+void Shape::updateAABB() {
+	if (vertices_w.empty())
+		return;
+
+	std::vector<glsl::vec4>::iterator it = this->vertices_w.begin();
+	glsl::vec4 min = *it;
+	min.w = 0.f;
+	glsl::vec4 max = min;
+
+	for (; it != this->vertices_w.end(); ++it) {
+		if (it->x < min.x) min.x = it->x;
+		if (it->y < min.y) min.y = it->y;
+		if (it->z < min.z) min.z = it->z;
+
+		if (it->x > max.x) max.x = it->x;
+		if (it->y > max.y) max.y = it->y;
+		if (it->z > max.z) max.z = it->z;
+	}
+
+	this->aabb.min = min;
+	this->aabb.max = max;
+}
+
 
 void Shape::drawAABB(SDL_Surface* p_surface) {
 	if (this->type == ObjectType::PLANE)
