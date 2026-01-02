@@ -71,5 +71,5 @@ void deleteMElements(T& map) {
 }
 
 // coords.cpp
-void transform(glsl::mat4&, std::vector<glsl::vec4>&, std::vector<glsl::vec4>&);
+void vec_vec4_transform(glsl::mat4&, std::vector<glsl::vec4>&, std::vector<glsl::vec4>&);
 void getScreenCoords(std::vector<glsl::vec4>&, std::vector<VectorI4>&);

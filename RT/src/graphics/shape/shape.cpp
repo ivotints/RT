@@ -1,53 +1,24 @@
-#include <cfloat>
 #include "shape.hpp"
 #include "app_window.hpp"
 #include "logger.hpp"
 #include "utils.hpp"
 
-inline void putPixel(SDL_Surface* p_surface, VectorI4 p, Uint32 color) {
-	if (p.x < 0 || p.y < 0 || p.x >= p_surface->w || p.y >= p_surface->h)// || p.z <= 0)
-		return; // Защита
-	((Uint32*)p_surface->pixels)[p.y * (p_surface->pitch / 4) + p.x] = color; // pitch в байтах, делим на 4 для RGBA8888
-}
-
-inline void drawLine(SDL_Surface* p_surface, VectorI4 p1, VectorI4 p2, Uint32 color) {
-	if (p1.x < 0 || p1.y < 0 || p1.x >= p_surface->w || p1.y >= p_surface->h)// || p1.z <= 0)
-		return; // Защита
-
-	if (p2.x < 0 || p2.y < 0 || p2.x >= p_surface->w || p2.y >= p_surface->h)// || p2.z <= 0)
-		return; // Защита
-
-	int dx =  std::abs(p2.x - p1.x), sx = p1.x < p2.x ? 1 : -1;
-	int dy = -std::abs(p2.y - p1.y), sy = p1.y < p2.y ? 1 : -1;
-	int err = dx + dy, e2;
-
-	while (true) {
-		putPixel(p_surface, p1, color);
-		if (p1.x == p2.x && p1.y == p2.y) break;
-		e2 = 2 * err;
-		if (e2 >= dy) { err += dy; p1.x += sx; }
-		if (e2 <= dx) { err += dx; p1.y += sy; }
-	}
-}
-
 Shape::Shape()
-{
-	this->setFlag(DIRTY_AABB);
-}
+{}
 
 Shape::~Shape()
 {}
 
-void Shape::setTransform()
-{
-	glsl::mat4& M = this->m_transform;
-    M[0] = glsl::vec4(basis.i, 0.f);       // right
-    M[1] = glsl::vec4(basis.j, 0.f);       // up
-    M[2] = glsl::vec4(basis.k, 0.f);       // forward
-    M[3] = glsl::vec4(basis.coord, 1.f);   // position
+// void Shape::setTransform()
+// {
+// 	glsl::mat4& M = this->m_transform;
+//     M[0] = glsl::vec4(basis.i, 0.f);       // right
+//     M[1] = glsl::vec4(basis.j, 0.f);       // up
+//     M[2] = glsl::vec4(basis.k, 0.f);       // forward
+//     M[3] = glsl::vec4(basis.coord, 1.f);   // position
 
-	Logger::log(DEBUG, "Transform Matrix", this->m_transform);
-}
+// 	Logger::log(DEBUG, "Transform Matrix", this->m_transform);
+// }
 
 // inline glsl::vec3 GetNDC (glsl::vec4& v) {
 // 	return glsl::vec3(
@@ -66,48 +37,51 @@ void Shape::setTransform()
 // 	);
 // };
 
-void Shape::Transform(glsl::mat4& m_transform_, std::vector<glsl::vec4>& src_vertices, std::vector<glsl::vec4>& dst_vertices) {
+void Shape::transform() {
 	if (this->type == ObjectType::PLANE ||
-		src_vertices.empty())
+		this->vertices.empty())
 		return;
 
-	transform(m_transform_, src_vertices, dst_vertices);
+	glsl::mat4 m4;
+    m4[0] = glsl::vec4(basis.i, 0.f);       // right
+    m4[1] = glsl::vec4(basis.j, 0.f);       // up
+    m4[2] = glsl::vec4(basis.k, 0.f);       // forward
+    m4[3] = glsl::vec4(basis.coord, 1.f);   // position
 
-	if (&dst_vertices == &this->vertices_pm) {
-		getScreenCoords(dst_vertices, this->vertices_i);
-	}
+	vec_vec4_transform(m4, this->vertices, this->vertices_w);
+	this->updateAABB();
 }
 
-void Shape::drawVertices(SDL_Surface* p_surface, Uint32 _color) {
-	if (this->type == ObjectType::PLANE)
-		return;
-	std::vector<VectorI4>::iterator it = this->vertices_i.begin();
-	for (; it != this->vertices_i.end(); ++it)
-		putPixel(p_surface, *it, _color);
-}
+// void Shape::drawVertices(SDL_Surface* p_surface, Uint32 _color) {
+// 	if (this->type == ObjectType::PLANE)
+// 		return;
+// 	std::vector<VectorI4>::iterator it = this->vertices_i.begin();
+// 	for (; it != this->vertices_i.end(); ++it)
+// 		putPixel(p_surface, *it, _color);
+// }
 
-void Shape::drawTriangles(SDL_Surface* p_surface, Uint32 _color) {
-	if (this->type == ObjectType::PLANE)
-		return;
-	std::vector<VectorI3>::iterator it = this->mesh.begin();
-	for (; it != this->mesh.end(); ++it) {
-		drawLine(p_surface, this->vertices_i[(*it).x], this->vertices_i[(*it).y], _color);
-		drawLine(p_surface, this->vertices_i[(*it).y], this->vertices_i[(*it).z], _color);
-		drawLine(p_surface, this->vertices_i[(*it).z], this->vertices_i[(*it).x], _color);
-	}
-}
+// void Shape::drawTriangles(SDL_Surface* p_surface, Uint32 _color) {
+// 	if (this->type == ObjectType::PLANE)
+// 		return;
+// 	std::vector<VectorI3>::iterator it = this->mesh.begin();
+// 	for (; it != this->mesh.end(); ++it) {
+// 		drawLine(p_surface, this->vertices_i[(*it).x], this->vertices_i[(*it).y], _color);
+// 		drawLine(p_surface, this->vertices_i[(*it).y], this->vertices_i[(*it).z], _color);
+// 		drawLine(p_surface, this->vertices_i[(*it).z], this->vertices_i[(*it).x], _color);
+// 	}
+// }
 
-void Shape::drawBasis(SDL_Surface* p_surface) {
-	if (this->type == ObjectType::PLANE)
-		return;
-	(void)p_surface;
-}
+// void Shape::drawBasis(SDL_Surface* p_surface) {
+// 	if (this->type == ObjectType::PLANE)
+// 		return;
+// 	(void)p_surface;
+// }
 
-void Shape::drawNormalss(SDL_Surface* p_surface) {
-	if (this->type == ObjectType::PLANE)
-		return;
-	(void)p_surface;
-}
+// void Shape::drawNormalss(SDL_Surface* p_surface) {
+// 	if (this->type == ObjectType::PLANE)
+// 		return;
+// 	(void)p_surface;
+// }
 
 void Shape::updateAABB() {
 	if (vertices_w.empty())
@@ -132,7 +106,6 @@ void Shape::updateAABB() {
 	this->aabb.max = max;
 	getAABBVertices(this->aabb, this->aabb.verteces_w);
 }
-
 
 // void Shape::drawAABB(SDL_Surface* p_surface) {
 // 	if (this->type == ObjectType::PLANE)

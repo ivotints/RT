@@ -49,16 +49,20 @@ UTILS_DIR := utils
 UTILS_CPP :=	string.cpp \
 				stringstream.cpp \
 				coords.cpp
+UTILS_CU :=		transfor_GPU.cu
 UTILS_SRC := $(addprefix $(UTILS_DIR)/, $(UTILS_CPP))
-
-# ===== Math =====
-MATH_DIR := math
-MATH_CPP :=
-MATH_CU  :=
-MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
 ifeq ($(HAVE_CUDA),1)
-	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
+	UTILS_SRC += $(addprefix $(SHAPE_DIR)/, $(UTILS_CU))
 endif
+
+# # ===== Math =====
+# MATH_DIR := math
+# MATH_CPP :=
+# MATH_CU  :=
+# MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
+# ifeq ($(HAVE_CUDA),1)
+# 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
+# endif
 
 # # ===== GLSL =====
 # GLSL_DIR := $(MATH_DIR)/GLSL
@@ -128,11 +132,6 @@ SHAPE_CPP :=	shape.cpp \
 				plane.cpp \
 				sphere.cpp \
 				cylinder.cpp
-SHAPE_CU :=		shape_GPU.cu
-SHAPE_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
-ifeq ($(HAVE_CUDA),1)
-	SHAPE_SRC += $(addprefix $(SHAPE_DIR)/, $(SHAPE_CU))
-endif
 
 ## ===== BVH =====
 BVH_DIR := $(GRATH_DIR)/bvh

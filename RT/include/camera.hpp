@@ -8,14 +8,15 @@ private:
 public:
 	glsl::vec3 forward;
 	float fovY;
-	glsl::mat4 perspective_matrix;
 	glsl::mat4 view_matrix;
+	glsl::mat4 perspective_matrix;
 
 	Camera();
 	virtual ~Camera();
 
 	void setViewMatrix(glsl::mat4&);
 	void setPerspectiveMatrix(glsl::mat4&);
+	void setMatrices();
 	// void Perspective(float, float = 1.f, float = 200.f);
 	// void Frustum(float, float, float, float, float, float);
 	virtual glsl::mat4 createViewMatrix() = 0;

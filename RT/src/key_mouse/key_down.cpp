@@ -11,7 +11,7 @@ void rigth(AppWindow& appWin, SDL_Event& e) {
 		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.k, ANGLE);
 	else
 		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, ANGLE);
-	appWin.getActiveShape()->setFlag(CHANGED);
+	appWin.getActiveShape()->transform();
 }
 
 void left(AppWindow& appWin, SDL_Event& e) {
@@ -23,7 +23,7 @@ void left(AppWindow& appWin, SDL_Event& e) {
 		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.k, -ANGLE);
 	else
 		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, -ANGLE);
-	appWin.getActiveShape()->setFlag(CHANGED);
+	appWin.getActiveShape()->transform();
 }
 
 void up(AppWindow& appWin, SDL_Event& e) {
@@ -35,7 +35,7 @@ void up(AppWindow& appWin, SDL_Event& e) {
 		;
 	else
 		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.i, ANGLE);
-	appWin.getActiveShape()->setFlag(CHANGED);
+	appWin.getActiveShape()->transform();
 }
 
 void down(AppWindow& appWin, SDL_Event& e) {
@@ -47,7 +47,7 @@ void down(AppWindow& appWin, SDL_Event& e) {
 		;
 	else
 		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.i, -ANGLE);
-	appWin.getActiveShape()->setFlag(CHANGED);
+	appWin.getActiveShape()->transform();
 }
 
 // Camera
@@ -61,7 +61,7 @@ void d(AppWindow& appWin, SDL_Event& e) {
 	else
 		appWin.getActiveCamera()->basis.coord.x -= STEP;
 		// appWin.getActiveCamera()->moveRight(appWin.dt);
-	appWin.getActiveCamera()->setFlag(CHANGED);
+		
 }
 
 void a(AppWindow& appWin, SDL_Event& e) {
@@ -74,7 +74,6 @@ void a(AppWindow& appWin, SDL_Event& e) {
 	else 
 		appWin.getActiveCamera()->basis.coord.x += STEP;
 		// appWin.getActiveCamera()->moveLeft(appWin.dt);
-	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
 void w(AppWindow& appWin, SDL_Event& e) {
@@ -87,7 +86,6 @@ void w(AppWindow& appWin, SDL_Event& e) {
 	else
 		appWin.getActiveCamera()->basis.coord.z += STEP;
 		// appWin.getActiveCamera()->moveForward(appWin.dt);
-	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
 void s(AppWindow& appWin, SDL_Event& e) {
@@ -100,7 +98,6 @@ void s(AppWindow& appWin, SDL_Event& e) {
 	else
 		appWin.getActiveCamera()->basis.coord.z -= STEP;
 		// appWin.getActiveCamera()->moveBackward(appWin.dt);
-	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
 void tab(AppWindow& appWin, SDL_Event& e) {
@@ -112,7 +109,6 @@ void tab(AppWindow& appWin, SDL_Event& e) {
 		appWin.setActiveShape(-1);
 	else
 		appWin.setActiveShape(1);
-	appWin.getActiveCamera()->setFlag(CHANGED);
 }
 
 void key_down_handler(AppWindow& appWin, SDL_Event& e) {

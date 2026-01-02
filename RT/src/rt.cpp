@@ -76,9 +76,9 @@ int main(int argc, char* argv[])
 
 	SDL_SetHint("SDL_FILE_DIALOG_BACKEND", "zenity");
 
-	Logger::log(INFO, "SDL MAJOR VERSION: ", SDL_MAJOR_VERSION);
-	Logger::log(INFO, "SDL MINOR VERSION: ", SDL_MINOR_VERSION);
-	Logger::log(INFO, "SDL MICRO VERSION: ", SDL_MICRO_VERSION);
+	Logger::log(INFO, "SDL MAJOR VERSION", SDL_MAJOR_VERSION);
+	Logger::log(INFO, "SDL MINOR VERSION", SDL_MINOR_VERSION);
+	Logger::log(INFO, "SDL MICRO VERSION", SDL_MICRO_VERSION);
 
 	AppWindow appWin;
 

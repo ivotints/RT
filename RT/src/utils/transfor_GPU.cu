@@ -1,6 +1,5 @@
 #include <cuda_runtime.h>
 #include "logger.hpp"
-#include "shape.hpp"
 
 __global__ void cuTransfom(glsl::mat4* d_transform, glsl::vec4* d_vertices, size_t n) {
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -9,7 +8,7 @@ __global__ void cuTransfom(glsl::mat4* d_transform, glsl::vec4* d_vertices, size
 	}
 }
 
-void Shape::cuTransfomLuncher(glsl::mat4* p_transform, std::vector<glsl::vec4>* p_vertices) {
+void cuTransfomLuncher(glsl::mat4* p_transform, std::vector<glsl::vec4>* p_vertices) {
 	// выделяем память на GPU
 	std::size_t size = p_vertices->size();
 	glsl::vec4* d_vertices;

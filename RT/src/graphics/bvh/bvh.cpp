@@ -48,9 +48,9 @@ BVHNode* buildMeshBVH(
         return ca < cb;
     });
 
-    size_t mid = firstTri + (count * .5f);
-    p_node->left  = buildMeshBVH(vertices, triangles, firstTri, mid, maxLeafTris);
-    p_node->right = buildMeshBVH(vertices, triangles, mid, end, maxLeafTris);
+    // size_t mid = firstTri + (count * .5f);
+    // p_node->left  = buildMeshBVH(vertices, triangles, firstTri, mid, maxLeafTris);
+    // p_node->right = buildMeshBVH(vertices, triangles, mid, end, maxLeafTris);
 
     return p_node;
 }
