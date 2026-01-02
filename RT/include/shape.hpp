@@ -6,14 +6,6 @@
 #include "vector_i.hpp"
 #include "bvh.hpp"
 
-/*
-1 = 8 trianles
-2 = 32 trianles
-3 = 128 trianles
-4 = 512 trianles
-5 = 2048 trianles
-*/
-
 class Shape: public Object
 {
 private:
@@ -22,11 +14,11 @@ public:
 	std::vector<glsl::vec4> vertices_w;		// vertex data after rotation, translation, scaling
 	std::vector<glsl::vec4> vertices_c;		// eye vertex data
 	std::vector<glsl::vec4> vertices_pm;	// clip coordinates
-	std::vector<glsl::vec3> NDC;			// Normalized Device Coordinates (NDC)
+	// std::vector<glsl::vec3> NDC;			// Normalized Device Coordinates (NDC)
 	std::vector<VectorI4> vertices_i;		// display coordinates
 	AABB aabb;								// Box of BVH
 
-	std::vector<VectorI3> triangles_indices;
+	std::vector<VectorI3> mesh;				// indeces of verteces of a triangle
 
 	std::vector<glsl::vec3> normals;
 	std::vector<glsl::vec3> tangents;
@@ -36,7 +28,7 @@ public:
 	std::string material_name;
 	Material* p_material = NULL;
 
-	glsl::mat4 transform;
+	glsl::mat4 m_transform;
 
 	Shape();
 	virtual ~Shape();
@@ -53,5 +45,5 @@ public:
 	void drawBasis(SDL_Surface*);
 	void drawNormalss(SDL_Surface*);
 	void updateAABB();
-	void drawAABB(SDL_Surface*);
+	// void drawAABB(SDL_Surface*);
 };

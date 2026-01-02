@@ -20,7 +20,7 @@ int main(int argc, char* argv[])
 	#ifdef CUDACC
 		printCUDAInfo();
 	#else
-		Logger::log(INFO, "🚧 No CUDA support");
+		Logger::log(INFO, "🚧\tNo CUDA support");
 	#endif
 
 	printSIMDInfo();
@@ -40,7 +40,7 @@ int main(int argc, char* argv[])
 			return EXIT_FAILURE;
 		}
 
-		if (world.shapes.size() == 0) {
+		if (world.shapes.size() == 0 && world.planes.size() == 0) {
 			Logger::log(WARNING, "No object detected");
 			return EXIT_FAILURE;
 		}
@@ -76,9 +76,9 @@ int main(int argc, char* argv[])
 
 	SDL_SetHint("SDL_FILE_DIALOG_BACKEND", "zenity");
 
-	// Logger::log(INFO, "SDL_MAJOR_VERSION: ", SDL_MAJOR_VERSION);
-	// Logger::log(INFO, "SDL_MINOR_VERSION: ", SDL_MINOR_VERSION);
-	// Logger::log(INFO, "SDL_MICRO_VERSION: ", SDL_MICRO_VERSION);
+	Logger::log(INFO, "SDL MAJOR VERSION: ", SDL_MAJOR_VERSION);
+	Logger::log(INFO, "SDL MINOR VERSION: ", SDL_MINOR_VERSION);
+	Logger::log(INFO, "SDL MICRO VERSION: ", SDL_MICRO_VERSION);
 
 	AppWindow appWin;
 
@@ -155,11 +155,6 @@ int main(int argc, char* argv[])
 	appWin.quit();
 	TTF_Quit();
 	SDL_Quit();
-
-	deleteVElements(world.cameras);
-	deleteVElements(world.lights);
-	deleteVElements(world.shapes);
-	deleteMElements(world.materials);
 
 	Logger::log(DEBUG, "EXIT");
 	return EXIT_SUCCESS;

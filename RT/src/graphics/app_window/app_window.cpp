@@ -1,6 +1,7 @@
 #include "logger.hpp"
 #include "graphics.hpp"
 #include "app_window.hpp"
+#include "utils.hpp"
 
 AppWindow::AppWindow(const char* _title, Uint16 _flags, Uint32 _sdl_window_flags)
 	: title(_title), flags(_flags), sdl_window_flags(_sdl_window_flags)
@@ -153,7 +154,10 @@ void AppWindow::quit() {
 }
 
 void AppWindow::drawObjects() {
-	if (!this->p_world->cameras.size() || !this->p_world->shapes.size() || !this->p_world->lights.size())
+	if (!this->p_world->cameras.size()
+		|| (!this->p_world->shapes.size()
+		&& !this->p_world->planes.size())
+		|| !this->p_world->lights.size())
 		return;
 
 	SDL_memset4(this->p_projection_surface->pixels, 0, this->p_projection_surface->w * this->p_projection_surface->h);	
@@ -171,12 +175,17 @@ void AppWindow::drawObjects() {
 		if ((*it)->isFlagSet(CHANGED)) {
 			Logger::log(DEBUG, "Shape transform");
 			(*it)->setTransform();
-			(*it)->Transform((*it)->transform, (*it)->vertices, (*it)->vertices_w);
+			(*it)->Transform((*it)->m_transform, (*it)->vertices, (*it)->vertices_w);
 			(*it)->updateAABB();
+			this->p_world->bvh.build(this->p_world->shapes);
 			Logger::log(DEBUG, "Camera transform");
 			(*it)->Transform(this->p_world->cameras[this->active_camera]->view_matrix, (*it)->vertices_w, (*it)->vertices_c);
 			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_matrix, (*it)->vertices_c, (*it)->vertices_pm);
 			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
+			this->p_world->bvh.transform(
+				this->p_world->cameras[this->active_camera]->view_matrix,
+				this->p_world->cameras[this->active_camera]->perspective_matrix
+			);
 			(*it)->resetFlag(CHANGED);
 		} else if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
 			Logger::log(DEBUG, "Camera transform");
@@ -184,6 +193,7 @@ void AppWindow::drawObjects() {
 			(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_matrix, (*it)->vertices_c, (*it)->vertices_pm);
 			(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
 		}
+
 		Uint32 color = SHAPE_COLOR;
 		if ((*it)->getPtr() == this->p_world->shapes[this->active_shape]->getPtr())
 			color = ACTIVE_SHAPE_COLOR;

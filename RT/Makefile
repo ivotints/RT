@@ -47,7 +47,8 @@ KEY_MOUSE_SRC := $(addprefix $(KEY_MOUSE_DIR)/, $(KEY_MOUSE_CPP))
 # ===== Utils =====
 UTILS_DIR := utils
 UTILS_CPP :=	string.cpp \
-				stringstream.cpp
+				stringstream.cpp \
+				coords.cpp
 UTILS_SRC := $(addprefix $(UTILS_DIR)/, $(UTILS_CPP))
 
 # ===== Math =====
@@ -246,7 +247,7 @@ CXX := g++ -std=c++17
 NVCC := nvcc
 
 # ===== Flags =====
-LOGLEVEL := -DLOG_LEVEL=0
+LOGLEVEL := -DLOG_LEVEL=1
 SIMD := -msse4.1
 # SIMD :=
 CXX_DEBUGINFO := -g

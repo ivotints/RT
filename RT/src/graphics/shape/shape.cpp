@@ -2,6 +2,7 @@
 #include "shape.hpp"
 #include "app_window.hpp"
 #include "logger.hpp"
+#include "utils.hpp"
 
 inline void putPixel(SDL_Surface* p_surface, VectorI4 p, Uint32 color) {
 	if (p.x < 0 || p.y < 0 || p.x >= p_surface->w || p.y >= p_surface->h)// || p.z <= 0)
@@ -39,60 +40,41 @@ Shape::~Shape()
 
 void Shape::setTransform()
 {
-	glsl::mat4& M = this->transform;
+	glsl::mat4& M = this->m_transform;
     M[0] = glsl::vec4(basis.i, 0.f);       // right
     M[1] = glsl::vec4(basis.j, 0.f);       // up
     M[2] = glsl::vec4(basis.k, 0.f);       // forward
     M[3] = glsl::vec4(basis.coord, 1.f);   // position
 
-	std::cout << "set Transform Matrix (" << this << "):" << std::endl << M;
+	Logger::log(DEBUG, "Transform Matrix", this->m_transform);
 }
 
-inline glsl::vec3 GetNDC (glsl::vec4& v) {
-	return glsl::vec3(
-		v.x / v.w,
-		v.y / v.w,
-		v.z
-	);
-};
+// inline glsl::vec3 GetNDC (glsl::vec4& v) {
+// 	return glsl::vec3(
+// 		v.x / v.w,
+// 		v.y / v.w,
+// 		v.z
+// 	);
+// };
 
-inline VectorI4 getScreenCoords(glsl::vec3& ndc) {
-	return VectorI4(
-		static_cast<int>(round((ndc.x + 1) * 0.5f * AppWindow::width)),
-		static_cast<int>(round((1 - ndc.y) * 0.5f * AppWindow::height)),
-		static_cast<int>(round(ndc.z > 0 ? 1 : -1)),
-		0
-	);
-};
+// inline VectorI4 getScreenCoords(glsl::vec3& ndc) {
+// 	return VectorI4(
+// 		static_cast<int>(round((ndc.x + 1) * 0.5f * AppWindow::width)),
+// 		static_cast<int>(round((1 - ndc.y) * 0.5f * AppWindow::height)),
+// 		static_cast<int>(round(ndc.z > 0 ? 1 : -1)),
+// 		0
+// 	);
+// };
 
-void Shape::Transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vertices, std::vector<glsl::vec4>& dst_vertices) {
+void Shape::Transform(glsl::mat4& m_transform_, std::vector<glsl::vec4>& src_vertices, std::vector<glsl::vec4>& dst_vertices) {
 	if (this->type == ObjectType::PLANE ||
 		src_vertices.empty())
-		// src_vertices.size() == 0)
 		return;
-	dst_vertices = src_vertices;
-	// #ifdef CUDACC
-	// 	this->cuTransfomLuncher(&m_transform, &dst_vertices);
-	// #else
-		std::vector<glsl::vec4>::iterator it1 = dst_vertices.begin();
-		for (; it1 != dst_vertices.end(); ++it1)
-			*it1 = m_transform * *it1;
-	// #endif
+
+	transform(m_transform_, src_vertices, dst_vertices);
+
 	if (&dst_vertices == &this->vertices_pm) {
-		this->NDC.resize(dst_vertices.size());
-		this->vertices_i.resize(dst_vertices.size());
-		std::size_t idx = 0;
-		std::vector<glsl::vec4>::iterator it2= dst_vertices.begin();
-		for (; it2 != dst_vertices.end(); ++it2) {
-			this->NDC[idx] = GetNDC(*it2);
-			this->vertices_i[idx] = getScreenCoords(this->NDC[idx]);
-			// Logger::log(DEBUG, "World coord: ", this->vertices_w[idx]);
-			// Logger::log(DEBUG, "View Matrix: ", this->vertices_c[idx]);
-			// Logger::log(DEBUG, "Perspective Projection: ", *it2);
-			// Logger::log(DEBUG, "NDC: ", this->NDC[idx]);
-			// Logger::log(DEBUG, "Screen coord: ", this->vertices_i[idx]);
-			++idx;
-		}
+		getScreenCoords(dst_vertices, this->vertices_i);
 	}
 }
 
@@ -107,8 +89,8 @@ void Shape::drawVertices(SDL_Surface* p_surface, Uint32 _color) {
 void Shape::drawTriangles(SDL_Surface* p_surface, Uint32 _color) {
 	if (this->type == ObjectType::PLANE)
 		return;
-	std::vector<VectorI3>::iterator it = this->triangles_indices.begin();
-	for (; it != this->triangles_indices.end(); ++it) {
+	std::vector<VectorI3>::iterator it = this->mesh.begin();
+	for (; it != this->mesh.end(); ++it) {
 		drawLine(p_surface, this->vertices_i[(*it).x], this->vertices_i[(*it).y], _color);
 		drawLine(p_surface, this->vertices_i[(*it).y], this->vertices_i[(*it).z], _color);
 		drawLine(p_surface, this->vertices_i[(*it).z], this->vertices_i[(*it).x], _color);
@@ -148,11 +130,12 @@ void Shape::updateAABB() {
 
 	this->aabb.min = min;
 	this->aabb.max = max;
+	getAABBVertices(this->aabb, this->aabb.verteces_w);
 }
 
 
-void Shape::drawAABB(SDL_Surface* p_surface) {
-	if (this->type == ObjectType::PLANE)
-		return;
-	(void)p_surface;
-}
+// void Shape::drawAABB(SDL_Surface* p_surface) {
+// 	if (this->type == ObjectType::PLANE)
+// 		return;
+// 	(void)p_surface;
+// }

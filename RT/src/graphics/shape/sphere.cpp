@@ -74,6 +74,6 @@ bool Sphere::build() {
 		tmp_indices.clear();
 	}
 
-	this->triangles_indices = _indices;
+	this->mesh = _indices;
 	return true;
 }

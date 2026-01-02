@@ -65,7 +65,7 @@ bool RT_Parser::createPlane(std::stringstream& line_s, RT_Parser& parser) {
 		return false;
 	}
 
-	parser.world.shapes.push_back(p_plane);
+	parser.world.planes.push_back(p_plane);
 	Logger::log(DEBUG, "Create plane (old) - OK");
 	return true;
 }
@@ -97,7 +97,7 @@ bool RT_Parser::createPlaneNew(std::stringstream& line_s, RT_Parser& parser) {
 		return false;
 	}
 
-	parser.world.shapes.push_back(p_plane);
+	parser.world.planes.push_back(p_plane);
 	Logger::log(DEBUG, "Create plane (new) - OK");
 	return true;
 }

@@ -7,6 +7,7 @@
 #include "light.hpp"
 #include "shape.hpp"
 #include "material.hpp"
+#include "bvh.hpp"
 
 class World
 {
@@ -16,7 +17,9 @@ public:
 	std::vector<Camera*> cameras;
 	std::vector<Light*> lights;
 	std::vector<Shape*> shapes;
+	std::vector<Shape*> planes;
 	std::map<std::string, Material*> materials;
+	BVH bvh;
 
 	World();
 	virtual ~World();

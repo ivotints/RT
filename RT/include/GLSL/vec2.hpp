@@ -12,7 +12,7 @@ namespace glsl {
 			float data[2];
 	   	};
 
-		CUDA_DEVICE inline static int length(){return 2;};
+		CUDA_DEVICE static int length(){return 2;};
 		// CUDA_DEVICE inline static int getMaxIndex(){return length() - 1;};
 
 		CUDA_DEVICE vec();

@@ -2,6 +2,8 @@
 
 #include <vector>
 #include <sstream>
+#include "GLSL/glsl.hpp"
+#include "vector_i.hpp"
 
 // string.cpp
 void space(std::string&);
@@ -49,3 +51,25 @@ bool getN_T(std::vector<T>& arr, int n, std::stringstream& line_s) {
 	arr.push_back(value);
 	return true;
 }
+
+template <typename T>
+void deleteVElements(T& vector) {
+	typename T::iterator it = vector.begin();
+	for (; it != vector.end(); ++it) {
+		delete *it;
+	}
+	vector.clear();
+}
+
+template <typename T>
+void deleteMElements(T& map) {
+	typename T::iterator it = map.begin();
+	for (; it != map.end(); ++it) {
+		delete it->second;
+	}
+	map.clear();
+}
+
+// coords.cpp
+void transform(glsl::mat4&, std::vector<glsl::vec4>&, std::vector<glsl::vec4>&);
+void getScreenCoords(std::vector<glsl::vec4>&, std::vector<VectorI4>&);

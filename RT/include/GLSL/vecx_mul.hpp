@@ -15,7 +15,7 @@ namespace glsl {
 		return vec3(dot(*this, m[0]), dot(*this, m[1]), dot(*this, m[2]));
 	};
 
-	CUDA_DEVICE vec4 vec4::operator*(const mat4& m) const {
-		return vec4(dot(*this, m[0]), dot(*this, m[1]), dot(*this, m[2]), dot(*this, m[3]));
+	CUDA_DEVICE vec4 vec4::operator*(const mat4& _m) const {
+		return vec4(dot(*this, _m[0]), dot(*this, _m[1]), dot(*this, _m[2]), dot(*this, _m[3]));
 	};
 };

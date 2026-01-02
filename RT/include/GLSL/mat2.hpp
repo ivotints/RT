@@ -11,7 +11,7 @@ namespace glsl {
 			float data[4];
 		};
 
-		CUDA_DEVICE inline static int length(){return 2;};
+		CUDA_DEVICE static int length(){return 2;};
 
 		CUDA_DEVICE mat() :
 			column{vec2(), vec2()}

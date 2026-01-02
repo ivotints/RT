@@ -11,7 +11,7 @@ namespace glsl {
 			float data[16];
 		};
 
-		CUDA_DEVICE inline static int length(){return 4;};
+		CUDA_DEVICE static int length(){return 4;};
 
 		CUDA_DEVICE mat() :
 			column{vec4(), vec4(), vec4(), vec4()}
@@ -82,7 +82,7 @@ namespace glsl {
 
 				// загружаем столбцы этой матрицы
 				for (int i = 0; i < 4; ++i)
-					_c[i] = _mm_load_ps((*this)[i]);
+					_c[i] = _mm_load_ps((*this)[i].data);
 
 				// подготавливаем скалярные множители
 				for (int i = 0; i < 4; ++i) {

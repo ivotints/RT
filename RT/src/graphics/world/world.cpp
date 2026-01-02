@@ -1,10 +1,17 @@
 #include "world.hpp"
+#include "utils.hpp"
 
 World::World()
 {}
 
 World::~World()
-{}
+{
+	deleteVElements(cameras);
+	deleteVElements(lights);
+	deleteVElements(shapes);
+	deleteVElements(planes);
+	deleteMElements(materials);
+}
 
 
 void World::setFlag(Uint16 flag) {
