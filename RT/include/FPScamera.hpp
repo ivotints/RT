@@ -29,8 +29,8 @@ public:
 	void rotate(float, float);
 
 	// Получение view-матрицы
-	glsl::mat4 createViewMatrix();
-	glsl::mat4 createPerspectiveMatrix(float, float = .1f, float = 100.f);
+	void setViewMatrix() override;
+	void setProjectionMatrix(float, float = .1f, float = 100.f) override;
 private:
 	glsl::vec3 right;
 	glsl::vec3 up;

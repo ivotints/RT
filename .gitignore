@@ -1,3 +1,5 @@
+*.deb
+
 .vscode-portable/**
 !.vscode-portable/
 !.vscode-portable/user-data/

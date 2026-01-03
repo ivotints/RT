@@ -1,13 +1,13 @@
 #include "utils.hpp"
 
-void vec_vec4_transform(glsl::mat4& m_transform, std::vector<glsl::vec4>& src_vertices, std::vector<glsl::vec4>& dst_vertices) {
+void vec_vec4_transform(glsl::mat4& transform_matrix, std::vector<glsl::vec4>& src_vertices, std::vector<glsl::vec4>& dst_vertices) {
 	if (src_vertices.size() == 0) return;
 
 	dst_vertices.clear();
 
 	std::vector<glsl::vec4>::iterator it = src_vertices.begin();
 	for (; it != src_vertices.end(); ++it)
-		dst_vertices.push_back(m_transform * *it);
+		dst_vertices.push_back(transform_matrix * *it);
 }
 
 inline VectorI4 getScreenCoords_(glsl::vec4& v, int width, int height) {

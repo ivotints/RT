@@ -12,13 +12,9 @@ private:
 public:
 	std::vector<glsl::vec4> vertices;		// origin vertex data
 	std::vector<glsl::vec4> vertices_w;		// vertex data after rotation, translation, scaling
-	// std::vector<glsl::vec4> vertices_c;		// eye vertex data
-	// std::vector<glsl::vec4> vertices_pm;	// clip coordinates
-	// std::vector<glsl::vec3> NDC;			// Normalized Device Coordinates (NDC)
-	// std::vector<VectorI4> vertices_i;		// display coordinates
-	AABB aabb;								// Box of BVH
-
 	std::vector<VectorI3> mesh;				// indeces of verteces of a triangle
+	std::vector<uint32_t> triIndices;		// Indeces of triangles for BLAS
+	BVHNode* blas;							// Bottom-Level BVH
 
 	std::vector<glsl::vec3> normals;
 	std::vector<glsl::vec3> tangents;
@@ -28,12 +24,12 @@ public:
 	std::string material_name;
 	Material* p_material = NULL;
 
-	glsl::mat4 m_transform;
-
 	Shape();
 	virtual ~Shape();
 
 	virtual bool build() = 0;
+	void createBLAS();
+	void deleteNode(BVHNode*);
 	// virtual bool refresh_normals() = 0;
 	// void setTransform();
 
@@ -43,6 +39,6 @@ public:
 	// void drawTriangles(SDL_Surface*, Uint32);
 	// void drawBasis(SDL_Surface*);
 	// void drawNormalss(SDL_Surface*);
-	void updateAABB();
+	// void updateAABB();
 	// void drawAABB(SDL_Surface*);
 };

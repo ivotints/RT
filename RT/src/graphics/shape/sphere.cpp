@@ -75,5 +75,6 @@ bool Sphere::build() {
 	}
 
 	this->mesh = _indices;
+	this->transform();
 	return true;
 }

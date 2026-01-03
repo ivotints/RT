@@ -8,12 +8,14 @@ RESET  := \033[0m
 # ===== Default target =====
 .DEFAULT_GOAL := all
 
+# For now, I’ve decided to give up on using CUDA — the graphics card is old :(
 # ===== Detect CUDA =====
-ifeq ($(shell which nvcc 2>/dev/null),)
-	HAVE_CUDA := 0
-else
-	HAVE_CUDA := 1
-endif
+# ifeq ($(shell which nvcc 2>/dev/null),)
+# 	HAVE_CUDA := 0
+# else
+# 	HAVE_CUDA := 1
+# endif
+HAVE_CUDA := 0
 
 # ===== Main file =====
 MAIN_FILE := rt.cpp
@@ -54,34 +56,6 @@ UTILS_SRC := $(addprefix $(UTILS_DIR)/, $(UTILS_CPP))
 ifeq ($(HAVE_CUDA),1)
 	UTILS_SRC += $(addprefix $(SHAPE_DIR)/, $(UTILS_CU))
 endif
-
-# # ===== Math =====
-# MATH_DIR := math
-# MATH_CPP :=
-# MATH_CU  :=
-# MATH_SRC := $(addprefix $(MATH_DIR)/, $(MATH_CPP))
-# ifeq ($(HAVE_CUDA),1)
-# 	MATH_SRC += $(addprefix $(MATH_DIR)/, $(MATH_CU))
-# endif
-
-# # ===== GLSL =====
-# GLSL_DIR := $(MATH_DIR)/GLSL
-# GLSL_CPP := 
-# # 			vec2.cpp \
-# # 			vec3.cpp \
-# # 			vec4.cpp \
-# #  			mat2.cpp \
-# #  			mat3.cpp \
-# #  			mat4.cpp \
-# # 			matrix.cpp \
-# #  			angle.cpp \
-# #  			geometric.cpp \
-# # 			quaternion.cpp
-# GLSL_CU  := 
-# GLSL_SRC := $(addprefix $(GLSL_DIR)/, $(GLSL_CPP))
-# ifeq ($(HAVE_CUDA),1)
-# 	GLSL_SRC += $(addprefix $(GLSL_DIR)/, $(GLSL_CU))
-# endif
 
 # ===== Graphics =====
 GRATH_DIR := graphics
@@ -132,6 +106,7 @@ SHAPE_CPP :=	shape.cpp \
 				plane.cpp \
 				sphere.cpp \
 				cylinder.cpp
+SHAPE_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
 
 ## ===== BVH =====
 BVH_DIR := $(GRATH_DIR)/bvh

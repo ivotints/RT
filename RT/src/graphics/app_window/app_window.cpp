@@ -191,9 +191,9 @@ void AppWindow::drawObjects() {
 		// 	(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
 		// }
 
-		Uint32 color = SHAPE_COLOR;
-		if ((*it)->getPtr() == this->p_world->shapes[this->active_shape]->getPtr())
-			color = ACTIVE_SHAPE_COLOR;
+		// Uint32 color = SHAPE_COLOR;
+		// if ((*it)->getPtr() == this->p_world->shapes[this->active_shape]->getPtr())
+		// 	color = ACTIVE_SHAPE_COLOR;
 		// if ((*it)->isFlagSet(DRAW_TRIANGLE))
 		// 	drawTriangles(this->p_projection_surface, color);
 		// else if ((*it)->isFlagSet(DRAW_VERTEX))

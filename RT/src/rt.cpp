@@ -109,7 +109,7 @@ int main(int argc, char* argv[])
 				break;
 			case SDL_EVENT_WINDOW_RESIZED:
 					appWin.createTextures();
-					appWin.getActiveCamera()->setFlag(CHANGED);
+					// appWin.getActiveCamera()->setFlag(CHANGED);
 				break;
 			case SDL_EVENT_KEY_UP:
 					key_up_handler(appWin, e);
@@ -134,6 +134,7 @@ int main(int argc, char* argv[])
 		if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))
 			SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
 		
+		world.bvh.build(world.shapes);
 		appWin.drawObjects();
 		appWin.drawInfo();
 

@@ -1,7 +1,7 @@
 #include "FPScamera.hpp"
 
 FPSCamera::FPSCamera(glsl::vec3 startPos, float startYaw, float startPitch)
-	: yaw(startYaw),
+	:	yaw(startYaw),
 		pitch(startPitch),
 		speed(25.f),
 		sensitivity(.1f)
@@ -43,35 +43,28 @@ void FPSCamera::rotate(float dx, float dy)
 }
 
 // Получение view-матрицы
-glsl::mat4 FPSCamera::createViewMatrix()
+void FPSCamera::setViewMatrix()
 {
 	glsl::vec3 f = normalize(forward);
 	glsl::vec3 r = normalize(cross(f, glsl::vec3(0,1,0)));
 	glsl::vec3 u = cross(r, f);
 
-	glsl::mat4 view = glsl::mat4(0);
-	view[0] = glsl::vec4( r, 0 );
-	view[1] = glsl::vec4( u, 0 );
-	view[2] = glsl::vec4( -f, 0 );
-	view[3] = glsl::vec4( -glsl::dot(r,basis.coord), -glsl::dot(u,basis.coord), glsl::dot(f,basis.coord), 1 );
-
-	return view;
+	this->view_matrix[0] = glsl::vec4( r, 0 );
+	this->view_matrix[1] = glsl::vec4( u, 0 );
+	this->view_matrix[2] = glsl::vec4( -f, 0 );
+	this->view_matrix[3] = glsl::vec4( -glsl::dot(r,basis.coord), -glsl::dot(u,basis.coord), glsl::dot(f,basis.coord), 1 );
 }
 
-glsl::mat4 FPSCamera::createPerspectiveMatrix(float aspect, float znear, float zfar)
+void FPSCamera::setProjectionMatrix(float aspect, float znear, float zfar)
 {
-	glsl::mat4 M;
-	M = glsl::mat4(0.f);
-
 	float t = tan(glsl::radians(this->fovY) * .5f);
 
-	M[0][0] = 1.f / (aspect * t);
-	M[1][1] = 1.f / t;
-	M[2][2] = -(zfar + znear) / (zfar - znear);
-	M[2][3] = -1.f;
-	M[3][2] = -(2.f * zfar * znear) / (zfar - znear);
-
-	return M;
+	this->projection_matrix = glsl::mat4(0.f);
+	this->projection_matrix[0][0] = 1.f / (aspect * t);
+	this->projection_matrix[1][1] = 1.f / t;
+	this->projection_matrix[2][2] = -(zfar + znear) / (zfar - znear);
+	this->projection_matrix[2][3] = -1.f;
+	this->projection_matrix[3][2] = -(2.f * zfar * znear) / (zfar - znear);
 }
 
 void FPSCamera::updateVectors()
