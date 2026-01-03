@@ -53,6 +53,8 @@ void FPSCamera::setViewMatrix()
 	this->view_matrix[1] = glsl::vec4( u, 0 );
 	this->view_matrix[2] = glsl::vec4( -f, 0 );
 	this->view_matrix[3] = glsl::vec4( -glsl::dot(r,basis.coord), -glsl::dot(u,basis.coord), glsl::dot(f,basis.coord), 1 );
+
+	this->setMatrix();
 }
 
 void FPSCamera::setProjectionMatrix(float aspect, float znear, float zfar)
@@ -65,6 +67,8 @@ void FPSCamera::setProjectionMatrix(float aspect, float znear, float zfar)
 	this->projection_matrix[2][2] = -(zfar + znear) / (zfar - znear);
 	this->projection_matrix[2][3] = -1.f;
 	this->projection_matrix[3][2] = -(2.f * zfar * znear) / (zfar - znear);
+
+	this->setMatrix();
 }
 
 void FPSCamera::updateVectors()

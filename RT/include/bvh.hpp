@@ -2,48 +2,11 @@
 
 #include <vector>
 #include <cstdint>
-#include "GLSL/glsl.hpp"
+#include "aabb.hpp"
+#include "frustrum.hpp"
 #include "vector_i.hpp"
 
 class Shape;
-
-struct AABB {
-	glsl::vec4 min;
-	glsl::vec4 max;
-	std::vector<glsl::vec4> verteces_w;
-	// std::vector<glsl::vec4> verteces_c;
-	// std::vector<glsl::vec4> verteces_pm;
-	// std::vector<VectorI4> verteces_i;
-
-	AABB() {}
-
-	AABB(const glsl::vec4& mi, const glsl::vec4& ma)
-		: min(mi), max(ma) {}
-
-	void reset() {
-		min = glsl::vec4( FLT_MAX,  FLT_MAX,  FLT_MAX, 1.0f);
-		max = glsl::vec4(-FLT_MAX, -FLT_MAX, -FLT_MAX, 1.0f);
-	}
-
-	glsl::vec4 center() const {
-		return (min + max) * 0.5f;
-	}
-
-	glsl::vec4 size() const {
-		return max - min;
-	}
-
-	void expand(const AABB& other) {
-		min = min.min(other.min);
-		max = max.max(other.max);
-	}
-
-	// Расширение AABB одной вершиной
-	void expand(const glsl::vec4& v) {
-		min = min.min(v);
-		max = max.max(v);
-	}
-};
 
 struct BVHLeaf {
 	virtual ~BVHLeaf() {}
@@ -93,6 +56,8 @@ const int edges[12][2] = {
 	{4,5},{5,6},{6,7},{7,4}, // верхняя грань
 	{0,4},{1,5},{2,6},{3,7}  // вертикальные рёбра
 };
+
+void traverseTLAS(const BVHNode*, const Frustum&);
 
 class BVH
 {

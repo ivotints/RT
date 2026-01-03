@@ -109,7 +109,7 @@ int main(int argc, char* argv[])
 				break;
 			case SDL_EVENT_WINDOW_RESIZED:
 					appWin.createTextures();
-					// appWin.getActiveCamera()->setFlag(CHANGED);
+					appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
 				break;
 			case SDL_EVENT_KEY_UP:
 					key_up_handler(appWin, e);

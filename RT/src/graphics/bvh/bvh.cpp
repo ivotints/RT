@@ -1,5 +1,6 @@
 #include <algorithm>
 #include "bvh.hpp"
+#include "camera.hpp"
 #include "shape.hpp"
 #include "utils.hpp"
 
@@ -61,6 +62,49 @@ void refitTLAS(BVHNode* p_node) {
     p_node->aabb.reset();
     if (p_node->left)  p_node->aabb.expand(p_node->left->aabb);
     if (p_node->right) p_node->aabb.expand(p_node->right->aabb);
+}
+
+void traverseBLAS(Shape* p_shape, const BVHNode* p_node, const Frustum& frustum) {
+	FrustumResult result = frustum.intersects(p_node->aabb);
+
+	switch (result)
+	{
+		case FrustumResult::OUTSIDE:
+			return;
+		case FrustumResult::INSIDE:
+		case FrustumResult::PARTIAL:
+			if (p_node->leaf) {
+				// process(p_shape, static_cast<MeshLeaf*>(p_node->leaf)->start, static_cast<MeshLeaf*>(p_node->leaf)->count); // draw / RT
+				Logger::log(INFO, "process(p_shape, static_cast<MeshLeaf*>(p_node->leaf)->start, static_cast<MeshLeaf*>(p_node->leaf)->count);");
+				return;
+			}
+			break;
+		default:
+			break;
+	}
+
+	// PARTIAL или INSIDE → идём к детям
+	traverseBLAS(p_shape, p_node->left, frustum);
+	traverseBLAS(p_shape, p_node->right, frustum);
+}
+
+void traverseTLAS(const BVHNode* p_node, const Frustum& frustum) {
+	FrustumResult result = frustum.intersects(p_node->aabb);
+
+	if (result == FrustumResult::OUTSIDE) return;
+
+	if (p_node->leaf) {
+		if (result == FrustumResult::INSIDE) {
+			// process(static_cast<ObjectLeaf*>(p_node->leaf)->shape); // draw / RT
+			Logger::log(INFO, "process(static_cast<ObjectLeaf*>(p_node->leaf)->shape);");
+		} else { // PARTIAL
+			traverseBLAS(static_cast<ObjectLeaf*>(p_node->leaf)->shape, static_cast<ObjectLeaf*>(p_node->leaf)->shape->blas, frustum);
+		}
+		return;
+	}
+	// PARTIAL или INSIDE → идём к детям
+	traverseTLAS(p_node->left, frustum);
+	traverseTLAS(p_node->right, frustum);
 }
 
 BVH::BVH() {

@@ -160,46 +160,12 @@ void AppWindow::drawObjects() {
 
 	SDL_memset4(this->p_projection_surface->pixels, 0, this->p_projection_surface->w * this->p_projection_surface->h);	
 
-	// if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
-	// 	Logger::log(DEBUG, "Camera changed");
-	// 	glsl::mat4 M = this->p_world->cameras[this->active_camera]->createViewMatrix();
-	// 	this->p_world->cameras[this->active_camera]->setViewMatrix(M);
-	// 	M = this->p_world->cameras[this->active_camera]->createPerspectiveMatrix(static_cast<float>(this->width) / this->height);
-	// 	this->p_world->cameras[this->active_camera]->setPerspectiveMatrix(M);
+	traverseTLAS(this->p_world->bvh.tlas, getActiveCamera()->frustum);
+
+	// std::vector<Shape*>::iterator it = this->p_world->shapes.begin();
+	// for (; it != this->p_world->shapes.end(); ++it) {
+
 	// }
-
-	std::vector<Shape*>::iterator it = this->p_world->shapes.begin();
-	for (; it != this->p_world->shapes.end(); ++it) {
-		// if ((*it)->isFlagSet(DIRTY)) {
-		// 	Logger::log(DEBUG, "Shape transform");
-		// 	(*it)->transform();
-		// 	(*it)->updateAABB();
-		// 	this->p_world->bvh.build(this->p_world->shapes);
-		// 	Logger::log(DEBUG, "Camera transform");
-		// 	(*it)->Transform(this->p_world->cameras[this->active_camera]->view_matrix, (*it)->vertices_w, (*it)->vertices_c);
-		// 	(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_matrix, (*it)->vertices_c, (*it)->vertices_pm);
-		// 	(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
-		// 	this->p_world->bvh.transform(
-		// 		this->p_world->cameras[this->active_camera]->view_matrix,
-		// 		this->p_world->cameras[this->active_camera]->perspective_matrix
-		// 	);
-		// 	(*it)->resetFlag(CHANGED);
-		// } else if (this->p_world->cameras[this->active_camera]->isFlagSet(CHANGED)) {
-		// 	Logger::log(DEBUG, "Camera transform");
-		// 	(*it)->Transform(this->p_world->cameras[this->active_camera]->view_matrix, (*it)->vertices_w, (*it)->vertices_c);
-		// 	(*it)->Transform(this->p_world->cameras[this->active_camera]->perspective_matrix, (*it)->vertices_c, (*it)->vertices_pm);
-		// 	(*it)->Basis2CameraSpace(this->p_world->cameras[this->active_camera]->view_matrix);
-		// }
-
-		// Uint32 color = SHAPE_COLOR;
-		// if ((*it)->getPtr() == this->p_world->shapes[this->active_shape]->getPtr())
-		// 	color = ACTIVE_SHAPE_COLOR;
-		// if ((*it)->isFlagSet(DRAW_TRIANGLE))
-		// 	drawTriangles(this->p_projection_surface, color);
-		// else if ((*it)->isFlagSet(DRAW_VERTEX))
-		// 	drawVertices(this->p_projection_surface, color);
-	}
-	// this->p_world->cameras[this->active_camera]->resetFlag(CHANGED);
 
 	SDL_UpdateTexture(this->p_projection_texture, nullptr, this->p_projection_surface->pixels, this->p_projection_surface->pitch);
 }

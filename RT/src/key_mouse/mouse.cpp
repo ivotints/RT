@@ -51,5 +51,5 @@ void mouse_wheel(AppWindow& appWin, SDL_Event& e) {
 	else
 		appWin.getActiveCamera()->fovY = new_angle;
 	std::cout << "fovY: " << new_angle << std::endl;
-	// appWin.getActiveCamera()->setFlag(CHANGED);
+	appWin.getActiveCamera()->setViewMatrix();
 }

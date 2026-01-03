@@ -139,32 +139,3 @@ void Shape::createBLAS() {
 		this->mesh.size()
 	);
 }
-
-// void Shape::updateAABB() {
-// 	if (vertices_w.empty())
-// 		return;
-
-// 	std::vector<glsl::vec4>::iterator it = this->vertices_w.begin();
-// 	glsl::vec4 min = *it;
-// 	min.w = 0.f;
-// 	glsl::vec4 max = min;
-
-// 	for (; it != this->vertices_w.end(); ++it) {
-// 		min = min.min(*it);
-// 		max = max.max(*it);
-// 	}
-
-// 	this->aabb.min = min;
-// 	this->aabb.max = max;
-// 	getAABBVertices(this->aabb, this->aabb.verteces_w);
-// }
-
-// void Shape::deleteNode(BVHNode* p_node) {
-// 	if (!p_node) return;
-
-// 	this->deleteNode(p_node->left);
-// 	this->deleteNode(p_node->right);
-
-// 	delete p_node->leaf;
-// 	delete p_node;
-// }
