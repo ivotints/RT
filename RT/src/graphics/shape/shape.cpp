@@ -96,7 +96,7 @@ Shape::Shape()
 
 Shape::~Shape()
 {
-	this->deleteNode(this->blas);
+	BVH::deleteNode(this->blas);
 }
 
 void Shape::transform() {
@@ -124,7 +124,7 @@ void Shape::transform() {
 
 void Shape::createBLAS() {
 	if (this->blas)
-		this->deleteNode(this->blas);
+		BVH::deleteNode(this->blas);
 
 	this->triIndices.clear();
 	this->triIndices.resize(this->mesh.size());
@@ -159,12 +159,12 @@ void Shape::createBLAS() {
 // 	getAABBVertices(this->aabb, this->aabb.verteces_w);
 // }
 
-void Shape::deleteNode(BVHNode* p_node) {
-	if (!p_node) return;
+// void Shape::deleteNode(BVHNode* p_node) {
+// 	if (!p_node) return;
 
-	this->deleteNode(p_node->left);
-	this->deleteNode(p_node->right);
+// 	this->deleteNode(p_node->left);
+// 	this->deleteNode(p_node->right);
 
-	delete p_node->leaf;
-	delete p_node;
-}
+// 	delete p_node->leaf;
+// 	delete p_node;
+// }

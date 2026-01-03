@@ -64,30 +64,23 @@ void refitTLAS(BVHNode* p_node) {
 }
 
 BVH::BVH() {
-	this->root = nullptr;
+	this->tlas = nullptr;
 }
 
 BVH::~BVH() {
-	this->deleteNode(this->root);
+	this->deleteNode(this->tlas);
 }
 
 void BVH::build(std::vector<Shape*>& shapes) {
-	if (this->root) this->deleteNode(this->root);
-	this->root = buildBVH(shapes, 0, shapes.size());
+	if (this->tlas) this->deleteNode(this->tlas);
+	this->tlas = buildBVH(shapes, 0, shapes.size());
 }
 
 void BVH::refit() {
-	if (this->root) return;
+	if (this->tlas) return;
 	
-	refitTLAS(this->root);
+	refitTLAS(this->tlas);
 }
-
-// void BVH::transform(glsl::mat4& view_matrix, glsl::mat4& perspective_matrix) {
-// 	if (!this->root) return;
-	
-// 	(void)view_matrix;
-// 	(void)perspective_matrix;
-// }
 
 void BVH::deleteNode(BVHNode* p_node) {
 	if (!p_node) return;
@@ -121,12 +114,12 @@ void drawBVH_recursion(const BVHNode* p_node, int depth = 0, int maxDepth = 10) 
 }
 
 void BVH::drawDebug() const {
-	if (!this->root) return;
+	if (!this->tlas) return;
 	// if (depth > maxDepth) return;
 
 	// Получаем вершины
 	std::vector<glsl::vec4> verts;
-	getAABBVertices(this->root->aabb, verts);
+	getAABBVertices(this->tlas->aabb, verts);
 
 	// Цвет по глубине (от синего к красному)
 	// float t = float(depth) / float(maxDepth);

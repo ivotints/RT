@@ -97,7 +97,7 @@ const int edges[12][2] = {
 class BVH
 {
 public:
-	BVHNode* root;
+	BVHNode* tlas = nullptr; // Top Level Acceleration Structure (BVH)
 
 	BVH();
 	virtual ~BVH();
@@ -106,7 +106,7 @@ public:
 	// void transform(glsl::mat4&, glsl::mat4&);
 	void refit();
 	void drawDebug() const;
+	static void deleteNode(BVHNode*);
 
 private:
-	void deleteNode(BVHNode*);
 };

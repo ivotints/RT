@@ -14,7 +14,7 @@ public:
 	std::vector<glsl::vec4> vertices_w;		// vertex data after rotation, translation, scaling
 	std::vector<VectorI3> mesh;				// indeces of verteces of a triangle
 	std::vector<uint32_t> triIndices;		// Indeces of triangles for BLAS
-	BVHNode* blas;							// Bottom-Level BVH
+	BVHNode* blas = nullptr;				// Bottom Level Acceleration Structure (BVH)
 
 	std::vector<glsl::vec3> normals;
 	std::vector<glsl::vec3> tangents;
@@ -29,7 +29,7 @@ public:
 
 	virtual bool build() = 0;
 	void createBLAS();
-	void deleteNode(BVHNode*);
+	// void deleteNode(BVHNode*);
 	// virtual bool refresh_normals() = 0;
 	// void setTransform();
 
