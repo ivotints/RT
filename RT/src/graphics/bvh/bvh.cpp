@@ -75,7 +75,7 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, const Frustum& frustum)
 		case FrustumResult::PARTIAL:
 			if (p_node->leaf) {
 				// process(p_shape, static_cast<MeshLeaf*>(p_node->leaf)->start, static_cast<MeshLeaf*>(p_node->leaf)->count); // draw / RT
-				Logger::log(INFO, "process(p_shape, static_cast<MeshLeaf*>(p_node->leaf)->start, static_cast<MeshLeaf*>(p_node->leaf)->count);");
+				// Logger::log(INFO, "process(p_shape, static_cast<MeshLeaf*>(p_node->leaf)->start, static_cast<MeshLeaf*>(p_node->leaf)->count);");
 				return;
 			}
 			break;
@@ -96,9 +96,11 @@ void traverseTLAS(const BVHNode* p_node, const Frustum& frustum) {
 	if (p_node->leaf) {
 		if (result == FrustumResult::INSIDE) {
 			// process(static_cast<ObjectLeaf*>(p_node->leaf)->shape); // draw / RT
-			Logger::log(INFO, "process(static_cast<ObjectLeaf*>(p_node->leaf)->shape);");
+			// Logger::log(INFO, "process(static_cast<ObjectLeaf*>(p_node->leaf)->shape);");
+			;
 		} else { // PARTIAL
 			traverseBLAS(static_cast<ObjectLeaf*>(p_node->leaf)->shape, static_cast<ObjectLeaf*>(p_node->leaf)->shape->blas, frustum);
+			;
 		}
 		return;
 	}

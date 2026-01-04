@@ -3,6 +3,7 @@
 #include "main_menu.hpp"
 #include "world.hpp"
 #include "information.hpp"
+#include "rt_renderer.hpp"
 
 #define AW_SHOW_BG 0x0001
 #define AW_SHOW_INFO 0x0002
@@ -32,9 +33,10 @@ public:
 
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;
+	RT_Renderer* p_rt_renderer = nullptr;
 	SDL_Texture* p_background_texture = nullptr;
 	SDL_Texture* p_projection_texture = nullptr;
-	SDL_Surface* p_projection_surface = nullptr;
+	// SDL_Surface* p_projection_surface = nullptr;
 	MainMenu* p_main_menu = nullptr;
 	World* p_world = nullptr;
 

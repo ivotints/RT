@@ -9,33 +9,41 @@ AppWindow::AppWindow(const char* _title, Uint16 _flags, Uint32 _sdl_window_flags
 {}
 
 AppWindow::~AppWindow()
-{}
+{
+
+}
 
 bool AppWindow::init(World* _p_world) {
-	this->p_world = _p_world;
+	p_world = _p_world;
 
 	Logger::log(DEBUG, "SDL create window and renderer");
-	if (!SDL_CreateWindowAndRenderer(this->title, this->width, this->height, this->sdl_window_flags, &this->p_window, &this->p_renderer)) {
-		Logger::log(ERROR, "SDL reate window", SDL_GetError());
+	if (!SDL_CreateWindowAndRenderer(title, width, height, sdl_window_flags, &p_window, &p_renderer)) {
+		Logger::log(ERROR, "SDL create window", SDL_GetError());
 		return false;
 	}
 	Logger::log(DEBUG, "SDL create window and renderer - OK");
 	
+	p_rt_renderer = new RT_Renderer(p_renderer);
+	if (!p_rt_renderer->isValid()) {
+		Logger::log(ERROR, "Failed to create RT_Renderer");
+		return false;
+	}
+
 	p_main_menu = new MainMenu(this);
-	this->p_main_menu->init();
+	p_main_menu->init();
 	
 	SDL_Surface* p_surface = IMG_Load(BACKGROUND_IMG);
 	if (!p_surface) {
 		Logger::log(ERROR, "Unable to load backgroud image", SDL_GetError());
 	} else{
 		Logger::log(DEBUG, "Load backgroud image", BACKGROUND_IMG);
-		this->p_background_texture = SDL_CreateTextureFromSurface(this->p_renderer, p_surface);
+		p_background_texture = SDL_CreateTextureFromSurface(p_renderer, p_surface);
 		SDL_DestroySurface(p_surface); // surface больше не нужна
-		SDL_SetTextureBlendMode(this->p_background_texture, SDL_BLENDMODE_NONE);
+		SDL_SetTextureBlendMode(p_background_texture, SDL_BLENDMODE_NONE);
 	}
-	this->createTextures();
-	this->p_info = new Information;
-	if (!this->p_info || !this->p_info->init(this->p_renderer)) {
+	createTextures();
+	p_info = new Information;
+	if (!p_info || !p_info->init(p_renderer)) {
 		Logger::log(ERROR, "Information can't init");
 		return false;
 	}
@@ -44,137 +52,137 @@ bool AppWindow::init(World* _p_world) {
 
 void AppWindow::createTextures() {
 	Logger::log(DEBUG, "Create textures and surface");
-	SDL_GetWindowSize(this->p_window, &this->width, &this->height);
+	SDL_GetWindowSize(p_window, &width, &height);
 
-	if (this->p_projection_texture)
-		SDL_DestroyTexture(this->p_projection_texture);
-	this->p_projection_texture = SDL_CreateTexture(
-		this->p_renderer,
+	if (p_projection_texture)
+		SDL_DestroyTexture(p_projection_texture);
+	p_projection_texture = SDL_CreateTexture(
+		p_renderer,
 		SDL_PIXELFORMAT_RGBA8888,
 		SDL_TEXTUREACCESS_STREAMING,
-		this->width,
-		this->height
+		width,
+		height
 	);
 
-	if (this->p_projection_surface)
-		SDL_DestroySurface(this->p_projection_surface);
-	this->p_projection_surface = SDL_CreateSurface(
-		this->p_projection_texture->w,
-		this->p_projection_texture->h,
-		this->p_projection_texture->format
-	);
+	// if (p_projection_surface)
+	// 	SDL_DestroySurface(p_projection_surface);
+	// p_projection_surface = SDL_CreateSurface(
+	// 	p_projection_texture->w,
+	// 	p_projection_texture->h,
+	// 	p_projection_texture->format
+	// );
 }
 
 void AppWindow::setFlag(Uint16 flag) {
-	this->flags |= flag;	// Устанавливаем биты
+	flags |= flag;	// Устанавливаем биты
 }
 
 void AppWindow::resetFlag(Uint16 flag) {
-	this->flags &= ~flag;	// Сбрасываем биты
+	flags &= ~flag;	// Сбрасываем биты
 }
 
 bool AppWindow::isFlagSet(Uint16 flag) {
-	return (this->flags & flag) != 0;	// Проверяем биты
+	return (flags & flag) != 0;	// Проверяем биты
 }
 
 bool AppWindow::toggleFlag(Uint16 flag) {
-	this->flags ^= flag;	// Переключаем биты
-	return (this->flags & flag) != 0;
+	flags ^= flag;	// Переключаем биты
+	return (flags & flag) != 0;
 }
 
 bool AppWindow::setActiveCamera(int i) {
-	if (i > 0 && this->active_camera == this->p_world->cameras.size() - 1)
-		this->active_camera = 0;
-	else if (i < 0 && this->active_camera == 0)
-		this->active_camera = this->p_world->cameras.size() - 1;
+	if (i > 0 && active_camera == p_world->cameras.size() - 1)
+		active_camera = 0;
+	else if (i < 0 && active_camera == 0)
+		active_camera = p_world->cameras.size() - 1;
 	else
-		this->active_camera = this->active_camera + i;
+		active_camera = active_camera + i;
 	return true;
 }
 
 bool AppWindow::setActiveShape(int i) {
-	if (i > 0 && this->active_shape == this->p_world->shapes.size() - 1)
-		this->active_shape = 0;
-	else if (i < 0 && this->active_shape == 0)
-		this->active_shape = this->p_world->shapes.size() - 1;
+	if (i > 0 && active_shape == p_world->shapes.size() - 1)
+		active_shape = 0;
+	else if (i < 0 && active_shape == 0)
+		active_shape = p_world->shapes.size() - 1;
 	else
-		this->active_shape = this->active_shape + i;
+		active_shape = active_shape + i;
 	return true;
 }
 
 bool AppWindow::setActiveLight(int i) {
-	if (i > 0 && this->active_light == this->p_world->lights.size() - 1)
-		this->active_light = 0;
-	else if (i < 0 && this->active_light == 0)
-		this->active_light = this->p_world->lights.size() - 1;
+	if (i > 0 && active_light == p_world->lights.size() - 1)
+		active_light = 0;
+	else if (i < 0 && active_light == 0)
+		active_light = p_world->lights.size() - 1;
 	else
-		this->active_light = this->active_light + i;
+		active_light = active_light + i;
 	return true;
 }
 
 Camera* AppWindow::getActiveCamera() {
-	return this->p_world->cameras[this->active_camera];
+	return p_world->cameras[active_camera];
 }
 
 Shape* AppWindow::getActiveShape() {
-	return this->p_world->shapes[this->active_shape];
+	return p_world->shapes[active_shape];
 }
 
 Light* AppWindow::getActiveLight() {
-	return this->p_world->lights[this->active_light];
+	return p_world->lights[active_light];
 }
 
 void AppWindow::quit() {
-	if (this->p_background_texture) {
-		SDL_DestroyTexture(this->p_background_texture);
-		this->p_background_texture = nullptr;
+	if (p_background_texture) {
+		SDL_DestroyTexture(p_background_texture);
+		p_background_texture = nullptr;
 	}
-	if (this->p_projection_texture) {
-		SDL_DestroyTexture(this->p_projection_texture);
-		this->p_projection_texture = nullptr;
+	if (p_projection_texture) {
+		SDL_DestroyTexture(p_projection_texture);
+		p_projection_texture = nullptr;
 	}
-	if (this->p_projection_surface) {
-		SDL_DestroySurface(this->p_projection_surface);
-		this->p_projection_surface = nullptr;
+	// if (p_projection_surface) {
+	// 	SDL_DestroySurface(p_projection_surface);
+	// 	p_projection_surface = nullptr;
+	// }
+	if (p_main_menu) {
+		delete p_main_menu;
+		p_main_menu = nullptr;
 	}
-	if (this->p_main_menu) {
-		delete this->p_main_menu;
-		this->p_main_menu = nullptr;
+	if (p_info) {
+		delete p_info;
+		p_info = nullptr;
 	}
-	if (this->p_info) {
-		delete this->p_info;
-		this->p_info = nullptr;
-	}
-	if (this->p_renderer)
-		SDL_DestroyRenderer(this->p_renderer);
-	if (this->p_window)
-		SDL_DestroyWindow(this->p_window);
+	if (p_renderer)
+		SDL_DestroyRenderer(p_renderer);
+	if (p_window)
+		SDL_DestroyWindow(p_window);
 }
 
 void AppWindow::drawObjects() {
-	if (!this->p_world->cameras.size()
-		|| (!this->p_world->shapes.size()
-		&& !this->p_world->planes.size())
-		|| !this->p_world->lights.size())
-		return;
+	// if (!p_world->cameras.size()
+	// 	|| (!p_world->shapes.size()
+	// 	&& !p_world->planes.size())
+	// 	|| !p_world->lights.size())
+	// 	return;
 
-	SDL_memset4(this->p_projection_surface->pixels, 0, this->p_projection_surface->w * this->p_projection_surface->h);	
+	// SDL_memset4(p_projection_surface->pixels, 0, p_projection_surface->w * p_projection_surface->h);	
 
-	traverseTLAS(this->p_world->bvh.tlas, getActiveCamera()->frustum);
+	traverseTLAS(p_world->bvh.tlas, getActiveCamera()->frustum);
 
-	// std::vector<Shape*>::iterator it = this->p_world->shapes.begin();
-	// for (; it != this->p_world->shapes.end(); ++it) {
+	// std::vector<Shape*>::iterator it = p_world->shapes.begin();
+	// for (; it != p_world->shapes.end(); ++it) {
 
 	// }
 
-	SDL_UpdateTexture(this->p_projection_texture, nullptr, this->p_projection_surface->pixels, this->p_projection_surface->pitch);
+	// SDL_UpdateTexture(p_projection_texture, nullptr, p_projection_surface->pixels, p_projection_surface->pitch);
 }
 
 void AppWindow::drawInfo() {
-	if (!this->isFlagSet(AW_SHOW_INFO))
+	if (!isFlagSet(AW_SHOW_INFO))
 		return;
-	this->p_info->setText(this->getActiveShape());
+	p_info->setText(getActiveShape());
 	int w = 0, h = 0;
-	TTF_GetTextSize(this->p_info->getText(), &w, &h);
-	TTF_DrawRendererText(this->p_info->getText(), BORDER_PADDING, this->height - h - BORDER_PADDING);
+	TTF_GetTextSize(p_info->getText(), &w, &h);
+	TTF_DrawRendererText(p_info->getText(), BORDER_PADDING, height - h - BORDER_PADDING);
 }

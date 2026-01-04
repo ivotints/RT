@@ -57,6 +57,11 @@ ifeq ($(HAVE_CUDA),1)
 	UTILS_SRC += $(addprefix $(SHAPE_DIR)/, $(UTILS_CU))
 endif
 
+# ===== Flags =====
+FLAGS_DIR := flags
+FLAGS_CPP :=	flags.cpp
+FLAGS_SRC := $(addprefix $(FLAGS_DIR)/, $(FLAGS_CPP))
+
 # ===== Graphics =====
 GRATH_DIR := graphics
 
@@ -99,6 +104,11 @@ CAMERA_DIR := $(GRATH_DIR)/camera
 CAMERA_CPP :=	camera.cpp \
 				FPScamera.cpp
 CAMERA_SRC := $(addprefix $(CAMERA_DIR)/, $(CAMERA_CPP))
+
+## ===== RT_Renderer =====
+RT_RENDERER_DIR := $(GRATH_DIR)/rt_renderer
+RT_RENDERER_CPP :=	rt_renderer.cpp
+RT_RENDERER_SRC := $(addprefix $(RT_RENDERER_DIR)/, $(RT_RENDERER_CPP))
 
 ## ===== Shape =====
 SHAPE_DIR := $(GRATH_DIR)/shape
@@ -144,6 +154,7 @@ SRC :=	$(MAIN_FILE) \
 		$(INFO_SRC) \
 		$(KEY_MOUSE_SRC) \
 		$(UTILS_SRC) \
+		$(FLAGS_SRC) \
 		$(MATH_SRC) \
 		$(GLSL_SRC) \
 		$(WIN_SRC) \
@@ -153,6 +164,7 @@ SRC :=	$(MAIN_FILE) \
 		$(WORLD_SRC) \
 		$(OBJECT_SRC) \
 		$(CAMERA_SRC) \
+		$(RT_RENDERER_SRC) \
 		$(SHAPE_SRC) \
 		$(BVH_SRC) \
 		$(LIGHT_SRC) \

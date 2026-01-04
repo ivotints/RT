@@ -67,11 +67,38 @@ static void SDLCALL saveCallback(void* userdata, const char* const* filelist, in
 	//	 return;
 	// }
 
-	// Сохраняем PNG
-	if (IMG_SavePNG(pAppWindow->p_projection_surface, *filelist))
-		SDL_Log("File: '%s' was written", *filelist);
-	else
-		SDL_Log("File: '%s' write failure", *filelist);
+	void *pixels;
+	int pitch;
+
+	if (SDL_LockTexture(pAppWindow->p_projection_texture, NULL, &pixels, &pitch))
+	{
+		SDL_Surface *surface = SDL_CreateSurfaceFrom(
+			pAppWindow->p_projection_texture->w,
+			pAppWindow->p_projection_texture->h,
+			SDL_PIXELFORMAT_RGBA8888,
+			pixels,
+			pitch
+		);
+		if (!surface) {
+			SDL_UnlockTexture(pAppWindow->p_projection_texture);
+			Logger::log(ERROR, "Failed to create SDL_Surface", SDL_GetError());
+			return;
+		}
+
+		/* IMPORTANT:
+		Do NOT free surface->pixels manually
+		Unlock texture after you're done */
+		
+		/* use surface */
+		// Сохраняем PNG
+		if (IMG_SavePNG(surface, *filelist))
+			SDL_Log("File: '%s' was written", *filelist);
+		else
+			SDL_Log("File: '%s' write failure", *filelist);
+
+		SDL_DestroySurface(surface);
+		SDL_UnlockTexture(pAppWindow->p_projection_texture);
+	}
 
 	// SDL_DestroySurface(surface);
 

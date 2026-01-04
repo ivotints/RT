@@ -22,7 +22,7 @@ public:
 	std::vector<glsl::vec2> texCoords;
 
 	std::string material_name;
-	Material* p_material = NULL;
+	Material* p_material = nullptr;
 
 	Shape();
 	virtual ~Shape();
