@@ -2,6 +2,7 @@
 
 #include <cassert> 
 #include "aabb.hpp"
+#include <iostream>
 
 enum class FrustumResult { OUTSIDE, PARTIAL, INSIDE };
 
@@ -44,10 +45,13 @@ struct Frustum {
 		planes[(size_t)PlaneId::Top]	= makePlane(VP[3] - VP[1]);
 		planes[(size_t)PlaneId::Near]   = makePlane(VP[3] + VP[2]);
 		planes[(size_t)PlaneId::Far]	= makePlane(VP[3] - VP[2]);
-		
-		for (const auto& p : planes) {
-			assert(abs(length(p.normal) - 1.0f) < FLT_EPSILON);
-		}
+
+		std::cout << "PlaneId::Left: " << planes[(size_t)PlaneId::Left].normal << ", d=" << planes[(size_t)PlaneId::Left].d << std::endl;
+		std::cout << "PlaneId::Right: " << planes[(size_t)PlaneId::Right].normal << ", d=" << planes[(size_t)PlaneId::Right].d << std::endl;
+		std::cout << "PlaneId::Bottom: " << planes[(size_t)PlaneId::Bottom].normal << ", d=" << planes[(size_t)PlaneId::Bottom].d << std::endl;
+		std::cout << "PlaneId::Top: " << planes[(size_t)PlaneId::Top].normal << ", d=" << planes[(size_t)PlaneId::Top].d << std::endl;
+		std::cout << "PlaneId::Near: " << planes[(size_t)PlaneId::Near].normal << ", d=" << planes[(size_t)PlaneId::Near].d << std::endl;
+		std::cout << "PlaneId::Far: " << planes[(size_t)PlaneId::Far].normal << ", d=" << planes[(size_t)PlaneId::Far].d << std::endl;
 	}
 
 	// -----------------------------

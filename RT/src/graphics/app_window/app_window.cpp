@@ -155,6 +155,10 @@ void AppWindow::quit() {
 	}
 	if (p_renderer)
 		SDL_DestroyRenderer(p_renderer);
+	if (p_rt_renderer) {
+		delete p_rt_renderer;
+		p_rt_renderer = nullptr;
+	}
 	if (p_window)
 		SDL_DestroyWindow(p_window);
 }
@@ -168,7 +172,9 @@ void AppWindow::drawObjects() {
 
 	// SDL_memset4(p_projection_surface->pixels, 0, p_projection_surface->w * p_projection_surface->h);	
 
-	traverseTLAS(p_world->bvh.tlas, getActiveCamera()->frustum);
+	p_rt_renderer->beginFrame();
+	traverseTLAS(p_world->bvh.tlas, getActiveCamera()->frustum, getActiveCamera(), p_rt_renderer);
+	p_rt_renderer->endFrame();
 
 	// std::vector<Shape*>::iterator it = p_world->shapes.begin();
 	// for (; it != p_world->shapes.end(); ++it) {

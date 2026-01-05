@@ -88,6 +88,10 @@ int main(int argc, char* argv[])
 	} else
 		Logger::log(INFO, "AppWindow initialize - OK");
 
+	// ШЛЯПА
+	appWin.getActiveCamera()->setViewMatrix();
+	appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
+
 	SDL_Event e;
 
 	RGBA8 bg_color;

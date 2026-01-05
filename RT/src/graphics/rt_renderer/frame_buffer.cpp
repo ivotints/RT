@@ -1,0 +1,54 @@
+#include <algorithm>
+#include "frame_buffer.hpp"
+
+FrameBuffer::FrameBuffer() : 
+	width(0), height(0), pitch(0), pixels(nullptr), depth(nullptr)
+{}
+
+FrameBuffer::~FrameBuffer()
+{
+	remove();
+}
+
+void FrameBuffer::create(int width_, int height_) {
+	if (width_ <= 0 || height_ <= 0) return;
+	remove();
+	width = width_;
+	height = height_;
+	pitch = width;
+
+	pixels = new Uint32[width * height];
+	depth  = new float[width * height];
+}
+
+void FrameBuffer::remove() {
+	if (pixels) {
+		delete[] pixels;
+		pixels = nullptr;
+	}
+	if (depth) {
+		delete[] depth;
+		depth = nullptr;
+	}
+}
+
+void FrameBuffer::clear(Uint32 color, float depthValue)
+{
+	std::fill(pixels, pixels + width * height, color);
+	std::fill(depth,  depth  + width * height, depthValue);
+}
+
+void FrameBuffer::putPixel(int x, int y, float z, Uint32 color)
+{
+	if (x < 0 || x >= width || y < 0 || y >= height)
+		return;
+
+	int index = y * pitch + x;
+
+	// smaller z = closer to camera (view space)
+	if (z < depth[index])
+	{
+		depth[index]  = z;
+		pixels[index] = color;
+	}
+}

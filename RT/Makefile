@@ -107,7 +107,8 @@ CAMERA_SRC := $(addprefix $(CAMERA_DIR)/, $(CAMERA_CPP))
 
 ## ===== RT_Renderer =====
 RT_RENDERER_DIR := $(GRATH_DIR)/rt_renderer
-RT_RENDERER_CPP :=	rt_renderer.cpp
+RT_RENDERER_CPP :=	rt_renderer.cpp \
+					frame_buffer.cpp
 RT_RENDERER_SRC := $(addprefix $(RT_RENDERER_DIR)/, $(RT_RENDERER_CPP))
 
 ## ===== Shape =====
