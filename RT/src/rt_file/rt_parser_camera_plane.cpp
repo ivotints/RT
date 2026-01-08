@@ -5,41 +5,43 @@
 #include "rt_parser.hpp"
 #include "rt_parser_utils.hpp"
 #include "logger.hpp"
-#include "FPScamera.hpp"
+#include "camera.hpp"
 #include "plane.hpp"
 
-bool RT_Parser::createFPSCamera(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create camera");
-	FPSCamera* p_camera = new FPSCamera();
+	Camera* camera = new Camera();
 
 	// Get coordinates
-	if (!getVector3(p_camera->basis.coord, line_s)) {
-		delete p_camera;
+	if (!getVector3(camera->basis.coord, line_s)) {
+		delete camera;
 		return false;
 	}
 
 	// Get forward vector
-	if (!getVector3(p_camera->forward, line_s)) {
-		delete p_camera;
+	if (!getVector3(camera->forward, line_s)) {
+		delete camera;
 		return false;
 	}
 
 	// Set basis
-	p_camera->basis.CreateFromForward(p_camera->forward);
+	camera->basis.CreateFromForward(camera->forward);
 
 	// Get angle
-	p_camera->fovY = getFlat(line_s);
-	if (p_camera->fovY == NAN) {
-		delete p_camera;
+	camera->fovY = getFlat(line_s);
+	if (camera->fovY == NAN) {
+		delete camera;
 		return false;
 	}
 	
 	if (!line_s.eof()) {
-		delete p_camera;
+		delete camera;
 		return false;
 	}
 
-	parser.world.cameras.push_back(p_camera);
+	camera->setViewMatrix();
+
+	parser.world.cameras.push_back(camera);
 	Logger::log(DEBUG, "Create camera - OK");
 	return true;
 }

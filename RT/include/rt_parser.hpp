@@ -19,7 +19,7 @@ public:
 	bool open(std::string);
 	bool read();
 
-	static bool createFPSCamera(std::stringstream&, RT_Parser&);
+	static bool createCamera(std::stringstream&, RT_Parser&);
 	static bool createPlane(std::stringstream&, RT_Parser&);
 	static bool createAmbianceLight(std::stringstream&, RT_Parser&);
 	static bool createDirectLight(std::stringstream&, RT_Parser&);

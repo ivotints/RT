@@ -89,7 +89,6 @@ int main(int argc, char* argv[])
 		Logger::log(INFO, "AppWindow initialize - OK");
 
 	// ШЛЯПА
-	appWin.getActiveCamera()->setViewMatrix();
 	appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
 
 	SDL_Event e;
@@ -97,17 +96,10 @@ int main(int argc, char* argv[])
 	RGBA8 bg_color;
 	bg_color.rgba = BACKGROUND_COLOR;
 
-	Uint64 NOW = SDL_GetPerformanceCounter();
-	Uint64 LAST = 0;
-
 	SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 	SDL_SetRenderDrawColor(appWin.p_renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
 
 	while (AppWindow::running) {
-		LAST = NOW;
-		NOW = SDL_GetPerformanceCounter();
-		appWin.dt = (float)(NOW - LAST) / (float)SDL_GetPerformanceFrequency(); // float в секундах
-
 		while (SDL_PollEvent(&e)) {
 			switch (e.type)
 			{

@@ -17,12 +17,7 @@ public:
 	Camera();
 	virtual ~Camera();
 
-	virtual void setViewMatrix() = 0;
-	virtual void setProjectionMatrix(float, float = .1f, float = 100.f) = 0;
+	virtual void setViewMatrix();
+	virtual void setProjectionMatrix(float, float = .1f, float = 100.f);
 	void setMatrix();
-
-	virtual void moveForward(float) = 0;
-	virtual void moveBackward(float) = 0;
-	virtual void moveRight(float) = 0;
-	virtual void moveLeft(float) = 0;
 };

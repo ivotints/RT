@@ -60,7 +60,6 @@ void d(AppWindow& appWin, SDL_Event& e) {
 		;
 	else
 		appWin.getActiveCamera()->basis.coord.x -= STEP;
-		// appWin.getActiveCamera()->moveRight(appWin.dt);
 	appWin.getActiveCamera()->setViewMatrix();
 }
 
@@ -73,7 +72,6 @@ void a(AppWindow& appWin, SDL_Event& e) {
 		;
 	else 
 		appWin.getActiveCamera()->basis.coord.x += STEP;
-		// appWin.getActiveCamera()->moveLeft(appWin.dt);
 	appWin.getActiveCamera()->setViewMatrix();
 }
 
@@ -86,7 +84,6 @@ void w(AppWindow& appWin, SDL_Event& e) {
 		appWin.getActiveCamera()->basis.coord.y += STEP;
 	else
 		appWin.getActiveCamera()->basis.coord.z += STEP;
-		// appWin.getActiveCamera()->moveForward(appWin.dt);
 	appWin.getActiveCamera()->setViewMatrix();
 }
 
@@ -99,7 +96,6 @@ void s(AppWindow& appWin, SDL_Event& e) {
 		appWin.getActiveCamera()->basis.coord.y -= STEP;
 	else
 		appWin.getActiveCamera()->basis.coord.z -= STEP;
-		// appWin.getActiveCamera()->moveBackward(appWin.dt);
 	appWin.getActiveCamera()->setViewMatrix();
 }
 
