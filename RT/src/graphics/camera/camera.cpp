@@ -4,10 +4,39 @@
 Camera::Camera()
 {
 	this->type = ObjectType::CAMERA;
+	aspect = 0.f;
 }
 
 Camera::~Camera()
 {}
+
+void Camera::setFovY(float new_fovY) {
+	if (new_fovY < .5f)
+		this->fovY = .5f;
+	else if (new_fovY > 179.5f)
+		this->fovY = 179.5f;
+	else
+		this->fovY = new_fovY;
+	this->setViewMatrix();
+	std::cout << "fovY: " << this->fovY << std::endl;
+}
+
+float Camera::getFovY() {
+	return this->fovY;
+}
+
+void Camera::incFovY(float plus_fovY) {
+	this->setFovY(this->fovY + plus_fovY);
+}
+
+void Camera::decFovY(float minus_fovY) {
+	this->setFovY(this->fovY - minus_fovY);
+}
+
+void Camera::setAspect(float new_aspect) {
+	this->aspect = new_aspect;
+	this->setProjectionMatrix();
+}
 
 void Camera::setViewMatrix()
 {
@@ -23,8 +52,10 @@ void Camera::setViewMatrix()
 	this->setMatrix();
 }
 
-void Camera::setProjectionMatrix(float aspect, float znear, float zfar)
+void Camera::setProjectionMatrix(float znear, float zfar)
 {
+	this->near = znear;
+	this->far = zfar;
 	float t = tan(glsl::radians(this->fovY) * .5f);
 
 	this->projection_matrix = glsl::mat4(0.f);
@@ -37,8 +68,12 @@ void Camera::setProjectionMatrix(float aspect, float znear, float zfar)
 	this->setMatrix();
 }
 
-
 void Camera::setMatrix() {
 	this->view_projection_matrix = this->projection_matrix * view_matrix;
-	this->frustum.build(this->view_projection_matrix);
+	this->frustum.buildViewSpace(
+		this->fovY,
+		this->aspect,
+		this->near,
+		this->far
+	);
 }

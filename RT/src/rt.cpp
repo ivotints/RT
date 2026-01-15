@@ -89,7 +89,8 @@ int main(int argc, char* argv[])
 		Logger::log(INFO, "AppWindow initialize - OK");
 
 	// ШЛЯПА
-	appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
+	// appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
+	appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
 
 	SDL_Event e;
 
@@ -108,7 +109,8 @@ int main(int argc, char* argv[])
 				break;
 			case SDL_EVENT_WINDOW_RESIZED:
 					appWin.createTextures();
-					appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
+					appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
+					// appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
 				break;
 			case SDL_EVENT_KEY_UP:
 					key_up_handler(appWin, e);

@@ -43,13 +43,5 @@ void mouse_up_handler(AppWindow& appWin, SDL_Event& e) {
 void mouse_wheel(AppWindow& appWin, SDL_Event& e) {
 	// направление и величина прокрутки
 	// обычно y > 0 = вверх, y < 0 = вниз
-	float new_angle = appWin.getActiveCamera()->fovY - (e.wheel.y * .25f);
-	if (new_angle < .5f)
-		appWin.getActiveCamera()->fovY = .5f;
-	else if (new_angle > 179.5f)
-		appWin.getActiveCamera()->fovY = 179.5f;
-	else
-		appWin.getActiveCamera()->fovY = new_angle;
-	std::cout << "fovY: " << new_angle << std::endl;
-	appWin.getActiveCamera()->setViewMatrix();
+	appWin.getActiveCamera()->decFovY(e.wheel.y * .25f);
 }

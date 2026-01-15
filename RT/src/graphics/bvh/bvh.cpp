@@ -121,7 +121,7 @@ inline AABB transformAABB(const AABB& box, const glsl::mat4& M)
 
 void traverseTLAS(const BVHNode* p_node, const Frustum& frustum, Camera* camera, RT_Renderer* rt_renderer) {
 	AABB viewAABB = transformAABB(p_node->aabb, camera->view_matrix);
-	FrustumResult result = frustum.intersects(viewAABB);
+	FrustumResult result = frustum.intersects(p_node->aabb);
 
 	if (result == FrustumResult::OUTSIDE) return;
 
