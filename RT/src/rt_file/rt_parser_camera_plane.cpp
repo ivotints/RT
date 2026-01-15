@@ -25,7 +25,9 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	}
 
 	// Set basis
-	camera->basis.CreateFromForward(camera->forward);
+	camera->basis.CreateFromForward(glsl::vec3(0,0,-1));
+	glsl::quaternion quat = glsl::FromTo(glsl::vec3(0,0,-1), camera->forward);
+	camera->Rotate(quat);
 
 	// Get angle
 	camera->setFovY(getFlat(line_s));

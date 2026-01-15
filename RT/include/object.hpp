@@ -50,6 +50,7 @@ public:
 	bool toggleFlag(Uint16);
 
 	void Rotate(glsl::vec3&, float);
+	void Rotate(glsl::quaternion&);
 
 	void Basis2CameraSpace(const glsl::mat4&);
 };
