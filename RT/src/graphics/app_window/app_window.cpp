@@ -173,7 +173,7 @@ void AppWindow::drawObjects() {
 	// SDL_memset4(p_projection_surface->pixels, 0, p_projection_surface->w * p_projection_surface->h);	
 
 	p_rt_renderer->beginFrame();
-	traverseTLAS(p_world->bvh.tlas, getActiveCamera()->frustum, getActiveCamera(), p_rt_renderer);
+	traverseTLAS(p_world->bvh.tlas, getActiveCamera(), p_rt_renderer);
 	p_rt_renderer->endFrame();
 
 	// std::vector<Shape*>::iterator it = p_world->shapes.begin();

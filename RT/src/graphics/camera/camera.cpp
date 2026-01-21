@@ -40,9 +40,13 @@ void Camera::setAspect(float new_aspect) {
 
 void Camera::setViewMatrix()
 {
-	glsl::vec3 f = normalize(forward);
-	glsl::vec3 r = normalize(cross(f, glsl::vec3(0,1,0)));
-	glsl::vec3 u = cross(r, f);
+	// glsl::vec3 f = normalize(forward);
+	// glsl::vec3 r = normalize(cross(f, glsl::vec3(0,1,0)));
+	// glsl::vec3 u = cross(r, f);
+
+	glsl::vec3 f = this->basis.k;
+	glsl::vec3 r = this->basis.i;
+	glsl::vec3 u = this->basis.j;
 
 	this->view_matrix[0] = glsl::vec4( r, 0 );
 	this->view_matrix[1] = glsl::vec4( u, 0 );
@@ -70,10 +74,11 @@ void Camera::setProjectionMatrix(float znear, float zfar)
 
 void Camera::setMatrix() {
 	this->view_projection_matrix = this->projection_matrix * view_matrix;
-	this->frustum.buildViewSpace(
+	this->frustum.buildWorldSpaceFrustum(
 		this->fovY,
 		this->aspect,
 		this->near,
-		this->far
+		this->far,
+		this->basis
 	);
 }

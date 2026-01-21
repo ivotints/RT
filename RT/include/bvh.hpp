@@ -58,7 +58,7 @@ const int edges[12][2] = {
 	{0,4},{1,5},{2,6},{3,7}  // вертикальные рёбра
 };
 
-void traverseTLAS(const BVHNode*, const Frustum&, Camera*, RT_Renderer*);
+void traverseTLAS(const BVHNode*, Camera*, RT_Renderer*);
 
 class BVH
 {

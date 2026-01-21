@@ -64,8 +64,8 @@ void refitTLAS(BVHNode* p_node) {
     if (p_node->right) p_node->aabb.expand(p_node->right->aabb);
 }
 
-void traverseBLAS(Shape* p_shape, const BVHNode* p_node, const Frustum& frustum, Camera* camera, RT_Renderer* rt_renderer) {
-	FrustumResult result = frustum.intersects(p_node->aabb);
+void traverseBLAS(Shape* p_shape, const BVHNode* p_node, Camera* camera, RT_Renderer* rt_renderer) {
+	FrustumResult result = camera->frustum.intersects(p_node->aabb);
 
 	switch (result)
 	{
@@ -88,40 +88,12 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, const Frustum& frustum,
 	}
 
 	// PARTIAL или INSIDE → идём к детям
-	traverseBLAS(p_shape, p_node->left, frustum, camera, rt_renderer);
-	traverseBLAS(p_shape, p_node->right, frustum, camera, rt_renderer);
+	traverseBLAS(p_shape, p_node->left, camera, rt_renderer);
+	traverseBLAS(p_shape, p_node->right, camera, rt_renderer);
 }
 
-inline AABB transformAABB(const AABB& box, const glsl::mat4& M)
-{
-	// 8 вершин исходного AABB
-	glsl::vec4 corners[8] = {
-		{ box.min.x, box.min.y, box.min.z, 1.f },
-		{ box.max.x, box.min.y, box.min.z, 1.f },
-		{ box.min.x, box.max.y, box.min.z, 1.f },
-		{ box.max.x, box.max.y, box.min.z, 1.f },
-		{ box.min.x, box.min.y, box.max.z, 1.f },
-		{ box.max.x, box.min.y, box.max.z, 1.f },
-		{ box.min.x, box.max.y, box.max.z, 1.f },
-		{ box.max.x, box.max.y, box.max.z, 1.f }
-	};
-
-	AABB result;
-	result.min = glsl::vec4( FLT_MAX);
-	result.max = glsl::vec4(-FLT_MAX);
-
-	for (int i = 0; i < 8; ++i) {
-		glsl::vec4 v = M * corners[i];
-		result.min = result.min.min(v);
-		result.max = result.max.max(v);
-	}
-
-	return result;
-}
-
-void traverseTLAS(const BVHNode* p_node, const Frustum& frustum, Camera* camera, RT_Renderer* rt_renderer) {
-	AABB viewAABB = transformAABB(p_node->aabb, camera->view_matrix);
-	FrustumResult result = frustum.intersects(p_node->aabb);
+void traverseTLAS(const BVHNode* p_node, Camera* camera, RT_Renderer* rt_renderer) {
+	FrustumResult result = camera->frustum.intersects(p_node->aabb);
 
 	if (result == FrustumResult::OUTSIDE) return;
 
@@ -135,7 +107,6 @@ void traverseTLAS(const BVHNode* p_node, const Frustum& frustum, Camera* camera,
 			traverseBLAS(
 				static_cast<ObjectLeaf*>(p_node->leaf)->shape,
 				static_cast<ObjectLeaf*>(p_node->leaf)->shape->blas,
-				frustum,
 				camera,
 				rt_renderer
 			);
@@ -143,8 +114,8 @@ void traverseTLAS(const BVHNode* p_node, const Frustum& frustum, Camera* camera,
 		return;
 	}
 	// PARTIAL или INSIDE → идём к детям
-	traverseTLAS(p_node->left, frustum, camera, rt_renderer);
-	traverseTLAS(p_node->right, frustum, camera, rt_renderer);
+	traverseTLAS(p_node->left, camera, rt_renderer);
+	traverseTLAS(p_node->right, camera, rt_renderer);
 }
 
 BVH::BVH() {

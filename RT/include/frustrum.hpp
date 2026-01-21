@@ -1,8 +1,10 @@
 #pragma once
 
 #include <cassert> 
-#include "aabb.hpp"
 #include <iostream>
+#include "aabb.hpp"
+#include "basis.hpp"
+
 
 enum class FrustumResult { OUTSIDE, PARTIAL, INSIDE };
 
@@ -27,43 +29,66 @@ struct Frustum {
 
 	Plane planes[6];
 
-	inline Plane makePlane(const glsl::vec4& v) {
+	inline Plane fromPointNormal(const glsl::vec3& point, const glsl::vec3& normal)
+	{
 		Plane p;
-		p.normal = glsl::vec3(v);
-		p.d = v.w;
-
-		float len = length(p.normal);
-		p.normal = glsl::normalize(p.normal);
-		p.d	  /= len;
+		p.normal = glsl::normalize(normal);
+		p.d = -glsl::dot(p.normal, point);
 		return p;
 	}
 
-	// inline void buildVPSpace(const glsl::mat4& VP) {
-	// 	planes[(size_t)PlaneId::Left]   = makePlane(VP[3] + VP[0]);
-	// 	planes[(size_t)PlaneId::Right]  = makePlane(VP[3] - VP[0]);
-	// 	planes[(size_t)PlaneId::Bottom] = makePlane(VP[3] + VP[1]);
-	// 	planes[(size_t)PlaneId::Top]	= makePlane(VP[3] - VP[1]);
-	// 	planes[(size_t)PlaneId::Near]   = makePlane(VP[3] + VP[2]);
-	// 	planes[(size_t)PlaneId::Far]	= makePlane(VP[3] - VP[2]);
+	inline Plane fromPoints(const glsl::vec3& a, const glsl::vec3& b, const glsl::vec3& c)
+	{
+		Plane p;
 
-	// 	std::cout << "PlaneId::Left: " << planes[(size_t)PlaneId::Left].normal << ", d=" << planes[(size_t)PlaneId::Left].d << std::endl;
-	// 	std::cout << "PlaneId::Right: " << planes[(size_t)PlaneId::Right].normal << ", d=" << planes[(size_t)PlaneId::Right].d << std::endl;
-	// 	std::cout << "PlaneId::Bottom: " << planes[(size_t)PlaneId::Bottom].normal << ", d=" << planes[(size_t)PlaneId::Bottom].d << std::endl;
-	// 	std::cout << "PlaneId::Top: " << planes[(size_t)PlaneId::Top].normal << ", d=" << planes[(size_t)PlaneId::Top].d << std::endl;
-	// 	std::cout << "PlaneId::Near: " << planes[(size_t)PlaneId::Near].normal << ", d=" << planes[(size_t)PlaneId::Near].d << std::endl;
-	// 	std::cout << "PlaneId::Far: " << planes[(size_t)PlaneId::Far].normal << ", d=" << planes[(size_t)PlaneId::Far].d << std::endl;
-	// }
+		glsl::vec3 ab = b - a;
+		glsl::vec3 ac = c - a;
 
-	inline void buildViewSpace(float fovY, float aspect, float near, float far) {
-		float tanY = std::tan(fovY * 0.5f);
-		float tanX = tanY * aspect;
+		p.normal = glsl::normalize(glsl::cross(ab, ac));
+		p.d = -glsl::dot(p.normal, a);
 
-		planes[(size_t)PlaneId::Left]   = { glsl::normalize(glsl::vec3(1,  0, -tanX)), 0 };
-		planes[(size_t)PlaneId::Right]  = { glsl::normalize(glsl::vec3(-1,  0, -tanX)), 0 };
-		planes[(size_t)PlaneId::Bottom] = { glsl::normalize(glsl::vec3( 0,  1, -tanY)), 0 };
-		planes[(size_t)PlaneId::Top]    = { glsl::normalize(glsl::vec3( 0, -1, -tanY)), 0 };
-		planes[(size_t)PlaneId::Near] = { { 0, 0, -1 }, -near };
-		planes[(size_t)PlaneId::Far]  = { { 0, 0,  1 },  far };
+		return p;
+	}
+
+	inline void fixPlaneOrientation(Plane& p, const glsl::vec3& insidePoint)
+	{
+		if (p.distance(insidePoint) < 0.0f) {
+			p.normal = -p.normal;
+			p.d      = -p.d;
+		}
+	}
+
+	inline void buildWorldSpaceFrustum(float fovY, float aspect, float near, float far, Basis basis) {
+		glsl::vec3 Cn = basis.coord + basis.k * near;
+		glsl::vec3 Cf = basis.coord + basis.k * far;
+
+		float h_near = 2 * tan(fovY * .5f) * near;
+		float w_near = h_near * aspect;
+
+		// float h_far  = 2 * tan(fovY * .5f) * far;
+		// float w_far  = h_far * aspect;
+
+		glsl::vec3 upN = basis.j * (h_near * 0.5f);
+		glsl::vec3 rightN = basis.i * (w_near * 0.5f);
+
+		glsl::vec3 ntl = Cn + upN - rightN;
+		glsl::vec3 ntr = Cn + upN + rightN;
+		glsl::vec3 nbl = Cn - upN - rightN;
+		glsl::vec3 nbr = Cn - upN + rightN;
+
+
+		planes[(size_t)PlaneId::Left]   = fromPoints(basis.coord, nbl, ntl);
+		planes[(size_t)PlaneId::Right]  = fromPoints(basis.coord, ntr, nbr);
+		planes[(size_t)PlaneId::Bottom] = fromPoints(basis.coord, nbr, nbl);
+		planes[(size_t)PlaneId::Top]    = fromPoints(basis.coord, ntl, ntr);
+
+		planes[(size_t)PlaneId::Near] = fromPointNormal(Cn, basis.k);
+		planes[(size_t)PlaneId::Far]  = fromPointNormal(Cf, -basis.k);
+
+		glsl::vec3 inside = basis.coord + basis.k * (near + 0.01f);
+
+		for (auto& p : planes)
+			fixPlaneOrientation(p, inside);
 
 		std::cout << "PlaneId::Left: " << planes[(size_t)PlaneId::Left].normal << ", d=" << planes[(size_t)PlaneId::Left].d << std::endl;
 		std::cout << "PlaneId::Right: " << planes[(size_t)PlaneId::Right].normal << ", d=" << planes[(size_t)PlaneId::Right].d << std::endl;
