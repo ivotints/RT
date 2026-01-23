@@ -48,7 +48,7 @@ void FrameBuffer::putPixel(int x, int y, float z, Uint32 color)
 	// smaller z = closer to camera (view space)
 	if (z < depth[index])
 	{
-		depth[index]  = z;
+		depth[index] = z;
 		pixels[index] = color;
 	}
 }

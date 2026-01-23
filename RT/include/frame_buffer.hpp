@@ -2,6 +2,7 @@
 
 #include <cfloat>
 #include "SDL3/SDL.h"
+#include "graphics.hpp"
 
 class FrameBuffer
 {
@@ -18,6 +19,6 @@ public:
 
 	void create(int, int);
 	void remove();
-	void clear(Uint32 = 0xFF7F7F7F, float = FLT_MAX);
+	void clear(Uint32 = BACKGROUND_COLOR, float = FLT_MAX);
 	void putPixel(int, int, float, Uint32);
 };
