@@ -3,6 +3,7 @@
 #include "camera.hpp"
 #include "shape.hpp"
 #include "vector_i.hpp"
+#include "draw.hpp"
 
 RT_Renderer::RT_Renderer(SDL_Renderer* renderer_) : renderer(renderer_)
 {
@@ -64,6 +65,28 @@ bool RT_Renderer::renderMesh(Camera* camera, Shape* shape, size_t start, size_t 
 	for (; i < start + count; ++i) {
 		frame_buffer.putPixel(i, i, 1, 0xFFFF0000);
 	}
+
+	// if (this->type == ObjectType::PLANE)
+	// 	return;
+	glsl::vec4 v1, v2, v3;
+	VectorI3 triangle;
+	uint32_t idx;
+
+	size_t i = start;
+	for (; i < start + count; ++i) {
+		idx = shape->triIndices[i];
+		triangle.x = shape->mesh[idx].x;
+		triangle.y = shape->mesh[idx].y;
+		triangle.z = shape->mesh[idx].z;
+		v1 = camera->view_projection_matrix * shape->vertices_w[triangle.x];
+		v2 = camera->view_projection_matrix * shape->vertices_w[triangle.y];
+		v2 = camera->view_projection_matrix * shape->vertices_w[triangle.z];
+
+		// drawLine(&frame_buffer, shape-> >vertices_i[(*it).x], this->vertices_i[(*it).y], 0xFFFF0000);
+		// drawLine(&frame_buffer, this->vertices_i[(*it).y], this->vertices_i[(*it).z], 0xFFFF0000);
+		// drawLine(&frame_buffer, this->vertices_i[(*it).z], this->vertices_i[(*it).x], 0xFFFF0000);
+	}
+
 	// glsl::vec4 clip = camera->view_projection_matrix * Vec4(worldPos, 1.0f);
 
 	// if (clip.w <= 0.0f)
