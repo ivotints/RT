@@ -7,7 +7,8 @@
 inline void putPixel(FrameBuffer* frame_buffer, VectorI4 p, Uint32 color) {
 	if (p.x < 0 || p.y < 0 || p.x >= frame_buffer->width || p.y >= frame_buffer->height)// || p.z <= 0)
 		return; // Защита
-	((Uint32*)frame_buffer->pixels)[p.y * (frame_buffer->pitch / 4) + p.x] = color; // pitch в байтах, делим на 4 для RGBA8888
+	// ((Uint32*)frame_buffer->pixels)[p.y * (frame_buffer->pitch / 4) + p.x] = color; // pitch в байтах, делим на 4 для RGBA8888
+	frame_buffer->putPixel(p.x, p.y, 0.f, color);
 }
 
 inline void drawLine(FrameBuffer* frame_buffer, VectorI4 p1, VectorI4 p2, Uint32 color) {
