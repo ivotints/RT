@@ -12,11 +12,11 @@ inline void putPixel(FrameBuffer* frame_buffer, VectorI4 p, Uint32 color) {
 }
 
 inline void drawLine(FrameBuffer* frame_buffer, VectorI4 p1, VectorI4 p2, Uint32 color) {
-	if (p1.x < 0 || p1.y < 0 || p1.x >= frame_buffer->width || p1.y >= frame_buffer->height)// || p1.z <= 0)
-		return; // Защита
+	// if (p1.x < 0 || p1.y < 0 || p1.x >= frame_buffer->width || p1.y >= frame_buffer->height)// || p1.z <= 0)
+	// 	return; // Защита
 
-	if (p2.x < 0 || p2.y < 0 || p2.x >= frame_buffer->width || p2.y >= frame_buffer->height)// || p2.z <= 0)
-		return; // Защита
+	// if (p2.x < 0 || p2.y < 0 || p2.x >= frame_buffer->width || p2.y >= frame_buffer->height)// || p2.z <= 0)
+	// 	return; // Защита
 
 	int dx =  std::abs(p2.x - p1.x), sx = p1.x < p2.x ? 1 : -1;
 	int dy = -std::abs(p2.y - p1.y), sy = p1.y < p2.y ? 1 : -1;

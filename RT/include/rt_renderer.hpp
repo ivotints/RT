@@ -20,6 +20,7 @@ public:
 	RT_Renderer(SDL_Renderer*);
 	virtual ~RT_Renderer();
 
+	SDL_Texture* getTexture();
 	Flags flags;
 	bool isValid();
 	bool resize();

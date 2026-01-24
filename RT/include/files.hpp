@@ -70,17 +70,17 @@ static void SDLCALL saveCallback(void* userdata, const char* const* filelist, in
 	void *pixels;
 	int pitch;
 
-	if (SDL_LockTexture(pAppWindow->p_projection_texture, NULL, &pixels, &pitch))
+	if (SDL_LockTexture(pAppWindow->p_rt_renderer->getTexture(), NULL, &pixels, &pitch))
 	{
 		SDL_Surface *surface = SDL_CreateSurfaceFrom(
-			pAppWindow->p_projection_texture->w,
-			pAppWindow->p_projection_texture->h,
+			pAppWindow->p_rt_renderer->getTexture()->w,
+			pAppWindow->p_rt_renderer->getTexture()->h,
 			SDL_PIXELFORMAT_RGBA8888,
 			pixels,
 			pitch
 		);
 		if (!surface) {
-			SDL_UnlockTexture(pAppWindow->p_projection_texture);
+			SDL_UnlockTexture(pAppWindow->p_rt_renderer->getTexture());
 			Logger::log(ERROR, "Failed to create SDL_Surface", SDL_GetError());
 			return;
 		}
@@ -97,7 +97,7 @@ static void SDLCALL saveCallback(void* userdata, const char* const* filelist, in
 			SDL_Log("File: '%s' write failure", *filelist);
 
 		SDL_DestroySurface(surface);
-		SDL_UnlockTexture(pAppWindow->p_projection_texture);
+		SDL_UnlockTexture(pAppWindow->p_rt_renderer->getTexture());
 	}
 
 	// SDL_DestroySurface(surface);

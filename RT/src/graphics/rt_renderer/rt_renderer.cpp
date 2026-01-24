@@ -25,6 +25,10 @@ RT_Renderer::~RT_Renderer()
 		SDL_DestroyTexture(frameTexture);
 }
 
+SDL_Texture* RT_Renderer::getTexture() {
+	return frameTexture;
+}
+
 bool RT_Renderer::isValid() {
 	return frameTexture ? true : false;
 }
@@ -80,10 +84,10 @@ bool RT_Renderer::renderMesh(Camera* camera, Shape* shape, size_t start, size_t 
 		ndc3 = glsl::vec3(v3.x / v3.w, v3.y / v3.w, v3.z / v3.w);
 
 		vi1 = VectorI4(
-				// static_cast<int>(round((ndc1.x + 1) * 0.5f * AppWindow::width)),
-				// static_cast<int>(round((1 - ndc1.y) * 0.5f * AppWindow::height)),
 				static_cast<int>(round((ndc1.x * 0.5f + 0.5f) * AppWindow::width)),
 				static_cast<int>(round((1.0f - (ndc1.y * 0.5f + 0.5f)) * AppWindow::height)),
+				// static_cast<int>(round((ndc1.x + 1) * 0.5f * AppWindow::width)),
+				// static_cast<int>(round((1 - ndc1.y) * 0.5f * AppWindow::height)),
 				static_cast<int>(round(ndc1.z > 0 ? 1 : -1)),
 				0
 			);

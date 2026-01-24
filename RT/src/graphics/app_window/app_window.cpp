@@ -41,7 +41,7 @@ bool AppWindow::init(World* _p_world) {
 		SDL_DestroySurface(p_surface); // surface больше не нужна
 		SDL_SetTextureBlendMode(p_background_texture, SDL_BLENDMODE_NONE);
 	}
-	createTextures();
+	// createTextures();
 	p_info = new Information;
 	if (!p_info || !p_info->init(p_renderer)) {
 		Logger::log(ERROR, "Information can't init");
@@ -50,28 +50,33 @@ bool AppWindow::init(World* _p_world) {
 	return true;
 }
 
-void AppWindow::createTextures() {
-	Logger::log(DEBUG, "Create textures and surface");
+void AppWindow::resize() {
 	SDL_GetWindowSize(p_window, &width, &height);
-
-	if (p_projection_texture)
-		SDL_DestroyTexture(p_projection_texture);
-	p_projection_texture = SDL_CreateTexture(
-		p_renderer,
-		SDL_PIXELFORMAT_RGBA8888,
-		SDL_TEXTUREACCESS_STREAMING,
-		width,
-		height
-	);
-
-	// if (p_projection_surface)
-	// 	SDL_DestroySurface(p_projection_surface);
-	// p_projection_surface = SDL_CreateSurface(
-	// 	p_projection_texture->w,
-	// 	p_projection_texture->h,
-	// 	p_projection_texture->format
-	// );
+	p_rt_renderer->resize();
 }
+
+// void AppWindow::createTextures() {
+// 	Logger::log(DEBUG, "Create textures and surface");
+// 	SDL_GetWindowSize(p_window, &width, &height);
+
+// 	if (p_projection_texture)
+// 		SDL_DestroyTexture(p_projection_texture);
+// 	p_projection_texture = SDL_CreateTexture(
+// 		p_renderer,
+// 		SDL_PIXELFORMAT_RGBA8888,
+// 		SDL_TEXTUREACCESS_STREAMING,
+// 		width,
+// 		height
+// 	);
+
+// 	// if (p_projection_surface)
+// 	// 	SDL_DestroySurface(p_projection_surface);
+// 	// p_projection_surface = SDL_CreateSurface(
+// 	// 	p_projection_texture->w,
+// 	// 	p_projection_texture->h,
+// 	// 	p_projection_texture->format
+// 	// );
+// }
 
 void AppWindow::setFlag(Uint16 flag) {
 	flags |= flag;	// Устанавливаем биты
@@ -137,10 +142,10 @@ void AppWindow::quit() {
 		SDL_DestroyTexture(p_background_texture);
 		p_background_texture = nullptr;
 	}
-	if (p_projection_texture) {
-		SDL_DestroyTexture(p_projection_texture);
-		p_projection_texture = nullptr;
-	}
+	// if (p_projection_texture) {
+	// 	SDL_DestroyTexture(p_projection_texture);
+	// 	p_projection_texture = nullptr;
+	// }
 	// if (p_projection_surface) {
 	// 	SDL_DestroySurface(p_projection_surface);
 	// 	p_projection_surface = nullptr;

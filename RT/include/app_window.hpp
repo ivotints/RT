@@ -34,7 +34,7 @@ public:
 	SDL_Renderer* p_renderer = nullptr;
 	RT_Renderer* p_rt_renderer = nullptr;
 	SDL_Texture* p_background_texture = nullptr;
-	SDL_Texture* p_projection_texture = nullptr;
+	// SDL_Texture* p_projection_texture = nullptr;
 	// SDL_Surface* p_projection_surface = nullptr;
 	MainMenu* p_main_menu = nullptr;
 	World* p_world = nullptr;
@@ -43,9 +43,10 @@ public:
 	// AppWindow(const char* = "RT", Uint16 = AW_SHOW_BG, Uint32 = SDL_WINDOW_RESIZABLE );
 	virtual ~AppWindow();
 
-	void createTextures();
+	// void createTextures();
 
 	bool init(World*);
+	void resize();
 	
 	void setFlag(Uint16);
 	void resetFlag(Uint16);

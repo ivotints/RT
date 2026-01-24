@@ -93,6 +93,11 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, Camera* camera, RT_Rend
 }
 
 void traverseTLAS(const BVHNode* p_node, Camera* camera, RT_Renderer* rt_renderer) {
+	rt_renderer->renderMesh(
+				camera,
+				static_cast<ObjectLeaf*>(p_node->leaf)->shape
+			);
+	return;
 	FrustumResult result = camera->frustum.intersects(p_node->aabb);
 
 	if (result == FrustumResult::OUTSIDE) return;

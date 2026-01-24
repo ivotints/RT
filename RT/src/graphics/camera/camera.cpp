@@ -17,7 +17,7 @@ void Camera::setFovY(float new_fovY) {
 		this->fovY = 179.5f;
 	else
 		this->fovY = new_fovY;
-	this->setViewMatrix();
+	this->setProjectionMatrix();
 	std::cout << "fovY: " << this->fovY << std::endl;
 }
 

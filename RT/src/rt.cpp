@@ -108,7 +108,8 @@ int main(int argc, char* argv[])
 					AppWindow::running = false;
 				break;
 			case SDL_EVENT_WINDOW_RESIZED:
-					appWin.createTextures();
+					// appWin.createTextures();
+					appWin.resize();
 					appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
 					// appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
 				break;
