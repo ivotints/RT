@@ -1,9 +1,24 @@
 #pragma once
+#include <ostream>
+#include "ANSI_color_codes.hpp"
 
 template<int L>
 struct VectorI;
+typedef VectorI<2> VectorI2;
 typedef VectorI<3> VectorI3;
 typedef VectorI<4> VectorI4;
+
+template<>
+struct VectorI<2> {
+	union {
+		struct { int x, y; };
+		int data[2];
+	};
+
+	VectorI() : x(0), y(0) {}
+	VectorI(int _x, int _y)
+		: x(_x), y(_y) {}
+};
 
 template<>
 struct alignas(16) VectorI<3> {

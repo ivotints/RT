@@ -38,17 +38,17 @@ void FrameBuffer::clear(Uint32 color, float depthValue)
 	std::fill(depth,  depth  + width * height, depthValue);
 }
 
-void FrameBuffer::putPixel(int x, int y, float z, Uint32 color)
+void FrameBuffer::putPixel(int x, int y, float ndc_z, Uint32 color)
 {
 	if (x < 0 || x >= width || y < 0 || y >= height)
 		return;
 
 	int index = y * pitch + x;
 
-	// smaller z = closer to camera (view space)
-	if (z < depth[index])
+	// smaller ndc_z = closer to camera
+	if (ndc_z < depth[index])
 	{
-		depth[index] = z;
+		depth[index] = ndc_z;
 		pixels[index] = color;
 	}
 }

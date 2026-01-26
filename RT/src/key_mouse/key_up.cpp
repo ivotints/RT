@@ -2,18 +2,35 @@
 #include "app_window.hpp"
 
 void m(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL)
+	if (e.key.mod & SDL_KMOD_CTRL)	// menu
 		appWin.p_main_menu->toggling();
 }
 
 void b(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL)
+	if (e.key.mod & SDL_KMOD_CTRL) 	// backgroud
 		appWin.toggleFlag(AW_SHOW_BG);
 }
 
 void i(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL)
+	if (e.key.mod & SDL_KMOD_CTRL)	// object info
 		appWin.toggleFlag(AW_SHOW_INFO);
+}
+
+void t(AppWindow& appWin, SDL_Event& e) {
+	if (e.key.mod & SDL_KMOD_CTRL)	// draw active object - verteces or triangles
+		appWin.getActiveShape()->toggleFlag(DRAW_TRIANGLE);
+}
+
+void n(AppWindow& appWin, SDL_Event& e) {
+	if (e.key.mod & SDL_KMOD_CTRL)	// active object - draw normals
+		appWin.getActiveShape()->toggleFlag(DRAW_NORMAL);
+}
+
+void r(AppWindow& appWin, SDL_Event& e) {
+	if (e.key.mod & SDL_KMOD_CTRL) {	// reset active object
+		appWin.getActiveShape()->resetFlag(ALL_FLAGS);
+		appWin.getActiveShape()->setFlag(DRAW_TRIANGLE);
+	}
 }
 
 void esc(AppWindow& appWin, SDL_Event& e) {
@@ -33,6 +50,15 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_I:
 			i(appWin, e);
+		break;
+	case SDL_SCANCODE_T:
+			t(appWin, e);
+		break;
+	case SDL_SCANCODE_N:
+			n(appWin, e);
+		break;
+	case SDL_SCANCODE_R:
+			r(appWin, e);
 		break;
 	case SDL_SCANCODE_ESCAPE:
 			esc(appWin, e);

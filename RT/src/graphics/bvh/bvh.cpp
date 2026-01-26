@@ -3,6 +3,8 @@
 #include "camera.hpp"
 #include "shape.hpp"
 #include "utils.hpp"
+#include "app_window.hpp"
+#include "draw.hpp"
 
 BVHNode* buildBVH(std::vector<Shape*>& shapes, size_t start, size_t end) {
 	if (start >= end) return nullptr;
@@ -64,8 +66,8 @@ void refitTLAS(BVHNode* p_node) {
     if (p_node->right) p_node->aabb.expand(p_node->right->aabb);
 }
 
-void traverseBLAS(Shape* p_shape, const BVHNode* p_node, Camera* camera, RT_Renderer* rt_renderer) {
-	FrustumResult result = camera->frustum.intersects(p_node->aabb);
+void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
+	FrustumResult result = appWin->getActiveCamera()->frustum.intersects(p_node->aabb);
 
 	switch (result)
 	{
@@ -74,8 +76,8 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, Camera* camera, RT_Rend
 		case FrustumResult::INSIDE:
 		case FrustumResult::PARTIAL:
 			if (p_node->leaf) {
-				rt_renderer->renderMesh(
-					camera,
+				appWin->p_rt_renderer->renderMesh(
+					appWin,
 					p_shape,
 					static_cast<MeshLeaf*>(p_node->leaf)->start,
 					static_cast<MeshLeaf*>(p_node->leaf)->count
@@ -88,39 +90,46 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, Camera* camera, RT_Rend
 	}
 
 	// PARTIAL или INSIDE → идём к детям
-	traverseBLAS(p_shape, p_node->left, camera, rt_renderer);
-	traverseBLAS(p_shape, p_node->right, camera, rt_renderer);
+	traverseBLAS(p_shape, p_node->left, appWin);
+	traverseBLAS(p_shape, p_node->right, appWin);
 }
 
-void traverseTLAS(const BVHNode* p_node, Camera* camera, RT_Renderer* rt_renderer) {
-	rt_renderer->renderMesh(
-				camera,
-				static_cast<ObjectLeaf*>(p_node->leaf)->shape
-			);
+void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
+	// disable BVH for debug (BEGIN)
+	if (p_node->leaf)
+		appWin->p_rt_renderer->renderMesh(
+					appWin,
+					static_cast<ObjectLeaf*>(p_node->leaf)->shape
+				);
+	else {
+		traverseTLAS(p_node->left, appWin);
+		traverseTLAS(p_node->right, appWin);
+	}
 	return;
-	FrustumResult result = camera->frustum.intersects(p_node->aabb);
+	// disable BVH for debug (END)
+
+	FrustumResult result = appWin->getActiveCamera()->frustum.intersects(p_node->aabb);
 
 	if (result == FrustumResult::OUTSIDE) return;
 
 	if (p_node->leaf) {
 		if (result == FrustumResult::INSIDE) {
-			rt_renderer->renderMesh(
-				camera,
+			appWin->p_rt_renderer->renderMesh(
+				appWin,
 				static_cast<ObjectLeaf*>(p_node->leaf)->shape
 			);
 		} else { // PARTIAL
 			traverseBLAS(
 				static_cast<ObjectLeaf*>(p_node->leaf)->shape,
 				static_cast<ObjectLeaf*>(p_node->leaf)->shape->blas,
-				camera,
-				rt_renderer
+				appWin
 			);
 		}
 		return;
 	}
 	// PARTIAL или INSIDE → идём к детям
-	traverseTLAS(p_node->left, camera, rt_renderer);
-	traverseTLAS(p_node->right, camera, rt_renderer);
+	traverseTLAS(p_node->left, appWin);
+	traverseTLAS(p_node->right, appWin);
 }
 
 BVH::BVH() {
@@ -150,46 +159,4 @@ void BVH::deleteNode(BVHNode* p_node) {
 
 	delete p_node->leaf; // <-- полиморфно
 	delete p_node;
-}
-
-void drawBVH_recursion(const BVHNode* p_node, int depth = 0, int maxDepth = 10) {
-	if (!p_node) return;
-	if (depth > maxDepth) return;
-
-	// // Получаем вершины
-	// std::vector<glsl::vec4> verts;
-	// getAABBVertices(node->aabb, verts);
-
-	// // Цвет по глубине (от синего к красному)
-	// float t = float(depth) / float(maxDepth);
-	// Color c = lerp(Color(0,0,1), Color(1,0,0), t);
-
-	// // Рисуем все рёбра
-	// for (int i = 0; i < 12; ++i)
-	//	 drawLine(verts[edges[i][0]], verts[edges[i][1]], c);
-
-	// Рекурсивно в детей
-	drawBVH_recursion(p_node->left, depth + 1, maxDepth);
-	drawBVH_recursion(p_node->right, depth + 1, maxDepth);
-}
-
-void BVH::drawDebug() const {
-	if (!this->tlas) return;
-	// if (depth > maxDepth) return;
-
-	// Получаем вершины
-	std::vector<glsl::vec4> verts;
-	getAABBVertices(this->tlas->aabb, verts);
-
-	// Цвет по глубине (от синего к красному)
-	// float t = float(depth) / float(maxDepth);
-	// Color c = lerp(Color(0,0,1), Color(1,0,0), t);
-
-	// Рисуем все рёбра
-	// for (int i = 0; i < 12; ++i)
-	//	 drawLine(verts[edges[i][0]], verts[edges[i][1]], c);
-
-	// Рекурсивно в детей
-	// drawBVH(node->left, depth + 1, maxDepth);
-	// drawBVH(node->right, depth + 1, maxDepth);
 }

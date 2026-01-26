@@ -7,6 +7,7 @@
 
 class Camera;
 class Shape;
+class AppWindow;
 
 class RT_Renderer
 {
@@ -21,11 +22,12 @@ public:
 	virtual ~RT_Renderer();
 
 	SDL_Texture* getTexture();
+	FrameBuffer* getFrameBuffer();
 	Flags flags;
 	bool isValid();
 	bool resize();
 	bool beginFrame();
-	bool renderMesh(Camera*, Shape*);
-	bool renderMesh(Camera*, Shape*, size_t, size_t);
+	bool renderMesh(AppWindow*, Shape*);
+	bool renderMesh(AppWindow*, Shape*, size_t, size_t);
 	SDL_Texture* endFrame();
 };

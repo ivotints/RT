@@ -11,7 +11,7 @@ inline BVHNode* buildMeshBVH(
 	std::vector<uint32_t>& triIndices,
 	size_t start,
 	size_t count,
-	size_t maxLeafTris = 4)
+	size_t maxLeafTris = 32)
 {
 	if (count == 0)
 		return nullptr;

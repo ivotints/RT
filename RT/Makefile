@@ -110,6 +110,11 @@ RT_RENDERER_CPP :=	rt_renderer.cpp \
 					frame_buffer.cpp
 RT_RENDERER_SRC := $(addprefix $(RT_RENDERER_DIR)/, $(RT_RENDERER_CPP))
 
+## ===== Draw =====
+DRAW_DIR := $(GRATH_DIR)/draw
+DRAW_CPP :=	draw.cpp
+DRAW_SRC := $(addprefix $(DRAW_DIR)/, $(DRAW_CPP))
+
 ## ===== Shape =====
 SHAPE_DIR := $(GRATH_DIR)/shape
 SHAPE_CPP :=	shape.cpp \
@@ -165,6 +170,7 @@ SRC :=	$(MAIN_FILE) \
 		$(OBJECT_SRC) \
 		$(CAMERA_SRC) \
 		$(RT_RENDERER_SRC) \
+		$(DRAW_SRC) \
 		$(SHAPE_SRC) \
 		$(BVH_SRC) \
 		$(LIGHT_SRC) \

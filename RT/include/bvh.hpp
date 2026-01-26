@@ -58,7 +58,7 @@ const int edges[12][2] = {
 	{0,4},{1,5},{2,6},{3,7}  // вертикальные рёбра
 };
 
-void traverseTLAS(const BVHNode*, Camera*, RT_Renderer*);
+void traverseTLAS(const BVHNode*, AppWindow*);
 
 class BVH
 {
@@ -71,7 +71,6 @@ public:
 	void build(std::vector<Shape*>&);
 	// void transform(glsl::mat4&, glsl::mat4&);
 	void refit();
-	void drawDebug() const;
 	static void deleteNode(BVHNode*);
 
 private:

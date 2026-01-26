@@ -19,11 +19,12 @@ DRAW_BASIS - draw object's basis
 DRAW_BVH - draw BVH boxes
 CHANGED - basis of this object was changed
 */
-#define DRAW_VERTEX		0x0001
-#define DRAW_TRIANGLE	0x0002
-#define DRAW_NORMAL		0x0004
-#define DRAW_BASIS		0x0008
-#define DRAW_BVH		0x0010
+// #define DRAW_VERTEX		0x0001
+#define DRAW_TRIANGLE	0x0001
+#define DRAW_NORMAL		0x0002
+#define DRAW_BASIS		0x0004
+#define DRAW_BVH		0x0008
+#define ALL_FLAGS		0xFFFF
 
 enum ObjectType { CAMERA = 0, PLANE = 10,
 					SPHERE = 20, CYLINDER = 21, CONE = 22, CUBE = 23, PYRAMID = 24, HEMISPHERE = 25, TETRAHEDRON = 26, ICOSAHEDRON = 27,
