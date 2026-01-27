@@ -2,7 +2,7 @@
 
 #include "draw.inl"
 
-#define BVH_START_COLOR 0x777777FF
+#define BVH_START_COLOR 0x0000FFFF
 #define BVH_PLUS_COLOR 10
 
 // void drawVertices(FrameBuffer*, std::vector<VectorI4>&, Uint32);

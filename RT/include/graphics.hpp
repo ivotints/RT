@@ -33,19 +33,19 @@
 // 		: r(_r), g(_g), b(_b) {}
 // };
 
-#define RGBA_R 0
-#define RGBA_G 8
-#define RGBA_B 16
-#define RGBA_A 24
+// #define RGBA_R 0
+// #define RGBA_G 8
+// #define RGBA_B 16
+// #define RGBA_A 24
 
-struct alignas(16) RGBA8
-{
-	union {
-		struct { Uint8 a, b, g, r; };
-		Uint32 rgba;
-	};
+// struct alignas(16) RGBA8
+// {
+// 	union {
+// 		struct { Uint8 a, b, g, r; };
+// 		Uint32 rgba;
+// 	};
 
-	RGBA8() : a(1.f), b(0.f), g(0.f), r(0.f) {}
-	RGBA8(float _r, float _g, float _b, float _a = 1.0f)
-		: a(_a), b(_b), g(_g), r(_r) {}
-};
+// 	RGBA8() : a(1.f), b(0.f), g(0.f), r(0.f) {}
+// 	RGBA8(float _r, float _g, float _b, float _a = 1.0f)
+// 		: a(_a), b(_b), g(_g), r(_r) {}
+// };

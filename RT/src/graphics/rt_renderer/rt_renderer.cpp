@@ -5,12 +5,13 @@
 #include "shape.hpp"
 #include "vector_i.hpp"
 #include "draw.hpp"
+#include "color.hpp"
 
 RT_Renderer::RT_Renderer(SDL_Renderer* renderer_) : renderer(renderer_)
 {
 	frameTexture = SDL_CreateTexture(
 		renderer,
-		SDL_PIXELFORMAT_RGBA8888,
+		PIXEL_FORMAT,
 		SDL_TEXTUREACCESS_STREAMING,
 		AppWindow::width,
 		AppWindow::height
@@ -44,7 +45,7 @@ bool RT_Renderer::resize() {
 	
 	frameTexture = SDL_CreateTexture(
 		renderer,
-		SDL_PIXELFORMAT_RGBA8888,
+		PIXEL_FORMAT,
 		SDL_TEXTUREACCESS_STREAMING,
 		AppWindow::width,
 		AppWindow::height
@@ -89,43 +90,12 @@ bool RT_Renderer::renderMesh(AppWindow* appWin, Shape* shape, size_t start, size
 		triangle.x = shape->mesh[idx].x;
 		triangle.y = shape->mesh[idx].y;
 		triangle.z = shape->mesh[idx].z;
-		// v1 = camera->view_projection_matrix * shape->vertices_w[triangle.x];
-		// v2 = camera->view_projection_matrix * shape->vertices_w[triangle.y];
-		// v3 = camera->view_projection_matrix * shape->vertices_w[triangle.z];
-
-		// ndc1 = glsl::vec3(v1.x / v1.w, v1.y / v1.w, v1.z / v1.w);
-		// ndc2 = glsl::vec3(v2.x / v2.w, v2.y / v2.w, v2.z / v2.w);
-		// ndc3 = glsl::vec3(v3.x / v3.w, v3.y / v3.w, v3.z / v3.w);
-
-		// vi1 = VectorI2(
-		// 		static_cast<int>(round((ndc1.x * 0.5f + 0.5f) * AppWindow::width)),
-		// 		static_cast<int>(round((1.0f - (ndc1.y * 0.5f + 0.5f)) * AppWindow::height))
-		// 		// static_cast<int>(round((ndc1.x + 1) * 0.5f * AppWindow::width)),
-		// 		// static_cast<int>(round((1 - ndc1.y) * 0.5f * AppWindow::height))
-		// 	);
-
-		// vi2 = VectorI2(
-		// 		static_cast<int>(round((ndc2.x * 0.5f + 0.5f) * AppWindow::width)),
-		// 		static_cast<int>(round((1.0f - (ndc2.y * 0.5f + 0.5f)) * AppWindow::height))
-		// 		// static_cast<int>(round((ndc2.x + 1) * 0.5f * AppWindow::width)),
-		// 		// static_cast<int>(round((1 - ndc2.y) * 0.5f * AppWindow::height))
-		// 	);
-
-		// vi3 = VectorI2(
-		// 		static_cast<int>(round((ndc3.x * 0.5f + 0.5f) * AppWindow::width)),
-		// 		static_cast<int>(round((1.0f - (ndc3.y * 0.5f + 0.5f)) * AppWindow::height))
-		// 		// static_cast<int>(round((ndc3.x + 1) * 0.5f * AppWindow::width)),
-		// 		// static_cast<int>(round((1 - ndc3.y) * 0.5f * AppWindow::height))
-		// 	);
 
 		pz1 = getPointZ(camera->view_projection_matrix, shape->vertices_w[triangle.x]);
 		pz2 = getPointZ(camera->view_projection_matrix, shape->vertices_w[triangle.y]);
 		pz3 = getPointZ(camera->view_projection_matrix, shape->vertices_w[triangle.z]);
 
 		if (draw_tris) {
-			// PointZ pz1 {vi1, ndc1.z};
-			// PointZ pz2 {vi2, ndc2.z};
-			// PointZ pz3 {vi3, ndc3.z};
 			drawLine(&frame_buffer, pz1, pz2, color);
 			drawLine(&frame_buffer, pz2, pz3, color);
 			drawLine(&frame_buffer, pz3, pz1, color);

@@ -94,11 +94,11 @@ int main(int argc, char* argv[])
 
 	SDL_Event e;
 
-	RGBA8 bg_color;
-	bg_color.rgba = BACKGROUND_COLOR;
+	Color bg_color;
+	bg_color.setPixelFormat(BACKGROUND_COLOR);
 
 	SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
-	SDL_SetRenderDrawColor(appWin.p_renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
+	SDL_SetRenderDrawColor(appWin.p_renderer, bg_color.rgba.r, bg_color.rgba.g, bg_color.rgba.b, bg_color.rgba.a);
 
 	while (AppWindow::running) {
 		while (SDL_PollEvent(&e)) {

@@ -5,6 +5,7 @@
 #include "graphics.hpp"
 #include "basis.hpp"
 #include "material.hpp"
+#include "color.hpp"
 
 #define STEP 5.f
 #define ANGLE 2.5f
@@ -38,7 +39,7 @@ public:
 	ObjectType type;
 	Basis basis;
 	Basis basis_c;
-	RGBA8 color;
+	Color color;
 
 	Object();
 	virtual ~Object();

@@ -9,9 +9,7 @@ AppWindow::AppWindow(const char* _title, Uint16 _flags, Uint32 _sdl_window_flags
 {}
 
 AppWindow::~AppWindow()
-{
-
-}
+{}
 
 bool AppWindow::init(World* _p_world) {
 	p_world = _p_world;
@@ -54,29 +52,6 @@ void AppWindow::resize() {
 	SDL_GetWindowSize(p_window, &width, &height);
 	p_rt_renderer->resize();
 }
-
-// void AppWindow::createTextures() {
-// 	Logger::log(DEBUG, "Create textures and surface");
-// 	SDL_GetWindowSize(p_window, &width, &height);
-
-// 	if (p_projection_texture)
-// 		SDL_DestroyTexture(p_projection_texture);
-// 	p_projection_texture = SDL_CreateTexture(
-// 		p_renderer,
-// 		SDL_PIXELFORMAT_RGBA8888,
-// 		SDL_TEXTUREACCESS_STREAMING,
-// 		width,
-// 		height
-// 	);
-
-// 	// if (p_projection_surface)
-// 	// 	SDL_DestroySurface(p_projection_surface);
-// 	// p_projection_surface = SDL_CreateSurface(
-// 	// 	p_projection_texture->w,
-// 	// 	p_projection_texture->h,
-// 	// 	p_projection_texture->format
-// 	// );
-// }
 
 void AppWindow::setFlag(Uint16 flag) {
 	flags |= flag;	// Устанавливаем биты

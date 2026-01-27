@@ -3,6 +3,7 @@
 #include "vector_i.hpp"
 #include "bvh.hpp"
 #include "app_window.hpp"
+#include "color.hpp"
 
 // void drawVertices(FrameBuffer* frame_buffer, std::vector<VectorI4>& coords, Uint32 _color) {
 // 	std::vector<VectorI4>::iterator it = coords.begin();
@@ -29,7 +30,9 @@ void drawBVH (AppWindow* appWin, const BVHNode* node, int depth, int maxDepth) {
 	getAABBVertices(node->aabb, verts);
 
 	// Цвет по глубине (от синего к красному)
-	Uint32 color = BVH_START_COLOR;
+	Color color;
+	color.setPixelFormat(BVH_START_COLOR);
+	color.add(0, 20 * depth, -20 * depth);
 	PointZ pz1, pz2;
 	Camera* camera = appWin->getActiveCamera();
 
@@ -37,7 +40,7 @@ void drawBVH (AppWindow* appWin, const BVHNode* node, int depth, int maxDepth) {
 	for (int i = 0; i < 12; ++i) {
 		pz1 = getPointZ(camera->view_projection_matrix, verts[edges[i][0]]);
 		pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
-		drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color);
+		drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
 	}
 
 	// Рекурсивно в детей

@@ -53,9 +53,9 @@ void Information::setText(Object* p_object) {
 						 + "; y = " + std::to_string(p_object->basis.k.y) \
 						 + "; z = " + std::to_string(p_object->basis.k.z) + ")";
 	this->p_text = TTF_CreateText(this->p_text_engine, this->p_font, str.c_str(), 0);
-	RGBA8 f_color;
-	f_color.rgba = INFO_TTF_COLOR;
-	TTF_SetTextColor(this->p_text, f_color.r, f_color.g, f_color.b, f_color.a);
+	Color f_color;
+	f_color.setPixelFormat(INFO_TTF_COLOR);
+	TTF_SetTextColor(this->p_text, f_color.rgba.r, f_color.rgba.g, f_color.rgba.b, f_color.rgba.a);
 }
 
 TTF_Text* Information::getText() {
