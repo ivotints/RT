@@ -157,6 +157,6 @@ void BVH::deleteNode(BVHNode* p_node) {
 	deleteNode(p_node->left);
 	deleteNode(p_node->right);
 
-	delete p_node->leaf; // <-- полиморфно
+	delete p_node->leaf;
 	delete p_node;
 }

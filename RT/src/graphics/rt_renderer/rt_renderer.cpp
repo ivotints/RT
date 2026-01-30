@@ -65,11 +65,14 @@ bool RT_Renderer::beginFrame() {
 }
 
 bool RT_Renderer::renderMesh(AppWindow* appWin, Shape* shape) {
-	return renderMesh(appWin, shape, 0, shape->mesh.size());
+	// drawShapeBLAS(appWin, shape, shape->blas);
+	// return renderMesh(appWin, shape, 0, shape->mesh.size());
+	unsigned int counter = 0;
+	drawShapeBLAS_Leaf(appWin, shape, shape->blas, counter);
+	return true;
 }
 
 bool RT_Renderer::renderMesh(AppWindow* appWin, Shape* shape, size_t start, size_t count) {
-	drawBVH(appWin, shape->blas);
 	VectorI3 triangle;
 	glsl::vec4 v1, v2, v3;
 	glsl::vec3 ndc1, ndc2, ndc3;

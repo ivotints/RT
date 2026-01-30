@@ -20,16 +20,13 @@
 // 	}
 // }
 
-void drawBVH (AppWindow* appWin, const BVHNode* node, int depth, int maxDepth) {
-	// if (!this->tlas) return;
-	if (!node) return;
-	if (depth > maxDepth) return;
+void drawTLAS (AppWindow* appWin, const BVHNode* node, int depth, int maxDepth) {
+	if (!node || depth > maxDepth) return;
 
 	// Получаем вершины
 	std::vector<glsl::vec4> verts;
 	getAABBVertices(node->aabb, verts);
 
-	// Цвет по глубине (от синего к красному)
 	Color color;
 	color.setPixelFormat(BVH_START_COLOR);
 	color.add(0, 20 * depth, -20 * depth);
@@ -44,6 +41,60 @@ void drawBVH (AppWindow* appWin, const BVHNode* node, int depth, int maxDepth) {
 	}
 
 	// Рекурсивно в детей
-	drawBVH(appWin, node->left, depth + 1, maxDepth);
-	drawBVH(appWin, node->right, depth + 1, maxDepth);
+	drawTLAS(appWin, node->left, depth + 1, maxDepth);
+	drawTLAS(appWin, node->right, depth + 1, maxDepth);
+}
+
+void drawShapeBLAS (AppWindow* appWin, const Shape* shape, const BVHNode* node) {
+	if (!shape || !node) return;
+	if (node->leaf) {
+		// Получаем вершины
+		std::vector<glsl::vec4> verts;
+		getAABBVertices(node->aabb, verts);
+
+		Color color;
+		color.setPixelFormat(BVH_START_COLOR);
+		PointZ pz1, pz2;
+		Camera* camera = appWin->getActiveCamera();
+
+		// Рисуем все рёбра
+		for (int i = 0; i < 12; ++i) {
+			pz1 = getPointZ(camera->view_projection_matrix, verts[edges[i][0]]);
+			pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
+			drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
+		}
+	}
+
+	// Рекурсивно в детей
+	drawShapeBLAS(appWin, shape, node->left);
+	drawShapeBLAS(appWin, shape, node->right);
+}
+
+void drawShapeBLAS_Leaf (AppWindow* appWin, Shape* shape, const BVHNode* node, unsigned int& counter) {
+	if (!shape || !node) return;
+	if (node->leaf) {
+		++counter;
+		if (counter != appWin->blas_index)
+			return;
+		// Получаем вершины
+		std::vector<glsl::vec4> verts;
+		getAABBVertices(node->aabb, verts);
+
+		Color color;
+		color.setPixelFormat(BVH_START_COLOR);
+		PointZ pz1, pz2;
+		Camera* camera = appWin->getActiveCamera();
+
+		// Рисуем все рёбра
+		for (int i = 0; i < 12; ++i) {
+			pz1 = getPointZ(camera->view_projection_matrix, verts[edges[i][0]]);
+			pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
+			drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
+		}
+		appWin->p_rt_renderer->renderMesh(appWin, shape,
+			static_cast<MeshLeaf*>(node->leaf)->start,
+			static_cast<MeshLeaf*>(node->leaf)->count);
+	}
+	drawShapeBLAS_Leaf(appWin, shape, node->left, counter);
+	drawShapeBLAS_Leaf(appWin, shape, node->right, counter);
 }

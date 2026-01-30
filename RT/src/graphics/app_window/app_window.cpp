@@ -154,7 +154,7 @@ void AppWindow::drawObjects() {
 
 	p_rt_renderer->beginFrame();
 	traverseTLAS(p_world->bvh.tlas, this);
-	drawBVH(this, p_world->bvh.tlas);
+	// drawBVH(this, p_world->bvh.tlas);
 	p_rt_renderer->endFrame();
 
 	// std::vector<Shape*>::iterator it = p_world->shapes.begin();

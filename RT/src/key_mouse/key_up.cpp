@@ -42,6 +42,12 @@ void esc(AppWindow& appWin, SDL_Event& e) {
 void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 	switch (e.key.scancode)
 	{
+	case SDL_SCANCODE_KP_PLUS:
+		++appWin.blas_index;
+		break;
+	case SDL_SCANCODE_KP_MINUS:
+		appWin.blas_index = appWin.blas_index == 1 ? 1 : appWin.blas_index - 1;
+		break;
 	case SDL_SCANCODE_B:
 			b(appWin, e);
 		break;

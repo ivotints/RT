@@ -30,6 +30,8 @@ public:
 	static int width;
 	static int height;
 
+	unsigned int blas_index = 1;
+
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;
 	RT_Renderer* p_rt_renderer = nullptr;
@@ -39,7 +41,8 @@ public:
 	MainMenu* p_main_menu = nullptr;
 	World* p_world = nullptr;
 
-	AppWindow(const char* = "RT", Uint16 = AW_SHOW_INFO, Uint32 = SDL_WINDOW_RESIZABLE);
+	AppWindow(const char* = "RT", Uint16 = 0, Uint32 = SDL_WINDOW_RESIZABLE);
+	// AppWindow(const char* = "RT", Uint16 = AW_SHOW_INFO, Uint32 = SDL_WINDOW_RESIZABLE);
 	// AppWindow(const char* = "RT", Uint16 = AW_SHOW_BG, Uint32 = SDL_WINDOW_RESIZABLE );
 	virtual ~AppWindow();
 
