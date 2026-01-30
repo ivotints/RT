@@ -72,31 +72,29 @@ namespace glsl {
 		return fromAxisAngleRad(vec3(axis), radians(angle));
 	};
 
-	CUDA_DEVICE quaternion FromTo(vec3 from, vec3 to)
+	CUDA_DEVICE quaternion rotateFromTo(vec3 from, vec3 to, vec3 up)
 	{
 		from = normalize(from);
 		to   = normalize(to);
 
 		float cosTheta = dot(from, to);
 
+		// если почти совпадают — не крутим
+		if (cosTheta > 0.9999f)
+			return quaternion();
+
+		vec3 axis;
+
+		// 180° кейс
 		if (cosTheta < -0.9999f)
 		{
-			// 180° case → choose perpendicular axis
-			vec3 axis = normalize(cross(vec3(0,1,0), from));
-			if (length(axis) < 0.001f)
-				axis = normalize(cross(vec3(1,0,0), from));
-
+			axis = normalize(up);   // ВАЖНО: фиксируем ось
 			return fromAxisAngleRad(axis, M_PI);
 		}
 
-		vec3 axis = cross(from, to);
-		float s = sqrt((1 + cosTheta) * 2);
+		axis = normalize(cross(from, to));
+		float angle = acos(cosTheta);
 
-		return quaternion(
-			s * 0.5f,
-			axis.x / s,
-			axis.y / s,
-			axis.z / s
-		);
+		return fromAxisAngleRad(axis, angle);
 	}
 }

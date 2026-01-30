@@ -25,12 +25,12 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	}
 
 	// Set basis
-	camera->basis.CreateFromForward(glsl::vec3(0,0,-1));
+	// camera->basis.CreateFromForward(glsl::vec3(0,0,-1));
 	camera->basis.coord = glsl::vec3(0,0,0);
 	camera->basis.i = glsl::vec3(1,0,0);
 	camera->basis.j = glsl::vec3(0,1,0);
 	camera->basis.k = glsl::vec3(0,0,-1);
-	glsl::quaternion quat = glsl::FromTo(glsl::vec3(0,0,-1), camera->forward);
+	glsl::quaternion quat = glsl::rotateFromTo(camera->basis.k, camera->forward, camera->basis.j);
 	camera->Rotate(quat);
 
 	// Get angle
