@@ -39,7 +39,7 @@ bool getUpBasis(Basis& basis, std::stringstream& line_s) {
 }
 
 // bool getForwardBasis(Basis& basis, std::stringstream& line_s) {
-// 	std::vector<float> arr;
+// 	std::vector<float> arr;  
 // 	if (!getN_T(arr, 3, line_s))
 // 		return false;
 // 	basis.CreateFromForward(Vector4(arr[0], arr[1], arr[2], 0.f));

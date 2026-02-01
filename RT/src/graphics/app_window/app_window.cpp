@@ -153,6 +153,8 @@ void AppWindow::drawObjects() {
 	// SDL_memset4(p_projection_surface->pixels, 0, p_projection_surface->w * p_projection_surface->h);	
 
 	p_rt_renderer->beginFrame();
+	if (isFlagSet(DRAW_TLAS))
+		drawTLAS(this, p_world->bvh.tlas);
 	traverseTLAS(p_world->bvh.tlas, this);
 	// drawBVH(this, p_world->bvh.tlas);
 	p_rt_renderer->endFrame();

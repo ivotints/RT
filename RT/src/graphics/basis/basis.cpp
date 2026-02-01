@@ -3,25 +3,63 @@
 #include "GLSL/quaternion.hpp"
 #include "ANSI_color_codes.hpp"
 
-Basis::Basis()
+Basis::Basis() :
+	coord(glsl::vec3 (0.f, 0.f, 0.f)),
+	i(glsl::vec3 (1.f, 0.f, 0.f)),
+	j(glsl::vec3 (0.f, 1.f, 0.f)),
+	k(glsl::vec3 (0.f, 0.f, 1.f)),
+	eye(coord),
+	right(i),
+	up(j),
+	forward(k)
 {}
 
 Basis::Basis(float _x, float _y, float _z) :
-	coord(glsl::vec3(_x, _y, _z))
+	coord(glsl::vec3(_x, _y, _z)),
+	i(glsl::vec3 (1.f, 0.f, 0.f)),
+	j(glsl::vec3 (0.f, 1.f, 0.f)),
+	k(glsl::vec3 (0.f, 0.f, 1.f)),
+	eye(coord),
+	right(i),
+	up(j),
+	forward(k)
 {}
 
-Basis::Basis(glsl::vec3& v)
+Basis::Basis(glsl::vec3& v) :
+	coord(glsl::vec3 (0.f, 0.f, 0.f)),
+	i(glsl::vec3 (1.f, 0.f, 0.f)),
+	j(glsl::vec3 (0.f, 1.f, 0.f)),
+	k(glsl::vec3 (0.f, 0.f, 1.f)),
+	eye(coord),
+	right(i),
+	up(j),
+	forward(k)
 {
 	this->CreateFromUp(v);
 }
 
-Basis::Basis(glsl::vec3 v)
+Basis::Basis(glsl::vec3 v) :
+	coord(glsl::vec3 (0.f, 0.f, 0.f)),
+	i(glsl::vec3 (1.f, 0.f, 0.f)),
+	j(glsl::vec3 (0.f, 1.f, 0.f)),
+	k(glsl::vec3 (0.f, 0.f, 1.f)),
+	eye(coord),
+	right(i),
+	up(j),
+	forward(k)
 {
 	this->CreateFromUp(v);
 }
 
 Basis::Basis(float _x, float _y, float _z, glsl::vec3& v) :
-	coord(glsl::vec3(_x, _y, _z))
+	coord(glsl::vec3(_x, _y, _z)),
+	i(glsl::vec3 (1.f, 0.f, 0.f)),
+	j(glsl::vec3 (0.f, 1.f, 0.f)),
+	k(glsl::vec3 (0.f, 0.f, 1.f)),
+	eye(coord),
+	right(i),
+	up(j),
+	forward(k)
 {
 	this->CreateFromUp(v);
 }
@@ -30,15 +68,15 @@ Basis::~Basis()
 {}
 
 // Объект: задаём вверх (ось j)
-void Basis::CreateFromUp(const glsl::vec3& up) {
-	if (glsl::length(up) < FLT_EPSILON) {
+void Basis::CreateFromUp(const glsl::vec3& _up) {
+	if (glsl::length(_up) < FLT_EPSILON) {
 		this->i = glsl::vec3(1.f, 0.f, 0.f);
 		this->j = glsl::vec3(0.f, 1.f, 0.f);
 		this->k = glsl::vec3(0.f, 0.f, 1.f);
 		return;
 	}
 
-	glsl::vec3 jv = glsl::normalize(glsl::vec3(up));
+	glsl::vec3 jv = glsl::normalize(glsl::vec3(_up));
 
 	// Выбираем хелпер, чтобы не был коллинеарен j
 	glsl::vec3 helper = (std::fabs(jv.y) < 0.9f)
@@ -54,15 +92,15 @@ void Basis::CreateFromUp(const glsl::vec3& up) {
 }
 
 // Камера: задаём forward (ось k)
-void Basis::CreateFromForward(const glsl::vec3& forward) {
-	if (glsl::length(forward) < FLT_EPSILON) {
+void Basis::CreateFromForward(const glsl::vec3& _forward) {
+	if (glsl::length(_forward) < FLT_EPSILON) {
 		this->i = glsl::vec3(1.f, 0.f, 0.f);
 		this->j = glsl::vec3(0.f, 1.f, 0.f);
 		this->k = glsl::vec3(0.f, 0.f, 1.f);
 		return;
 	}
 
-	glsl::vec3 kv = glsl::normalize(glsl::vec3(forward)); // камера смотрит вдоль +Z
+	glsl::vec3 kv = glsl::normalize(glsl::vec3(_forward)); // камера смотрит вдоль +Z
 
 	glsl::vec3 helper = (std::fabs(kv.y) < 0.9f)
 		? glsl::vec3(0.f, 1.f, 0.f)

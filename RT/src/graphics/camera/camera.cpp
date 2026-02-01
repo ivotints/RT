@@ -40,18 +40,22 @@ void Camera::setAspect(float new_aspect) {
 
 void Camera::setViewMatrix()
 {
-	// glsl::vec3 f = normalize(forward);
-	// glsl::vec3 r = normalize(cross(f, glsl::vec3(0,1,0)));
-	// glsl::vec3 u = cross(r, f);
+	/* Right hand - OpenGL-style
+	|  R.x   R.y   R.z  -dot(R, eye) |
+	|  U.x   U.y   U.z  -dot(U, eye) |
+	| -F.x  -F.y  -F.z   dot(F, eye) |
+	|   0     0     0        1       |
+	*/
 
-	glsl::vec3 f = this->basis.k;
-	glsl::vec3 r = this->basis.i;
-	glsl::vec3 u = this->basis.j;
+	glsl::vec3 e = this->basis.eye;
+	glsl::vec3 r = this->basis.right;
+	glsl::vec3 u = this->basis.up;
+	glsl::vec3 f = this->basis.forward;
 
 	this->view_matrix[0] = glsl::vec4( r, 0 );
 	this->view_matrix[1] = glsl::vec4( u, 0 );
 	this->view_matrix[2] = glsl::vec4( -f, 0 );
-	this->view_matrix[3] = glsl::vec4( -glsl::dot(r,basis.coord), -glsl::dot(u,basis.coord), glsl::dot(f,basis.coord), 1 );
+	this->view_matrix[3] = glsl::vec4( -glsl::dot(r,e), -glsl::dot(u,e), glsl::dot(f,e), 1 );
 
 	this->setMatrix();
 }
@@ -73,7 +77,7 @@ void Camera::setProjectionMatrix(float znear, float zfar)
 }
 
 void Camera::setMatrix() {
-	this->view_projection_matrix = this->projection_matrix * view_matrix;
+	this->view_projection_matrix = this->projection_matrix * this->view_matrix;
 	this->frustum.buildWorldSpaceFrustum(
 		this->fovY,
 		this->aspect,

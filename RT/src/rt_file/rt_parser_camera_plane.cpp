@@ -13,25 +13,21 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	Camera* camera = new Camera();
 
 	// Get coordinates
-	if (!getVector3(camera->basis.coord, line_s)) {
+	if (!getVector3(camera->basis.eye, line_s)) {
 		delete camera;
 		return false;
 	}
 
 	// Get forward vector
-	if (!getVector3(camera->forward, line_s)) {
+	if (!getVector3(camera->basis.forward, line_s)) {
 		delete camera;
 		return false;
 	}
 
-	// Set basis
-	// camera->basis.CreateFromForward(glsl::vec3(0,0,-1));
-	camera->basis.coord = glsl::vec3(0,0,0);
-	camera->basis.i = glsl::vec3(1,0,0);
-	camera->basis.j = glsl::vec3(0,1,0);
-	camera->basis.k = glsl::vec3(0,0,-1);
-	glsl::quaternion quat = glsl::rotateFromTo(camera->basis.k, camera->forward, camera->basis.j);
-	camera->Rotate(quat);
+	glsl::normalize(camera->basis.forward);
+
+	camera->basis.right = glsl::normalize(glsl::cross(camera->basis.forward, glsl::vec3(0,1,0)));
+	camera->basis.up    = glsl::cross(camera->basis.right, camera->basis.forward);
 
 	// Get angle
 	camera->setFovY(getFlat(line_s));

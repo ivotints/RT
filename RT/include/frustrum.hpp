@@ -62,7 +62,7 @@ struct Frustum {
 		glsl::vec3 Cn = basis.coord + basis.k * near;
 		glsl::vec3 Cf = basis.coord + basis.k * far;
 
-		float h_near = 2 * tan(fovY * .5f) * near;
+		float h_near = 2 * tan(glsl::radians(fovY) * .5f) * near;
 		float w_near = h_near * aspect;
 
 		// float h_far  = 2 * tan(fovY * .5f) * far;

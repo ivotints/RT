@@ -7,10 +7,15 @@ class Basis
 {
 private:
 public:
-	glsl::vec3 coord = {0.f, 0.f, 0.f};
-	glsl::vec3 i = {1.f, 0.f, 0.f};
-	glsl::vec3 j = {0.f, 1.f, 0.f};
-	glsl::vec3 k = {0.f, 0.f, 1.f};
+	glsl::vec3 coord;
+	glsl::vec3 i;
+	glsl::vec3 j;
+	glsl::vec3 k;
+
+	glsl::vec3& eye;
+	glsl::vec3& right;
+	glsl::vec3& up;
+	glsl::vec3& forward;
 
 	Basis();
 	Basis(float, float, float);

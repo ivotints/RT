@@ -4,6 +4,8 @@
 #include "SDL3/SDL.h"
 #include "graphics.hpp"
 
+#define FRAMEBUFFER_BACKGROUND_COLOR 0x00000000
+
 class FrameBuffer
 {
 private:
@@ -19,6 +21,6 @@ public:
 
 	void create(int, int);
 	void remove();
-	void clear(Uint32 = BACKGROUND_COLOR, float = FLT_MAX);
+	void clear(Uint32 = FRAMEBUFFER_BACKGROUND_COLOR, float = FLT_MAX);
 	void putPixel(int, int, float, Uint32);
 };

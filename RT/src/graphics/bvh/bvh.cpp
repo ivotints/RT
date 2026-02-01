@@ -76,6 +76,8 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 		case FrustumResult::INSIDE:
 		case FrustumResult::PARTIAL:
 			if (p_node->leaf) {
+				if (p_shape->isFlagSet(DRAW_BLAS))
+					drawShapeBLAS(appWin, p_shape, p_shape->blas);
 				appWin->p_rt_renderer->renderMesh(
 					appWin,
 					p_shape,
@@ -95,35 +97,31 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 }
 
 void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
-	// disable BVH for debug (BEGIN)
-	if (p_node->leaf)
-		appWin->p_rt_renderer->renderMesh(
-					appWin,
-					static_cast<ObjectLeaf*>(p_node->leaf)->shape
-				);
-	else {
-		traverseTLAS(p_node->left, appWin);
-		traverseTLAS(p_node->right, appWin);
-	}
-	return;
-	// disable BVH for debug (END)
+	// // disable BVH for debug (BEGIN)
+	// if (p_node->leaf)
+	// 	appWin->p_rt_renderer->renderMesh(
+	// 				appWin,
+	// 				static_cast<ObjectLeaf*>(p_node->leaf)->shape
+	// 			);
+	// else {
+	// 	traverseTLAS(p_node->left, appWin);
+	// 	traverseTLAS(p_node->right, appWin);
+	// }
+	// return;
+	// // disable BVH for debug (END)
 
 	FrustumResult result = appWin->getActiveCamera()->frustum.intersects(p_node->aabb);
 
 	if (result == FrustumResult::OUTSIDE) return;
 
 	if (p_node->leaf) {
+		Shape* shape = static_cast<ObjectLeaf*>(p_node->leaf)->shape;
 		if (result == FrustumResult::INSIDE) {
-			appWin->p_rt_renderer->renderMesh(
-				appWin,
-				static_cast<ObjectLeaf*>(p_node->leaf)->shape
-			);
+			if (shape->isFlagSet(DRAW_BLAS))
+				drawShapeBLAS(appWin, shape, shape->blas);
+			appWin->p_rt_renderer->renderMesh(appWin, shape);
 		} else { // PARTIAL
-			traverseBLAS(
-				static_cast<ObjectLeaf*>(p_node->leaf)->shape,
-				static_cast<ObjectLeaf*>(p_node->leaf)->shape->blas,
-				appWin
-			);
+			traverseBLAS(shape, shape->blas, appWin );
 		}
 		return;
 	}

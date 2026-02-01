@@ -9,6 +9,7 @@
 #define AW_SHOW_INFO 0x0002
 #define AW_SHOW_FSAVE 0x0004
 #define AW_SHOW_DIALOG 0x0008
+#define DRAW_TLAS 0x0010
 
 #define BORDER_PADDING 5
 
