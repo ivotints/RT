@@ -30,6 +30,8 @@ public:
 	static bool running;
 	static int width;
 	static int height;
+	double dt;
+	const double fixedStep = 1.0 / 120.0;
 
 	unsigned int blas_index = 1;
 

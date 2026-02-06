@@ -100,6 +100,10 @@ int main(int argc, char* argv[])
 	SDL_SetRenderDrawBlendMode(appWin.p_renderer, SDL_BLENDMODE_NONE);
 	SDL_SetRenderDrawColor(appWin.p_renderer, bg_color.rgba.r, bg_color.rgba.g, bg_color.rgba.b, bg_color.rgba.a);
 
+	const uint64_t freq = SDL_GetPerformanceFrequency();
+	uint64_t now, last = SDL_GetPerformanceCounter();
+	double accumulator = 0.0;
+
 	while (AppWindow::running) {
 		while (SDL_PollEvent(&e)) {
 			switch (e.type)
@@ -130,26 +134,35 @@ int main(int argc, char* argv[])
 			}
 		}
 		
-        SDL_RenderClear(appWin.p_renderer);
-		if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))
-			SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
-		
-		world.bvh.build(world.shapes);
-		appWin.drawObjects();
-		appWin.drawInfo();
+		now = SDL_GetPerformanceCounter();
+		appWin.dt = (double)(now - last) / (double)freq; // float в секундах
+		last = now;
+		accumulator += appWin.dt;
 
-		// if (appWin.p_projection_texture)
-		// 	SDL_RenderTexture(appWin.p_renderer, appWin.p_projection_texture, nullptr, nullptr);
-		appWin.p_main_menu->draw();
-		SDL_RenderPresent(appWin.p_renderer);
+		while (accumulator >= appWin.fixedStep)
+		{
+			SDL_RenderClear(appWin.p_renderer);
+			if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))
+				SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
+			
+			world.bvh.build(world.shapes);
+			appWin.drawObjects();
+			appWin.drawInfo();
 
-		if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
-			appWin.resetFlag(AW_SHOW_FSAVE);
-			if (!appWin.isFlagSet(AW_SHOW_DIALOG)) {	
-				appWin.setFlag(AW_SHOW_DIALOG);
-				const char default_location[] = "~/Pictures";
-				SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), default_location);
+			// if (appWin.p_projection_texture)
+			// 	SDL_RenderTexture(appWin.p_renderer, appWin.p_projection_texture, nullptr, nullptr);
+			appWin.p_main_menu->draw();
+			SDL_RenderPresent(appWin.p_renderer);
+
+			if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
+				appWin.resetFlag(AW_SHOW_FSAVE);
+				if (!appWin.isFlagSet(AW_SHOW_DIALOG)) {	
+					appWin.setFlag(AW_SHOW_DIALOG);
+					const char default_location[] = "~/Pictures";
+					SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), default_location);
+				}
 			}
+			accumulator -= appWin.fixedStep;
 		}
 	}
 

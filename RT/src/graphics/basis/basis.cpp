@@ -69,7 +69,7 @@ Basis::~Basis()
 
 // Объект: задаём вверх (ось j)
 void Basis::CreateFromUp(const glsl::vec3& _up) {
-	if (glsl::length(_up) < FLT_EPSILON) {
+	if (glsl::length(_up) < EPS_GEOM) {
 		this->i = glsl::vec3(1.f, 0.f, 0.f);
 		this->j = glsl::vec3(0.f, 1.f, 0.f);
 		this->k = glsl::vec3(0.f, 0.f, 1.f);
@@ -93,7 +93,7 @@ void Basis::CreateFromUp(const glsl::vec3& _up) {
 
 // Камера: задаём forward (ось k)
 void Basis::CreateFromForward(const glsl::vec3& _forward) {
-	if (glsl::length(_forward) < FLT_EPSILON) {
+	if (glsl::length(_forward) < EPS_GEOM) {
 		this->i = glsl::vec3(1.f, 0.f, 0.f);
 		this->j = glsl::vec3(0.f, 1.f, 0.f);
 		this->k = glsl::vec3(0.f, 0.f, 1.f);

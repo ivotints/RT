@@ -225,7 +225,7 @@ ifeq ($(HAVE_CUDA),1)
 	LIBS := -Xlinker -l:$(SDL_NAME) -Xlinker -l:$(SDL_IMAGE_NAME) -Xlinker -l:$(SDL_TTF_NAME) -Xlinker -lfreetype -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
 #	-Xlinker -lharfbuzz
 else
-	LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw -lharfbuzz
+	LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw
 #	-lharfbuzz
 endif
 
@@ -289,7 +289,7 @@ $(SDL_TTF_LOCAL_LIB):
 	@echo "$(BLUE)🔨 Building SDL_ttf ...$(RESET)"
 	@mkdir -p $(LOCAL_LIB_DIR)
 	@mkdir -p $(SDL_TTF_BUILD) && cd $(SDL_TTF_BUILD) && \
-	cmake .. -DSDL3_DIR=../../$(SDL_BUILD) -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
+	cmake .. -DSDL3_DIR=../../$(SDL_BUILD) -DSDLTTF_HARFBUZZ=OFF -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
 	@cp $(SDL_TTF_LIB) $(LOCAL_LIB_DIR)/
 # 	@rm -rf $(SDL_TTF_BUILD)
 

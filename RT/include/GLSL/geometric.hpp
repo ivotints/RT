@@ -70,9 +70,9 @@ namespace glsl {
 	 * @return sqrt( v.x² + v.y² + … )
 	*/
 	template <int L>
-	CUDA_DEVICE auto  normalize(const vec<L>& v) {
+	CUDA_DEVICE auto normalize(const vec<L>& v) {
 		float len = length(v);
-		if (len < FLT_EPSILON) {
+		if (len < EPS_GEOM) {
 			return vec<L>();
 		}
 		return v / len;

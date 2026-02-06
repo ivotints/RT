@@ -51,51 +51,51 @@ void down(AppWindow& appWin, SDL_Event& e) {
 }
 
 // Camera
-void d(AppWindow& appWin, SDL_Event& e) {
+void key_d(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.k, ANGLE);
+		appWin.getActiveCamera()->roll(-ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.j, -ANGLE);
+		appWin.getActiveCamera()->yaw(ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
 		;
 	else
-		appWin.getActiveCamera()->basis.coord.x -= STEP;
+		appWin.getActiveCamera()->basis.eye += appWin.getActiveCamera()->basis.right * STEP;
 	appWin.getActiveCamera()->setViewMatrix();
 }
 
-void a(AppWindow& appWin, SDL_Event& e) {
+void key_a(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.k, -ANGLE);
+		appWin.getActiveCamera()->roll(ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.j, ANGLE);
+		appWin.getActiveCamera()->yaw(-ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
 		;
-	else 
-		appWin.getActiveCamera()->basis.coord.x += STEP;
-	appWin.getActiveCamera()->setViewMatrix();
-}
-
-void w(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		;
-	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.i, -ANGLE);
-	else if (e.key.mod & SDL_KMOD_SHIFT)
-		appWin.getActiveCamera()->basis.coord.y += STEP;
 	else
-		appWin.getActiveCamera()->basis.coord.z += STEP;
+		appWin.getActiveCamera()->basis.eye -= appWin.getActiveCamera()->basis.right * STEP;
 	appWin.getActiveCamera()->setViewMatrix();
 }
 
-void s(AppWindow& appWin, SDL_Event& e) {
+void key_w(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		;
 	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveCamera()->Rotate(appWin.getActiveCamera()->basis.i, ANGLE);
+		appWin.getActiveCamera()->pitch(-ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
-		appWin.getActiveCamera()->basis.coord.y -= STEP;
+		appWin.getActiveCamera()->basis.eye += appWin.getActiveCamera()->basis.up * STEP;
 	else
-		appWin.getActiveCamera()->basis.coord.z -= STEP;
+		appWin.getActiveCamera()->basis.eye += appWin.getActiveCamera()->basis.forward * STEP;
+	appWin.getActiveCamera()->setViewMatrix();
+}
+
+void key_s(AppWindow& appWin, SDL_Event& e) {
+	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+		;
+	else if (e.key.mod & SDL_KMOD_CTRL)
+		appWin.getActiveCamera()->pitch(ANGLE_YAW_PITCH_ROLL);
+	else if (e.key.mod & SDL_KMOD_SHIFT)
+		appWin.getActiveCamera()->basis.eye -= appWin.getActiveCamera()->basis.up * STEP;
+	else
+		appWin.getActiveCamera()->basis.eye -= appWin.getActiveCamera()->basis.forward * STEP;
 	appWin.getActiveCamera()->setViewMatrix();
 }
 
@@ -126,16 +126,16 @@ void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 			down(appWin, e);
 		break;
 	case SDL_SCANCODE_D:
-			d(appWin, e);
+			key_d(appWin, e);
 		break;
 	case SDL_SCANCODE_A:
-			a(appWin, e);
+			key_a(appWin, e);
 		break;
 	case SDL_SCANCODE_W:
-			w(appWin, e);
+			key_w(appWin, e);
 		break;
 	case SDL_SCANCODE_S:
-			s(appWin, e);
+			key_s(appWin, e);
 		break;
 	case SDL_SCANCODE_TAB:
 			tab(appWin, e);

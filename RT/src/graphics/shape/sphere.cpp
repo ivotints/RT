@@ -18,7 +18,7 @@ inline glsl::vec4 newVertex(const glsl::vec4& v0, const glsl::vec4& v1, float r)
 	float f = glsl::length(result);
 
 	f = r / f;
-	if (f > FLT_EPSILON)
+	if (f > EPS_GEOM)
 		result = result * f;
 
 	result.w = 1.f;

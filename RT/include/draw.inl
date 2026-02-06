@@ -10,6 +10,7 @@ struct PointZ
 {
 	VectorI2 p;
 	float ndc_z;
+	float clip_w;
 };
 
 inline PointZ getPointZ(const glsl::mat4& view_projection_matrix, const glsl::vec4& point_world) {
@@ -23,7 +24,7 @@ inline PointZ getPointZ(const glsl::mat4& view_projection_matrix, const glsl::ve
 		static_cast<int>(round((ndc.x * 0.5f + 0.5f) * AppWindow::width)),
 		static_cast<int>(round((1.0f - (ndc.y * 0.5f + 0.5f)) * AppWindow::height))
 	);
-	return PointZ {vi, ndc.z};
+	return PointZ {vi, ndc.z, point_clip.w};
 }
 
 inline float lerp(float a, float b, float t)
@@ -46,6 +47,7 @@ inline float lerp(float a, float b, float t)
 // }
 
 inline void drawLine(FrameBuffer* frame_buffer, PointZ p1, PointZ p2, Uint32 color) {
+	if (p1.clip_w <= 0 || p2.clip_w <= 0) return;
     int dx =  std::abs(p2.p.x - p1.p.x), sx = p1.p.x < p2.p.x ? 1 : -1;
     int dy = -std::abs(p2.p.y - p1.p.y), sy = p1.p.y < p2.p.y ? 1 : -1;
     int err = dx + dy, e2;

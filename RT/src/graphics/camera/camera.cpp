@@ -3,7 +3,7 @@
 
 Camera::Camera()
 {
-	this->type = ObjectType::CAMERA;
+	type = ObjectType::CAMERA;
 	aspect = 0.f;
 }
 
@@ -36,6 +36,64 @@ void Camera::decFovY(float minus_fovY) {
 void Camera::setAspect(float new_aspect) {
 	this->aspect = new_aspect;
 	this->setProjectionMatrix();
+}
+
+void Camera::setRot(glsl::quaternion q) {
+	this->rot = q;
+}
+
+// void Camera::setYaw(float new_yaw) {
+// 	this->yaw = new_yaw;
+// }
+
+// void Camera::setPitch(float new_pitch) {
+// 	this->pitch = new_pitch;
+// }
+
+// void Camera::addYaw(float dYaw) {
+// 	this->yaw += dYaw;
+// }
+
+// void Camera::addPitch(float dPitch) {
+// 	this->pitch += dPitch;
+// }
+
+void Camera::updateBasis() {
+	basis.forward = glsl::normalize(rot.rotate(glsl::vec3(0, 0, -1)));
+    basis.right   = glsl::normalize(rot.rotate(glsl::vec3(1, 0, 0)));
+    basis.up      = glsl::normalize(rot.rotate(glsl::vec3(0, 1, 0)));
+	this->setMatrix();
+	// basis.forward = glsl::normalize(glsl::vec3(
+    //     cos(pitch) * sin(yaw),
+    //     sin(pitch),
+    //     cos(pitch) * cos(yaw)
+    // ));
+
+    // basis.right = glsl::normalize(glsl::cross(glsl::vec3(0,1,0), basis.forward));
+    // basis.up = glsl::cross(basis.forward, basis.right);
+}
+
+void Camera::yaw(float angle)
+{
+    glsl::quaternion q = glsl::fromAxisAngle(glsl::vec3(0,1,0), angle);
+    this->rot = glsl::normalize(q * rot);
+	this->updateBasis();
+}
+
+void Camera::pitch(float angle)
+{
+    glsl::vec3 localRight = rot.rotate(glsl::vec3(1,0,0));
+    glsl::quaternion q = glsl::fromAxisAngle(localRight, angle);
+    rot = glsl::normalize(q * rot);
+	this->updateBasis();
+}
+
+void Camera::roll(float angle)
+{
+    glsl::vec3 localForward = rot.rotate(glsl::vec3(0,0,-1));
+    glsl::quaternion q = glsl::fromAxisAngle(localForward, angle);
+    rot = glsl::normalize(q * rot);
+	this->updateBasis();
 }
 
 void Camera::setViewMatrix()

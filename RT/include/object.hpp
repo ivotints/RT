@@ -8,8 +8,8 @@
 #include "color.hpp"
 
 #define STEP 5.f
-#define ANGLE 2.5f
-
+#define ANGLE 2.f
+#define ANGLE_YAW_PITCH_ROLL 0.5f
 
 /*
 Flags:

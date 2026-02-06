@@ -7,6 +7,24 @@
 #include "logger.hpp"
 #include "camera.hpp"
 #include "plane.hpp"
+#include "GLSL/glsl.hpp"
+
+inline glsl::quaternion lookRotationXZ(glsl::vec3 forward)
+{
+    // 1. проекция на XZ и нормализация
+    forward.y = 0.0f;
+    float len2 = forward.x*forward.x + forward.z*forward.z;
+    if (len2 < EPS_GEOM)
+        return glsl::quaternion(); // identity
+
+    forward = forward * (1.0f / std::sqrt(len2));
+
+    // 2. yaw относительно -Z (OpenGL forward)
+    float yaw = std::atan2(forward.x, -forward.z);
+
+    // 3. поворот вокруг мирового Y
+    return glsl::fromAxisAngleRad(glsl::vec3(0,1,0), yaw);
+}
 
 bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create camera");
@@ -24,10 +42,15 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 		return false;
 	}
 
-	glsl::normalize(camera->basis.forward);
+	camera->basis.forward = glsl::normalize(camera->basis.forward);
+	camera->setRot(lookRotationXZ(camera->basis.forward));
 
-	camera->basis.right = glsl::normalize(glsl::cross(camera->basis.forward, glsl::vec3(0,1,0)));
-	camera->basis.up    = glsl::cross(camera->basis.right, camera->basis.forward);
+	// camera->setPitch(asin(camera->basis.forward.y));
+	// camera->setYaw(atan2(camera->basis.forward.x, camera->basis.forward.z));
+	// camera->updateBasis();
+
+	// camera->basis.right = glsl::normalize(glsl::cross(camera->basis.forward, glsl::vec3(0,1,0)));
+	// camera->basis.up    = glsl::cross(camera->basis.right, camera->basis.forward);
 
 	// Get angle
 	camera->setFovY(getFlat(line_s));
@@ -41,6 +64,7 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 		return false;
 	}
 
+	camera->updateBasis();
 	camera->setViewMatrix();
 
 	parser.world.cameras.push_back(camera);
