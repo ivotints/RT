@@ -6,6 +6,8 @@
 #include "GLSL/glsl.hpp"
 #include "app_window.hpp"
 
+#define W_EPS 1e-5f
+
 struct PointZ
 {
 	VectorI2 p;
@@ -47,7 +49,7 @@ inline float lerp(float a, float b, float t)
 // }
 
 inline void drawLine(FrameBuffer* frame_buffer, PointZ p1, PointZ p2, Uint32 color) {
-	if (p1.clip_w <= 0 || p2.clip_w <= 0) return;
+	if (p1.clip_w <= W_EPS || p2.clip_w <= W_EPS) return;
     int dx =  std::abs(p2.p.x - p1.p.x), sx = p1.p.x < p2.p.x ? 1 : -1;
     int dy = -std::abs(p2.p.y - p1.p.y), sy = p1.p.y < p2.p.y ? 1 : -1;
     int err = dx + dy, e2;
