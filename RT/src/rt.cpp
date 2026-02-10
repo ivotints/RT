@@ -139,7 +139,7 @@ int main(int argc, char* argv[])
 		last = now;
 		accumulator += appWin.dt;
 
-		while (accumulator >= appWin.fixedStep)
+		// while (accumulator >= appWin.fixedStep)
 		{
 			SDL_RenderClear(appWin.p_renderer);
 			if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))

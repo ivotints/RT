@@ -11,7 +11,7 @@ void trim(std::string&);
 
 // stringstream.cpp
 std::string getWord(std::stringstream&);
-float getFlat(std::stringstream&);
+float getFloat(std::stringstream&);
 
 template<typename T>
 bool getN_T(std::vector<T>& arr, int n, std::stringstream& line_s) {

@@ -14,7 +14,7 @@ bool RT_Parser::createAmbianceLight(std::stringstream& line_s, RT_Parser& parser
 	AmbianceLight* p_light = new AmbianceLight();
 
 	// Get ratio
-	p_light->ratio = getFlat(line_s);
+	p_light->ratio = getFloat(line_s);
 	if (p_light->ratio == NAN) {
 		delete p_light;
 		return false;
@@ -47,7 +47,7 @@ bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) 
 	}
 
 	// Get ratio
-	p_light->ratio = getFlat(line_s);
+	p_light->ratio = getFloat(line_s);
 	if (p_light->ratio == NAN) {
 		delete p_light;
 		return false;
@@ -86,7 +86,7 @@ bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser
 	}
 
 	// Get ratio
-	p_light->ratio = getFlat(line_s);
+	p_light->ratio = getFloat(line_s);
 	if (p_light->ratio == NAN) {
 		delete p_light;
 		return false;

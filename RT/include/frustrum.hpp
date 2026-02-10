@@ -58,38 +58,35 @@ struct Frustum {
 		}
 	}
 
-	inline void buildWorldSpaceFrustum(float fovY, float aspect, float near, float far, Basis basis) {
-		glsl::vec3 Cn = basis.coord + basis.k * near;
-		glsl::vec3 Cf = basis.coord + basis.k * far;
+	inline void buildWorldSpaceFrustum(float fovY, float aspect, float near, float far, Basis& basis) {
+		glsl::vec3 Cn = basis.eye + basis.forward * near;
+		glsl::vec3 Cf = basis.eye + basis.forward * far;
 
-		float h_near = 2 * tan(glsl::radians(fovY) * .5f) * near;
+		float h_near = 2 * tanf(fovY * .5f) * near;
 		float w_near = h_near * aspect;
 
-		// float h_far  = 2 * tan(fovY * .5f) * far;
-		// float w_far  = h_far * aspect;
-
-		glsl::vec3 upN = basis.j * (h_near * 0.5f);
-		glsl::vec3 rightN = basis.i * (w_near * 0.5f);
+		glsl::vec3 upN = basis.up * (h_near * .5f);
+		glsl::vec3 rightN = basis.right * (w_near * .5f);
 
 		glsl::vec3 ntl = Cn + upN - rightN;
 		glsl::vec3 ntr = Cn + upN + rightN;
 		glsl::vec3 nbl = Cn - upN - rightN;
 		glsl::vec3 nbr = Cn - upN + rightN;
 
+		planes[(size_t)PlaneId::Left]   = fromPoints(basis.eye, nbl, ntl);
+		planes[(size_t)PlaneId::Right]  = fromPoints(basis.eye, ntr, nbr);
+		planes[(size_t)PlaneId::Bottom] = fromPoints(basis.eye, nbr, nbl);
+		planes[(size_t)PlaneId::Top]    = fromPoints(basis.eye, ntl, ntr);
 
-		planes[(size_t)PlaneId::Left]   = fromPoints(basis.coord, nbl, ntl);
-		planes[(size_t)PlaneId::Right]  = fromPoints(basis.coord, ntr, nbr);
-		planes[(size_t)PlaneId::Bottom] = fromPoints(basis.coord, nbr, nbl);
-		planes[(size_t)PlaneId::Top]    = fromPoints(basis.coord, ntl, ntr);
+		planes[(size_t)PlaneId::Near] = fromPointNormal(Cn, basis.forward);
+		planes[(size_t)PlaneId::Far]  = fromPointNormal(Cf, -basis.forward);
 
-		planes[(size_t)PlaneId::Near] = fromPointNormal(Cn, basis.k);
-		planes[(size_t)PlaneId::Far]  = fromPointNormal(Cf, -basis.k);
-
-		glsl::vec3 inside = basis.coord + basis.k * (near + 0.01f);
+		glsl::vec3 inside = basis.eye + basis.forward * (near + 0.01f);
 
 		for (auto& p : planes)
 			fixPlaneOrientation(p, inside);
 
+		std::cout << "--------------------==================== Space Frustum ====================--------------------" << std::endl;
 		std::cout << "PlaneId::Left: " << planes[(size_t)PlaneId::Left].normal << ", d=" << planes[(size_t)PlaneId::Left].d << std::endl;
 		std::cout << "PlaneId::Right: " << planes[(size_t)PlaneId::Right].normal << ", d=" << planes[(size_t)PlaneId::Right].d << std::endl;
 		std::cout << "PlaneId::Bottom: " << planes[(size_t)PlaneId::Bottom].normal << ", d=" << planes[(size_t)PlaneId::Bottom].d << std::endl;

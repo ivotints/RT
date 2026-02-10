@@ -23,7 +23,7 @@ inline glsl::quaternion lookRotationXZ(glsl::vec3 forward)
     float yaw = std::atan2(forward.x, -forward.z);
 
     // 3. поворот вокруг мирового Y
-    return glsl::fromAxisAngleRad(glsl::vec3(0,1,0), yaw);
+    return glsl::fromAxisAngle(glsl::vec3(0,1,0), yaw);
 }
 
 bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
@@ -53,12 +53,14 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	// camera->basis.up    = glsl::cross(camera->basis.right, camera->basis.forward);
 
 	// Get angle
-	camera->setFovY(getFlat(line_s));
-	if (camera->getFovY() == NAN) {
+	float f = getFloat(line_s);
+	if (f == NAN) {
 		delete camera;
 		return false;
 	}
-	
+	f *= M_PIf / 180.f;
+	camera->setFovY(f);
+
 	if (!line_s.eof()) {
 		delete camera;
 		return false;

@@ -11,14 +11,14 @@ Camera::~Camera()
 {}
 
 void Camera::setFovY(float new_fovY) {
-	if (new_fovY < .5f)
-		this->fovY = .5f;
-	else if (new_fovY > 179.5f)
-		this->fovY = 179.5f;
+	if (new_fovY < FOV_MIN)
+		this->fovY = FOV_MIN;
+	else if (new_fovY > FOV_MAX)
+		this->fovY = FOV_MAX;
 	else
 		this->fovY = new_fovY;
 	this->setProjectionMatrix();
-	std::cout << "fovY: " << this->fovY << std::endl;
+	std::cout << "set fovY (rad): " << this->fovY << std::endl;
 }
 
 float Camera::getFovY() {
@@ -62,15 +62,14 @@ void Camera::updateBasis() {
 	basis.forward = glsl::normalize(rot.rotate(glsl::vec3(0, 0, -1)));
     basis.right   = glsl::normalize(rot.rotate(glsl::vec3(1, 0, 0)));
     basis.up      = glsl::normalize(rot.rotate(glsl::vec3(0, 1, 0)));
-	this->setMatrix();
-	// basis.forward = glsl::normalize(glsl::vec3(
-    //     cos(pitch) * sin(yaw),
-    //     sin(pitch),
-    //     cos(pitch) * cos(yaw)
-    // ));
 
-    // basis.right = glsl::normalize(glsl::cross(glsl::vec3(0,1,0), basis.forward));
-    // basis.up = glsl::cross(basis.forward, basis.right);
+	// basis.forward = normalize(basis.forward);
+	// basis.right = normalize(
+	// 	basis.right - basis.forward * dot(basis.right, basis.forward)
+	// );
+	// basis.up = cross(basis.right, basis.forward);
+
+	this->setViewMatrix();
 }
 
 void Camera::yaw(float angle)
@@ -122,7 +121,7 @@ void Camera::setProjectionMatrix(float znear, float zfar)
 {
 	this->near = znear;
 	this->far = zfar;
-	float t = tan(glsl::radians(this->fovY) * .5f);
+	float t = tanf(this->fovY * .5f);
 
 	this->projection_matrix = glsl::mat4(0.f);
 	this->projection_matrix[0][0] = 1.f / (aspect * t);

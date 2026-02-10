@@ -8,8 +8,12 @@
 #include "color.hpp"
 
 #define STEP 5.f
-#define ANGLE 2.f
-#define ANGLE_YAW_PITCH_ROLL 0.5f
+
+// 2° in RAD
+#define ANGLE_STEP 0.03490658503988659f
+
+// 0°30' in RAD
+#define ANGLE_YAW_PITCH_ROLL 0.008726646259971648f
 
 /*
 Flags:

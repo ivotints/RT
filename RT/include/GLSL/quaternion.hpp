@@ -62,23 +62,15 @@ namespace glsl {
     	}
 	};
 
-	CUDA_DEVICE quaternion fromAxisAngleRad(const vec3& axis, float angleRad) {
+	CUDA_DEVICE quaternion fromAxisAngle(const vec3& axis, float angleRad) {
 		float halfAngle = angleRad * 0.5f;
 		float s = std::sin(halfAngle);
 		vec3 v = normalize(axis) * s;
 		return quaternion(std::cos(halfAngle), v.x, v.y, v.z);
 	};
 
-	CUDA_DEVICE quaternion fromAxisAngleRad(const vec4& axis, float angleRad) {
-		return fromAxisAngleRad(vec3(axis), angleRad);
-	};
-	
-	CUDA_DEVICE quaternion fromAxisAngle(const vec3& axis, float angle) {
-		return fromAxisAngleRad(axis, radians(angle));
-	};
-	
-	CUDA_DEVICE quaternion fromAxisAngle(const vec4& axis, float angle) {
-		return fromAxisAngleRad(vec3(axis), radians(angle));
+	CUDA_DEVICE quaternion fromAxisAngle(const vec4& axis, float angleRad) {
+		return fromAxisAngle(vec3(axis), angleRad);
 	};
 
 	CUDA_DEVICE quaternion normalize(const quaternion& q) {
@@ -140,30 +132,4 @@ namespace glsl {
 			0.25f * s
 		));
 	}
-
-// 	CUDA_DEVICE quaternion rotateFromTo(vec3 from, vec3 to, vec3 up)
-// 	{
-// 		from = normalize(from);
-// 		to   = normalize(to);
-
-// 		float cosTheta = dot(from, to);
-
-// 		// если почти совпадают — не крутим
-// 		if (cosTheta > 0.9999f)
-// 			return quaternion();
-
-// 		vec3 axis;
-
-// 		// 180° кейс
-// 		if (cosTheta < -0.9999f)
-// 		{
-// 			axis = normalize(up);   // ВАЖНО: фиксируем ось
-// 			return fromAxisAngleRad(axis, M_PI);
-// 		}
-
-// 		axis = normalize(cross(from, to));
-// 		float angle = acos(cosTheta);
-
-// 		return fromAxisAngleRad(axis, angle);
-// 	}
 }

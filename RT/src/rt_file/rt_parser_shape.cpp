@@ -18,7 +18,7 @@ bool RT_Parser::createSphereShape(std::stringstream& line_s, RT_Parser& parser) 
 	}
 
 	// Get radius
-	p_sphere->radius = getFlat(line_s);
+	p_sphere->radius = getFloat(line_s);
 	if (p_sphere->radius == NAN) {
 		delete p_sphere;
 		return false;
@@ -59,7 +59,7 @@ bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parse
 	}
 
 	// Get radius
-	p_sphere->radius = getFlat(line_s);
+	p_sphere->radius = getFloat(line_s);
 	if (p_sphere->radius == NAN) {
 		delete p_sphere;
 		return false;

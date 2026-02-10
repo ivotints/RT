@@ -43,5 +43,5 @@ void mouse_up_handler(AppWindow& appWin, SDL_Event& e) {
 void mouse_wheel(AppWindow& appWin, SDL_Event& e) {
 	// направление и величина прокрутки
 	// обычно y > 0 = вверх, y < 0 = вниз
-	appWin.getActiveCamera()->decFovY(e.wheel.y * .25f);
+	appWin.getActiveCamera()->decFovY(e.wheel.y * FOV_SPET);
 }
