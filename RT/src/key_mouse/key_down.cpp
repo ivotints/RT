@@ -113,6 +113,12 @@ void tab(AppWindow& appWin, SDL_Event& e) {
 void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 	switch (e.key.scancode)
 	{
+	case SDL_SCANCODE_KP_PLUS:
+		appWin.blas_index = appWin.blas_index == appWin.getActiveShape()->blas->getFeafs() - 1 ? 0 : appWin.blas_index + 1;
+		break;
+	case SDL_SCANCODE_KP_MINUS:
+		appWin.blas_index = appWin.blas_index == 0 ? 0 : appWin.blas_index - 1;
+		break;
 	case SDL_SCANCODE_RIGHT:
 			rigth(appWin, e);
 		break;

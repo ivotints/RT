@@ -11,4 +11,4 @@
 
 void drawTLAS (AppWindow*, const BVHNode*, int = 0, int = 10);
 void drawShapeBLAS (AppWindow*, const Shape*, const BVHNode*);
-void drawShapeBLAS_Leaf (AppWindow*, Shape*, const BVHNode*, unsigned int&);
+void drawShapeBLAS_Leaf (AppWindow*, Shape*, const BVHNode*);

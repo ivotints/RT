@@ -63,18 +63,17 @@ void drawShapeBLAS (AppWindow* appWin, const Shape* shape, const BVHNode* node) 
 			pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
 			drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
 		}
+	} else {
+		// Рекурсивно в детей
+		drawShapeBLAS(appWin, shape, node->left);
+		drawShapeBLAS(appWin, shape, node->right);
 	}
-
-	// Рекурсивно в детей
-	drawShapeBLAS(appWin, shape, node->left);
-	drawShapeBLAS(appWin, shape, node->right);
 }
 
-void drawShapeBLAS_Leaf (AppWindow* appWin, Shape* shape, const BVHNode* node, unsigned int& counter) {
+void drawShapeBLAS_Leaf (AppWindow* appWin, Shape* shape, const BVHNode* node) {
 	if (!shape || !node) return;
 	if (node->leaf) {
-		++counter;
-		if (counter != appWin->blas_index)
+		if (node->leaf->idx != appWin->blas_index)
 			return;
 		// Получаем вершины
 		std::vector<glsl::vec4> verts;
@@ -94,7 +93,8 @@ void drawShapeBLAS_Leaf (AppWindow* appWin, Shape* shape, const BVHNode* node, u
 		appWin->p_rt_renderer->renderMesh(appWin, shape,
 			static_cast<MeshLeaf*>(node->leaf)->start,
 			static_cast<MeshLeaf*>(node->leaf)->count);
+	} else {
+		drawShapeBLAS_Leaf(appWin, shape, node->left);
+		drawShapeBLAS_Leaf(appWin, shape, node->right);
 	}
-	drawShapeBLAS_Leaf(appWin, shape, node->left, counter);
-	drawShapeBLAS_Leaf(appWin, shape, node->right, counter);
 }

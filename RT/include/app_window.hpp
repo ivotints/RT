@@ -33,7 +33,7 @@ public:
 	double dt;
 	const double fixedStep = 1.0 / 120.0;
 
-	unsigned int blas_index = 1;
+	size_t blas_index = 6;
 
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;

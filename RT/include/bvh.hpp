@@ -10,6 +10,7 @@
 class Shape;
 
 struct BVHLeaf {
+	size_t idx;
 	virtual ~BVHLeaf() {}
 };
 
@@ -23,8 +24,12 @@ struct MeshLeaf : BVHLeaf {
 	size_t start;
 	size_t count;
 
-	MeshLeaf(size_t start_, size_t count_)
-		: start(start_), count(count_) {}
+	MeshLeaf(size_t start_, size_t count_, size_t& next_idx)
+		: start(start_), count(count_)
+	{
+		idx = next_idx;
+		++next_idx;
+	}
 };
 
 struct BVHNode {
@@ -34,6 +39,16 @@ struct BVHNode {
 	BVHLeaf* leaf = nullptr;
 
 	BVHNode() : left(nullptr), right(nullptr), leaf(nullptr) {}
+	size_t getFeafs() {
+		size_t counter = 0;
+		if (leaf)
+			++counter;
+		if (left)
+			counter += left->getFeafs();
+		if (right)
+			counter += right->getFeafs();
+		return counter;
+	}
 };
 
 inline void getAABBVertices(const AABB& box, std::vector<glsl::vec4>& outVerts) {

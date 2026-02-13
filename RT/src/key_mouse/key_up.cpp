@@ -70,12 +70,6 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 	case SDL_SCANCODE_2:
 		key_2(appWin, e);
 		break;
-	case SDL_SCANCODE_KP_PLUS:
-		++appWin.blas_index;
-		break;
-	case SDL_SCANCODE_KP_MINUS:
-		appWin.blas_index = appWin.blas_index == 1 ? 1 : appWin.blas_index - 1;
-		break;
 	case SDL_SCANCODE_B:
 			key_b(appWin, e);
 		break;

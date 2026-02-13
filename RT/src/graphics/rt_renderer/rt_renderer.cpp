@@ -65,10 +65,9 @@ bool RT_Renderer::beginFrame() {
 }
 
 bool RT_Renderer::renderMesh(AppWindow* appWin, Shape* shape) {
-	return renderMesh(appWin, shape, 0, shape->mesh.size());
-	// unsigned int counter = 0;
-	// drawShapeBLAS_Leaf(appWin, shape, shape->blas, counter);
-	// return true;
+	// return renderMesh(appWin, shape, 0, shape->mesh.size());
+	drawShapeBLAS_Leaf(appWin, shape, shape->blas);
+	return true;
 }
 
 bool RT_Renderer::renderMesh(AppWindow* appWin, Shape* shape, size_t start, size_t count) {

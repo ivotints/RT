@@ -75,6 +75,7 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 		case FrustumResult::OUTSIDE:
 			return;
 		case FrustumResult::INSIDE:
+		// delete after debug - start
 			if (p_node->leaf) {
 				if (p_shape->isFlagSet(DRAW_BLAS))
 					drawShapeBLAS(appWin, p_shape, p_shape->blas);
@@ -87,6 +88,7 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 				return;
 			}
 			break;
+		// delete after debug - end
 		case FrustumResult::PARTIAL:
 			if (p_node->leaf) {
 				if (p_shape->isFlagSet(DRAW_BLAS))

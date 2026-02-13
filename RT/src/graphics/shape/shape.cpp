@@ -11,6 +11,7 @@ inline BVHNode* buildMeshBVH(
 	std::vector<uint32_t>& triIndices,
 	size_t start,
 	size_t count,
+	size_t& next_idx,
 	size_t maxLeafTris = 64)
 {
 	if (count == 0)
@@ -28,7 +29,7 @@ inline BVHNode* buildMeshBVH(
 	}
 
 	if (count <= maxLeafTris) {
-		node->leaf = new MeshLeaf(start, count);
+		node->leaf = new MeshLeaf(start, count, next_idx);
 		return node;
 	}
 
@@ -67,8 +68,8 @@ inline BVHNode* buildMeshBVH(
 
 	size_t mid = count / 2;
 
-	node->left  = buildMeshBVH(vertices, triangles, triIndices, start, mid, maxLeafTris);
-	node->right = buildMeshBVH(vertices, triangles, triIndices, start + mid, count - mid, maxLeafTris);
+	node->left  = buildMeshBVH(vertices, triangles, triIndices, start, mid, next_idx, maxLeafTris);
+	node->right = buildMeshBVH(vertices, triangles, triIndices, start + mid, count - mid, next_idx, maxLeafTris);
 
 	return node;
 }
@@ -147,11 +148,13 @@ void Shape::createBLAS() {
 	for (uint32_t i = 0; i < this->mesh.size(); ++i)
 		this->triIndices[i] = i;
 
+	size_t next_idx = 0;
 	this->blas = buildMeshBVH(
 		this->vertices_w,
 		this->mesh,
 		this->triIndices,
 		0,
-		this->mesh.size()
+		this->mesh.size(),
+		next_idx
 	);
 }
