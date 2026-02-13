@@ -52,6 +52,6 @@ public:
 	void roll(float);
 	void updateBasis();
 	void setViewMatrix();
-	void setProjectionMatrix(float = .1f, float = 500.f);
+	void setProjectionMatrix(float = .5f, float = 500.f);
 	void setMatrix();
 };

@@ -240,11 +240,12 @@ NVCC := nvcc
 
 # ===== Flags =====
 LOGLEVEL := -DLOG_LEVEL=1
-SIMD := -msse4.1
-# SIMD :=
+# SIMD := -msse4.1
+# SIMD := -O2 -march=native
+SIMD := -O0 -msse4.1
 CXX_DEBUGINFO := -g
 NVCC_DEBUGINFO := $(if $(CXX_DEBUGINFO), -g -G)
-CXXFLAGS := -O0 $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
+CXXFLAGS := $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
 NVCCFLAGS := -O0 -MMD -MP -rdc=true $(LOGLEVEL)
 ifeq ($(HAVE_CUDA),1)
 	CUDACC := -DCUDACC

@@ -11,7 +11,7 @@ inline BVHNode* buildMeshBVH(
 	std::vector<uint32_t>& triIndices,
 	size_t start,
 	size_t count,
-	size_t maxLeafTris = 16)
+	size_t maxLeafTris = 64)
 {
 	if (count == 0)
 		return nullptr;
@@ -34,20 +34,36 @@ inline BVHNode* buildMeshBVH(
 
 	// split axis
 	glsl::vec4 size = node->aabb.max - node->aabb.min;
-	int axis = (size.y > size.x) ? ((size.y > size.z) ? 1 : 2)
-								 : ((size.x > size.z) ? 0 : 2);
+	int axis = (size.y > size.x) ? ((size.y > size.z) ? 1 : 2) : ((size.x > size.z) ? 0 : 2);
+
+	auto centroid = [&](uint32_t idx)
+	{
+		const auto& t = triangles[idx];
+		return (vertices[t.x][axis] +
+				vertices[t.y][axis] +
+				vertices[t.z][axis]) * (1.f / 3.f);
+	};
 
 	std::sort(triIndices.begin() + start,
-			  triIndices.begin() + start + count,
-			  [&](uint32_t a, uint32_t b) {
-				  auto ca = (vertices[triangles[a].x][axis] +
-							 vertices[triangles[a].y][axis] +
-							 vertices[triangles[a].z][axis]) / 3.0f;
-				  auto cb = (vertices[triangles[b].x][axis] +
-							 vertices[triangles[b].y][axis] +
-							 vertices[triangles[b].z][axis]) / 3.0f;
-				  return ca < cb;
-			  });
+		triIndices.begin() + start + count,
+		[&](uint32_t a, uint32_t b)
+		{
+			return centroid(a) < centroid(b);
+		}
+	);
+
+	// std::sort(triIndices.begin() + start,
+	// 	triIndices.begin() + start + count,
+	// 	[&](uint32_t a, uint32_t b) {
+	// 	  auto ca = (vertices[triangles[a].x][axis] +
+	// 		vertices[triangles[a].y][axis] +
+	// 		vertices[triangles[a].z][axis]) / 3.f;
+	// 	  auto cb = (vertices[triangles[b].x][axis] +
+	// 		vertices[triangles[b].y][axis] +
+	// 		vertices[triangles[b].z][axis]) / 3.f;
+	// 	  return ca < cb;
+	// 	}
+	// );
 
 	size_t mid = count / 2;
 

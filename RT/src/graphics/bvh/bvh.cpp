@@ -36,7 +36,8 @@ BVHNode* buildBVH(std::vector<Shape*>& shapes, size_t start, size_t end) {
 			float ca = (a->blas->aabb.min[axis] + a->blas->aabb.max[axis]) * 0.5f;
 			float cb = (b->blas->aabb.min[axis] + b->blas->aabb.max[axis]) * 0.5f;
 			return ca < cb;
-		});
+		}
+	);
 
 	// Делим пополам
 	size_t mid = start + count / 2;
@@ -74,6 +75,18 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 		case FrustumResult::OUTSIDE:
 			return;
 		case FrustumResult::INSIDE:
+			if (p_node->leaf) {
+				if (p_shape->isFlagSet(DRAW_BLAS))
+					drawShapeBLAS(appWin, p_shape, p_shape->blas);
+				appWin->p_rt_renderer->renderMesh(
+					appWin,
+					p_shape,
+					static_cast<MeshLeaf*>(p_node->leaf)->start,
+					static_cast<MeshLeaf*>(p_node->leaf)->count
+				);
+				return;
+			}
+			break;
 		case FrustumResult::PARTIAL:
 			if (p_node->leaf) {
 				if (p_shape->isFlagSet(DRAW_BLAS))
@@ -123,11 +136,11 @@ void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
 		} else { // PARTIAL
 			traverseBLAS(shape, shape->blas, appWin );
 		}
-		return;
+	} else {
+		// PARTIAL или INSIDE → идём к детям
+		traverseTLAS(p_node->left, appWin);
+		traverseTLAS(p_node->right, appWin);
 	}
-	// PARTIAL или INSIDE → идём к детям
-	traverseTLAS(p_node->left, appWin);
-	traverseTLAS(p_node->right, appWin);
 }
 
 BVH::BVH() {
