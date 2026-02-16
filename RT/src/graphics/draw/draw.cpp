@@ -4,6 +4,7 @@
 #include "bvh.hpp"
 #include "app_window.hpp"
 #include "color.hpp"
+#include "logger.hpp"
 
 // void drawVertices(FrameBuffer* frame_buffer, std::vector<VectorI4>& coords, Uint32 _color) {
 // 	std::vector<VectorI4>::iterator it = coords.begin();
@@ -48,6 +49,8 @@ void drawTLAS (AppWindow* appWin, const BVHNode* node, int depth, int maxDepth) 
 void drawShapeBLAS (AppWindow* appWin, const Shape* shape, const BVHNode* node) {
 	if (!shape || !node) return;
 	if (node->leaf) {
+		if (appWin->getActiveShape()->isFlagSet(DRAW_PART_BLAS) && node->leaf->idx != appWin->blas_index)
+			return;
 		// Получаем вершины
 		std::vector<glsl::vec4> verts;
 		getAABBVertices(node->aabb, verts);
@@ -73,7 +76,7 @@ void drawShapeBLAS (AppWindow* appWin, const Shape* shape, const BVHNode* node) 
 void drawShapeBLAS_Leaf (AppWindow* appWin, Shape* shape, const BVHNode* node) {
 	if (!shape || !node) return;
 	if (node->leaf) {
-		if (node->leaf->idx != appWin->blas_index)
+		if (appWin->getActiveShape()->isFlagSet(DRAW_PART_BLAS) && node->leaf->idx != appWin->blas_index)
 			return;
 		// Получаем вершины
 		std::vector<glsl::vec4> verts;
@@ -82,14 +85,14 @@ void drawShapeBLAS_Leaf (AppWindow* appWin, Shape* shape, const BVHNode* node) {
 		Color color;
 		color.setPixelFormat(BVH_START_COLOR);
 		PointZ pz1, pz2;
-		Camera* camera = appWin->getActiveCamera();
+		// Camera* camera = appWin->getActiveCamera();
 
 		// Рисуем все рёбра
-		for (int i = 0; i < 12; ++i) {
-			pz1 = getPointZ(camera->view_projection_matrix, verts[edges[i][0]]);
-			pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
-			drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
-		}
+		// for (int i = 0; i < 12; ++i) {
+		// 	pz1 = getPointZ(camera->view_projection_matrix, verts[edges[i][0]]);
+		// 	pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
+		// 	drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
+		// }
 		appWin->p_rt_renderer->renderMesh(appWin, shape,
 			static_cast<MeshLeaf*>(node->leaf)->start,
 			static_cast<MeshLeaf*>(node->leaf)->count);

@@ -20,9 +20,9 @@ template <int C, int R>
 std::ostream& operator<<(std::ostream& os, const glsl::mat<C, R>& m) {
 	std::string	color[4] = {RED, GRN, BLU, YEL};
 	os << std::endl;
-	for (int i = 0; i < R; ++i)
-		os << m[i] << std::endl;
-	os << std::endl;
+	// for (int i = 0; i < R; ++i)
+	// 	os << m[i] << std::endl;
+	// os << std::endl;
 	for (int j = 0; j < C; ++j) {
 		os << RESET << "│";
 		for (int i = 0; i < R; ++i) {

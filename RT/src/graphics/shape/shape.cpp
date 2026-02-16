@@ -12,7 +12,7 @@ inline BVHNode* buildMeshBVH(
 	size_t start,
 	size_t count,
 	size_t& next_idx,
-	size_t maxLeafTris = 64)
+	size_t maxLeafTris = 16)
 {
 	if (count == 0)
 		return nullptr;

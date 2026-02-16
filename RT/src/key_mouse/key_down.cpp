@@ -55,24 +55,26 @@ void key_d(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		appWin.getActiveCamera()->roll(-ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveCamera()->yaw(ANGLE_YAW_PITCH_ROLL);
+		appWin.getActiveCamera()->yaw(-ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
 		;
-	else
+	else {
 		appWin.getActiveCamera()->basis.eye += appWin.getActiveCamera()->basis.right * STEP;
-	appWin.getActiveCamera()->setViewMatrix();
+		appWin.getActiveCamera()->updateBasis();
+	}
 }
 
 void key_a(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		appWin.getActiveCamera()->roll(ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_CTRL)
-		appWin.getActiveCamera()->yaw(-ANGLE_YAW_PITCH_ROLL);
+		appWin.getActiveCamera()->yaw(ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
 		;
-	else
+	else {
 		appWin.getActiveCamera()->basis.eye -= appWin.getActiveCamera()->basis.right * STEP;
-	appWin.getActiveCamera()->setViewMatrix();
+		appWin.getActiveCamera()->updateBasis();
+	}
 }
 
 void key_w(AppWindow& appWin, SDL_Event& e) {
@@ -82,9 +84,10 @@ void key_w(AppWindow& appWin, SDL_Event& e) {
 		appWin.getActiveCamera()->pitch(-ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
 		appWin.getActiveCamera()->basis.eye += appWin.getActiveCamera()->basis.up * STEP;
-	else
+	else {
 		appWin.getActiveCamera()->basis.eye += appWin.getActiveCamera()->basis.forward * STEP;
-	appWin.getActiveCamera()->setViewMatrix();
+		appWin.getActiveCamera()->updateBasis();
+	}
 }
 
 void key_s(AppWindow& appWin, SDL_Event& e) {
@@ -94,9 +97,10 @@ void key_s(AppWindow& appWin, SDL_Event& e) {
 		appWin.getActiveCamera()->pitch(ANGLE_YAW_PITCH_ROLL);
 	else if (e.key.mod & SDL_KMOD_SHIFT)
 		appWin.getActiveCamera()->basis.eye -= appWin.getActiveCamera()->basis.up * STEP;
-	else
+	else {
 		appWin.getActiveCamera()->basis.eye -= appWin.getActiveCamera()->basis.forward * STEP;
-	appWin.getActiveCamera()->setViewMatrix();
+		appWin.getActiveCamera()->updateBasis();
+	}
 }
 
 void tab(AppWindow& appWin, SDL_Event& e) {
@@ -104,10 +108,13 @@ void tab(AppWindow& appWin, SDL_Event& e) {
 		appWin.setActiveCamera(-1);
 	else if (e.key.mod & SDL_KMOD_CTRL)
 		appWin.setActiveCamera(1);
-	else if (e.key.mod & SDL_KMOD_SHIFT)
+	else if (e.key.mod & SDL_KMOD_SHIFT) {
 		appWin.setActiveShape(-1);
-	else
+		appWin.blas_index = 0;
+	} else {
 		appWin.setActiveShape(1);
+		appWin.blas_index = 0;
+	}
 }
 
 void key_down_handler(AppWindow& appWin, SDL_Event& e) {
@@ -115,9 +122,13 @@ void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 	{
 	case SDL_SCANCODE_KP_PLUS:
 		appWin.blas_index = appWin.blas_index == appWin.getActiveShape()->blas->getFeafs() - 1 ? 0 : appWin.blas_index + 1;
+		if (appWin.getActiveShape()->isFlagSet(DRAW_PART_BLAS))
+			Logger::log(DEBUG, "Current BLAS elevmet index:", appWin.blas_index);
 		break;
 	case SDL_SCANCODE_KP_MINUS:
-		appWin.blas_index = appWin.blas_index == 0 ? 0 : appWin.blas_index - 1;
+		appWin.blas_index = appWin.blas_index == 0 ? appWin.getActiveShape()->blas->getFeafs() - 1 : appWin.blas_index - 1;
+		if (appWin.getActiveShape()->isFlagSet(DRAW_PART_BLAS))
+			Logger::log(INFO, "Current BLAS elevmet index", appWin.blas_index);
 		break;
 	case SDL_SCANCODE_RIGHT:
 			rigth(appWin, e);

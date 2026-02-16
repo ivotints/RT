@@ -184,10 +184,10 @@ namespace glsl {
 
 		CUDA_DEVICE vec4 operator*(const vec4& v) const {
 			return vec4(
-				(*this)[0][0] * v.x + (*this)[1][0] * v.y + (*this)[2][0] * v.z + (*this)[3][0] * v.w,
-				(*this)[0][1] * v.x + (*this)[1][1] * v.y + (*this)[2][1] * v.z + (*this)[3][1] * v.w,
-				(*this)[0][2] * v.x + (*this)[1][2] * v.y + (*this)[2][2] * v.z + (*this)[3][2] * v.w,
-				(*this)[0][3] * v.x + (*this)[1][3] * v.y + (*this)[2][3] * v.z + (*this)[3][3] * v.w
+				(*this)[0].x * v.x + (*this)[1].x * v.y + (*this)[2].x * v.z + (*this)[3].x * v.w,
+				(*this)[0].y * v.x + (*this)[1].y * v.y + (*this)[2].y * v.z + (*this)[3].y * v.w,
+				(*this)[0].z * v.x + (*this)[1].z * v.y + (*this)[2].z * v.z + (*this)[3].z * v.w,
+				(*this)[0].w * v.x + (*this)[1].w * v.y + (*this)[2].w * v.z + (*this)[3].w * v.w
 			);
 		};
 	};

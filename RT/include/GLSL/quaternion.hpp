@@ -62,6 +62,19 @@ namespace glsl {
     	}
 	};
 
+	CUDA_DEVICE quaternion angleAxis(float angle, const vec3& axis)
+	{
+		float half = angle * 0.5f;
+		float s = sin(half);
+
+		quaternion q;
+		q.w = cos(half);
+		q.x = axis.x * s;
+		q.y = axis.y * s;
+		q.z = axis.z * s;
+		return q;
+	}
+
 	CUDA_DEVICE quaternion fromAxisAngle(const vec3& axis, float angleRad) {
 		float halfAngle = angleRad * 0.5f;
 		float s = std::sin(halfAngle);
@@ -81,55 +94,47 @@ namespace glsl {
 	}
 
 	CUDA_DEVICE quaternion fromMatrix(const mat3& m) {
-		float trace = m[0][0] + m[1][1] + m[2][2];
+		float m00 = m[0][0], m01 = m[0][1], m02 = m[0][2];
+		float m10 = m[1][0], m11 = m[1][1], m12 = m[1][2];
+		float m20 = m[2][0], m21 = m[2][1], m22 = m[2][2];
+
+		float trace = m00 + m11 + m22;
+
+		float w, x, y, z;
 
 		if (trace > 0.0f)
 		{
-			float s = sqrt(trace + 1.0f) * 2.0f; // s = 4*w
-			float invS = 1.0f / s;
-
-			return normalize(quaternion(
-				0.25f * s,
-				(m[2][1] - m[1][2]) * invS,
-				(m[0][2] - m[2][0]) * invS,
-				(m[1][0] - m[0][1]) * invS
-			));
+			float s = sqrt(trace + 1.0f) * 2.0f;
+			w = 0.25f * s;
+			x = (m21 - m12) / s;
+			y = (m02 - m20) / s;
+			z = (m10 - m01) / s;
 		}
-
-		if (m[0][0] > m[1][1] && m[0][0] > m[2][2])
+		else if (m00 > m11 && m00 > m22)
 		{
-			float s = sqrt(1.0f + m[0][0] - m[1][1] - m[2][2]) * 2.0f; // s = 4*x
-			float invS = 1.0f / s;
-
-			return normalize(quaternion(
-				(m[2][1] - m[1][2]) * invS,
-				0.25f * s,
-				(m[0][1] + m[1][0]) * invS,
-				(m[0][2] + m[2][0]) * invS
-			));
+			float s = sqrt(1.0f + m00 - m11 - m22) * 2.0f;
+			w = (m21 - m12) / s;
+			x = 0.25f * s;
+			y = (m01 + m10) / s;
+			z = (m02 + m20) / s;
 		}
-
-		if (m[1][1] > m[2][2])
+		else if (m11 > m22)
 		{
-			float s = sqrt(1.0f + m[1][1] - m[0][0] - m[2][2]) * 2.0f; // s = 4*y
-			float invS = 1.0f / s;
-
-			return normalize(quaternion(
-				(m[0][2] - m[2][0]) * invS,
-				(m[0][1] + m[1][0]) * invS,
-				0.25f * s,
-				(m[1][2] + m[2][1]) * invS
-			));
+			float s = sqrt(1.0f + m11 - m00 - m22) * 2.0f;
+			w = (m02 - m20) / s;
+			x = (m01 + m10) / s;
+			y = 0.25f * s;
+			z = (m12 + m21) / s;
+		}
+		else
+		{
+			float s = sqrt(1.0f + m22 - m00 - m11) * 2.0f;
+			w = (m10 - m01) / s;
+			x = (m02 + m20) / s;
+			y = (m12 + m21) / s;
+			z = 0.25f * s;
 		}
 
-		float s = sqrt(1.0f + m[2][2] - m[0][0] - m[1][1]) * 2.0f; // s = 4*z
-		float invS = 1.0f / s;
-
-		return normalize(quaternion(
-			(m[1][0] - m[0][1]) * invS,
-			(m[0][2] + m[2][0]) * invS,
-			(m[1][2] + m[2][1]) * invS,
-			0.25f * s
-		));
+		return normalize(quaternion(w, x, y, z));
 	}
 }

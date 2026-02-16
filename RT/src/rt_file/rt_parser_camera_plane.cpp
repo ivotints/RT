@@ -9,22 +9,22 @@
 #include "plane.hpp"
 #include "GLSL/glsl.hpp"
 
-inline glsl::quaternion lookRotationXZ(glsl::vec3 forward)
-{
-    // 1. проекция на XZ и нормализация
-    forward.y = 0.0f;
-    float len2 = forward.x*forward.x + forward.z*forward.z;
-    if (len2 < EPS_GEOM)
-        return glsl::quaternion(); // identity
+// inline glsl::quaternion lookRotationXZ(glsl::vec3 forward)
+// {
+//     // 1. проекция на XZ и нормализация
+//     forward.y = 0.0f;
+//     float len2 = forward.x*forward.x + forward.z*forward.z;
+//     if (len2 < EPS_GEOM)
+//         return glsl::quaternion(); // identity
 
-    forward = forward * (1.0f / std::sqrt(len2));
+//     forward = forward * (1.0f / std::sqrt(len2));
 
-    // 2. yaw относительно -Z (OpenGL forward)
-    float yaw = std::atan2(forward.x, -forward.z);
+//     // 2. yaw относительно -Z (OpenGL forward)
+//     float yaw = std::atan2(forward.x, -forward.z);
 
-    // 3. поворот вокруг мирового Y
-    return glsl::fromAxisAngle(glsl::vec3(0,1,0), yaw);
-}
+//     // 3. поворот вокруг мирового Y
+//     return glsl::fromAxisAngle(glsl::vec3(0,1,0), yaw);
+// }
 
 bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create camera");
@@ -37,13 +37,38 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	}
 
 	// Get forward vector
-	if (!getVector3(camera->basis.forward, line_s)) {
+	glsl::vec3 forward1;
+	if (!getVector3(forward1, line_s)) {
 		delete camera;
 		return false;
 	}
 
-	camera->basis.forward = glsl::normalize(camera->basis.forward);
-	camera->setRot(lookRotationXZ(camera->basis.forward));
+	// glsl::vec3 forward0(0,0,-1);
+	// forward1 = normalize(forward1);
+	// glsl::vec3 axis = glsl::normalize(cross(forward0, forward1));
+	// float dot = glsl::dot(forward0, forward1);
+	// float angle = acos(dot);
+	// axis = axis * sin(angle/2);
+	// glsl::quaternion q (cos(angle/2), axis.x, axis.y, axis.z);
+	// camera->setOrientation(q);
+	// camera->updateBasis();
+
+	glsl::vec3 forward = normalize(forward1);
+	glsl::vec3 right = normalize(cross(glsl::vec3 (0,1,0), forward));
+	glsl::vec3 up = cross(forward, right);
+
+	glsl::mat3 m;
+	m[0] = right;
+	m[1] = up;
+	m[2] = -forward;
+	camera->setOrientation(fromMatrix(m));
+	camera->updateBasis();
+
+	// camera->setOrientation(lookRotationXZ(camera->basis.forward));
+	// camera->basis.right   = glsl::normalize(glsl::cross(camera->basis.forward, glsl::vec3(0,1,0)));
+	// camera->basis.up      = glsl::normalize(glsl::cross(camera->basis.right, camera->basis.forward));
+
+	// camera->updateBasis();
 
 	// camera->setPitch(asin(camera->basis.forward.y));
 	// camera->setYaw(atan2(camera->basis.forward.x, camera->basis.forward.z));
@@ -66,7 +91,6 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 		return false;
 	}
 
-	camera->updateBasis();
 	camera->setViewMatrix();
 
 	parser.world.cameras.push_back(camera);

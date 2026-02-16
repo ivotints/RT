@@ -1,5 +1,4 @@
 Camera:
-
 A:			left step
 D:			right step
 W:			forward stap
@@ -16,7 +15,6 @@ Ctrl + Shift + A:	counterclockwise rotation
 
 
 Object:
-
 ←: 
 →: 
 ↑: 
@@ -30,3 +28,11 @@ Ctrl + ↑:			up rotation
 Ctrl + ↓:			down rotation
 Ctrl + Shift + ←:	clockwize rotation
 Ctrl + Shift + →:	counterclockwise rotation
+
+Ctrl + P:			show selected part of active shape
+Mum pad +:			select next part of active shape
+Mum pad -:			select previous part of active shape
+
+General:
+Ctrl + M:			show / hide menu
+Ctrl + B:			show / hide background

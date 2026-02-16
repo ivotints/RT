@@ -55,6 +55,14 @@ void key_r(AppWindow& appWin, SDL_Event& e) {
 	}
 }
 
+void key_p(AppWindow& appWin, SDL_Event& e) {
+	if (e.key.mod & SDL_KMOD_CTRL) {	// show only one element of BLAS
+		appWin.getActiveShape()->toggleFlag(DRAW_PART_BLAS);
+		if (appWin.getActiveShape()->isFlagSet(DRAW_PART_BLAS))
+			Logger::log(INFO, "Current BLAS elevmet index", appWin.blas_index);
+	}
+}
+
 void esc(AppWindow& appWin, SDL_Event& e) {
 	(void)appWin;
 	(void)e;
@@ -65,10 +73,10 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 	switch (e.key.scancode)
 	{
 	case SDL_SCANCODE_1:
-		key_1(appWin, e);
+			key_1(appWin, e);
 		break;
 	case SDL_SCANCODE_2:
-		key_2(appWin, e);
+			key_2(appWin, e);
 		break;
 	case SDL_SCANCODE_B:
 			key_b(appWin, e);
@@ -87,6 +95,9 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_R:
 			key_r(appWin, e);
+		break;
+	case SDL_SCANCODE_P:
+			key_p(appWin, e);
 		break;
 	case SDL_SCANCODE_ESCAPE:
 			esc(appWin, e);

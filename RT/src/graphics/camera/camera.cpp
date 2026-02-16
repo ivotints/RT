@@ -38,65 +38,65 @@ void Camera::setAspect(float new_aspect) {
 	this->setProjectionMatrix();
 }
 
-void Camera::setRot(glsl::quaternion q) {
-	this->rot = q;
+void Camera::setOrientation(glsl::quaternion q) {
+	this->orientation = q;
 }
 
-// void Camera::setYaw(float new_yaw) {
-// 	this->yaw = new_yaw;
-// }
-
-// void Camera::setPitch(float new_pitch) {
-// 	this->pitch = new_pitch;
-// }
-
-// void Camera::addYaw(float dYaw) {
-// 	this->yaw += dYaw;
-// }
-
-// void Camera::addPitch(float dPitch) {
-// 	this->pitch += dPitch;
-// }
-
 void Camera::updateBasis() {
-	basis.forward = glsl::normalize(rot.rotate(glsl::vec3(0, 0, -1)));
-    basis.right   = glsl::normalize(rot.rotate(glsl::vec3(1, 0, 0)));
-    basis.up      = glsl::normalize(rot.rotate(glsl::vec3(0, 1, 0)));
-
-	// basis.forward = normalize(basis.forward);
-	// basis.right = normalize(
-	// 	basis.right - basis.forward * dot(basis.right, basis.forward)
-	// );
-	// basis.up = cross(basis.right, basis.forward);
-
+	basis.forward = glsl::normalize(orientation.rotate(glsl::vec3(0, 0, -1)));
+    basis.right   = glsl::normalize(orientation.rotate(glsl::vec3(1, 0, 0)));
+    basis.up      = glsl::normalize(orientation.rotate(glsl::vec3(0, 1, 0)));
+	// basis.forward	= glsl::normalize(orientation.rotate(basis.forward));
+	// basis.right		= glsl::normalize(orientation.rotate(basis.right));
+	// basis.up		= glsl::normalize(orientation.rotate(basis.up));
 	this->setViewMatrix();
 }
 
 void Camera::yaw(float angle)
 {
-    glsl::quaternion q = glsl::fromAxisAngle(glsl::vec3(0,1,0), angle);
-    this->rot = glsl::normalize(q * rot);
+	glsl::quaternion q = glsl::angleAxis(angle, basis.up);
+    orientation = normalize(q * orientation);
 	this->updateBasis();
 }
 
 void Camera::pitch(float angle)
 {
-    glsl::vec3 localRight = rot.rotate(glsl::vec3(1,0,0));
-    glsl::quaternion q = glsl::fromAxisAngle(localRight, angle);
-    rot = glsl::normalize(q * rot);
+	glsl::quaternion q = glsl::angleAxis(angle, basis.right);
+    orientation = normalize(q * orientation);
 	this->updateBasis();
 }
 
 void Camera::roll(float angle)
 {
-    glsl::vec3 localForward = rot.rotate(glsl::vec3(0,0,-1));
-    glsl::quaternion q = glsl::fromAxisAngle(localForward, angle);
-    rot = glsl::normalize(q * rot);
+	glsl::quaternion q = glsl::angleAxis(angle, basis.forward);
+    orientation = normalize(q * orientation);
 	this->updateBasis();
 }
 
 void Camera::setViewMatrix()
 {
+	glsl::vec3 e = this->basis.eye;
+	glsl::vec3 r = this->basis.right;
+	glsl::vec3 u = this->basis.up;
+	glsl::vec3 f = this->basis.forward;
+
+	/*
+	|  Rx   Ux   -Fx   0 |
+	|  Ry   Uy   -Fy   0 |
+	|  Rz   Uz   -Fz   0 |
+	| -dot(R,e) -dot(U,e) dot(F,e) 1 |
+	*/
+
+	// this->view_matrix[0] = glsl::vec4( r, 0 );
+	// this->view_matrix[1] = glsl::vec4( u, 0 );
+	// this->view_matrix[2] = glsl::vec4( -f, 0 );
+	// this->view_matrix[3] = glsl::vec4( -glsl::dot(r,e), -glsl::dot(u,e), glsl::dot(f,e), 1 );
+	
+	// this->view_matrix[0] = glsl::vec4( r, -glsl::dot(r,e) );
+	// this->view_matrix[1] = glsl::vec4( u, -glsl::dot(u,e) );
+	// this->view_matrix[2] = glsl::vec4( -f, glsl::dot(f,e) );
+	// this->view_matrix[3] = glsl::vec4( 0, 0, 0, 1 );
+
 	/* Right hand - OpenGL-style
 	|  R.x   R.y   R.z  -dot(R, eye) |
 	|  U.x   U.y   U.z  -dot(U, eye) |
@@ -104,15 +104,30 @@ void Camera::setViewMatrix()
 	|   0     0     0        1       |
 	*/
 
-	glsl::vec3 e = this->basis.eye;
-	glsl::vec3 r = this->basis.right;
-	glsl::vec3 u = this->basis.up;
-	glsl::vec3 f = this->basis.forward;
+	this->view_matrix[0][0] = r.x;
+	this->view_matrix[1][0] = r.y;
+	this->view_matrix[2][0] = r.z;
+	this->view_matrix[3][0] = -glsl::dot(r,e);
 
-	this->view_matrix[0] = glsl::vec4( r, 0 );
-	this->view_matrix[1] = glsl::vec4( u, 0 );
-	this->view_matrix[2] = glsl::vec4( -f, 0 );
-	this->view_matrix[3] = glsl::vec4( -glsl::dot(r,e), -glsl::dot(u,e), glsl::dot(f,e), 1 );
+	this->view_matrix[0][1] = u.x;
+	this->view_matrix[1][1] = u.y;
+	this->view_matrix[2][1] = u.z;
+	this->view_matrix[3][1] = -glsl::dot(u,e);
+
+	this->view_matrix[0][2] = -f.x;
+	this->view_matrix[1][2] = -f.y;
+	this->view_matrix[2][2] = -f.z;
+	this->view_matrix[3][2] = glsl::dot(f,e);
+
+	this->view_matrix[0][3] = 0;
+	this->view_matrix[1][3] = 0;
+	this->view_matrix[2][3] = 0;
+	this->view_matrix[3][3] = 1;
+
+	glsl::vec4 v4 = this->view_matrix * glsl::vec4(f, 0);
+	// v4 = this->view_matrix * glsl::vec4(r, 0);
+	// v4 = this->view_matrix * glsl::vec4(u, 0);
+	(void)v4;
 
 	this->setMatrix();
 }
@@ -135,6 +150,9 @@ void Camera::setProjectionMatrix(float znear, float zfar)
 
 void Camera::setMatrix() {
 	this->view_projection_matrix = this->projection_matrix * this->view_matrix;
+	std::cout << "view_matrix:" << view_matrix << std::endl;
+	std::cout << "projection_matrix:" << projection_matrix << std::endl;
+	std::cout << "view_projection_matrix:" << view_projection_matrix <<std::endl;
 	this->frustum.buildWorldSpaceFrustum(
 		this->fovY,
 		this->aspect,
