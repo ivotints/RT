@@ -54,8 +54,15 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	// camera->updateBasis();
 
 	glsl::vec3 forward = normalize(forward1);
-	glsl::vec3 right = normalize(cross(glsl::vec3 (0,1,0), forward));
+	glsl::vec3 worldUp = glsl::vec3(0,1,0);
+
+	// если почти параллельны
+	if (abs(dot(forward, worldUp)) > 0.999f)
+		worldUp = glsl::vec3(1,0,0);  // запасной up
+
+	glsl::vec3 right = normalize(cross(worldUp, forward));
 	glsl::vec3 up = cross(forward, right);
+
 
 	glsl::mat3 m;
 	m[0] = right;

@@ -53,6 +53,6 @@ void Object::Rotate(glsl::quaternion& q) {
 	Logger::log(DEBUG, "Basis", this->basis);
 }
 
-void Object::Basis2CameraSpace(const glsl::mat4& view_matrix) {
-	this->basis_c.coord = view_matrix * glsl::vec4(this->basis.coord, 1.f);
-}
+// void Object::Basis2CameraSpace(const glsl::mat4& view_matrix) {
+// 	this->basis_c.coord = view_matrix * glsl::vec4(this->basis.coord, 1.f);
+// }

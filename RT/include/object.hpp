@@ -43,7 +43,7 @@ private:
 public:
 	ObjectType type;
 	Basis basis;
-	Basis basis_c;
+	// Basis basis_c;
 	Color color;
 
 	Object();
@@ -59,5 +59,5 @@ public:
 	void Rotate(glsl::vec3&, float);
 	void Rotate(glsl::quaternion&);
 
-	void Basis2CameraSpace(const glsl::mat4&);
+	// void Basis2CameraSpace(const glsl::mat4&);
 };

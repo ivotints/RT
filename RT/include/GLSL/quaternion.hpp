@@ -94,44 +94,46 @@ namespace glsl {
 	}
 
 	CUDA_DEVICE quaternion fromMatrix(const mat3& m) {
-		float m00 = m[0][0], m01 = m[0][1], m02 = m[0][2];
-		float m10 = m[1][0], m11 = m[1][1], m12 = m[1][2];
-		float m20 = m[2][0], m21 = m[2][1], m22 = m[2][2];
+		mat3 mm = m;
 
-		float trace = m00 + m11 + m22;
+		// Проверка на отражение
+		float det = dot(cross(mm[0], mm[1]), mm[2]);
+		if (det < 0.0f)
+			mm[0] = -mm[0]; // корректируем, чтобы не было зеркала
 
+		float trace = mm[0][0] + mm[1][1] + mm[2][2];
 		float w, x, y, z;
 
 		if (trace > 0.0f)
 		{
 			float s = sqrt(trace + 1.0f) * 2.0f;
 			w = 0.25f * s;
-			x = (m21 - m12) / s;
-			y = (m02 - m20) / s;
-			z = (m10 - m01) / s;
+			x = (mm[2][1] - mm[1][2]) / s;
+			y = (mm[0][2] - mm[2][0]) / s;
+			z = (mm[1][0] - mm[0][1]) / s;
 		}
-		else if (m00 > m11 && m00 > m22)
+		else if (mm[0][0] > mm[1][1] && mm[0][0] > mm[2][2])
 		{
-			float s = sqrt(1.0f + m00 - m11 - m22) * 2.0f;
-			w = (m21 - m12) / s;
+			float s = sqrt(1.0f + mm[0][0] - mm[1][1] - mm[2][2]) * 2.0f;
+			w = (mm[2][1] - mm[1][2]) / s;
 			x = 0.25f * s;
-			y = (m01 + m10) / s;
-			z = (m02 + m20) / s;
+			y = (mm[0][1] + mm[1][0]) / s;
+			z = (mm[0][2] + mm[2][0]) / s;
 		}
-		else if (m11 > m22)
+		else if (mm[1][1] > mm[2][2])
 		{
-			float s = sqrt(1.0f + m11 - m00 - m22) * 2.0f;
-			w = (m02 - m20) / s;
-			x = (m01 + m10) / s;
+			float s = sqrt(1.0f + mm[1][1] - mm[0][0] - mm[2][2]) * 2.0f;
+			w = (mm[0][2] - mm[2][0]) / s;
+			x = (mm[0][1] + mm[1][0]) / s;
 			y = 0.25f * s;
-			z = (m12 + m21) / s;
+			z = (mm[1][2] + mm[2][1]) / s;
 		}
 		else
 		{
-			float s = sqrt(1.0f + m22 - m00 - m11) * 2.0f;
-			w = (m10 - m01) / s;
-			x = (m02 + m20) / s;
-			y = (m12 + m21) / s;
+			float s = sqrt(1.0f + mm[2][2] - mm[0][0] - mm[1][1]) * 2.0f;
+			w = (mm[1][0] - mm[0][1]) / s;
+			x = (mm[0][2] + mm[2][0]) / s;
+			y = (mm[1][2] + mm[2][1]) / s;
 			z = 0.25f * s;
 		}
 
