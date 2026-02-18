@@ -12,6 +12,8 @@ void rigth(AppWindow& appWin, SDL_Event& e) {
 	else
 		appWin.getActiveShape()->Rotate(appWin.getActiveShape()->basis.j, ANGLE_STEP);
 	appWin.getActiveShape()->transform();
+	// Logger::log(INFO, "appWin.getActiveShape() -> ", appWin.getActiveShape());
+	// Logger::log(INFO, "appWin.getActiveShapeIdx() -> ", appWin.getActiveShapeIdx());
 }
 
 void left(AppWindow& appWin, SDL_Event& e) {

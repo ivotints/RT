@@ -61,10 +61,12 @@ public:
 
 	bool setActiveCamera(int);
 	bool setActiveShape(int);
+	bool setActiveShapeIdx(size_t);
 	bool setActiveLight(int);
 
 	Camera* getActiveCamera();
 	Shape* getActiveShape();
+	size_t getActiveShapeIdx();
 	Light* getActiveLight();
 
 	void drawObjects();

@@ -80,6 +80,11 @@ bool AppWindow::setActiveCamera(int i) {
 	return true;
 }
 
+bool AppWindow::setActiveShapeIdx(size_t idx) {
+	active_shape = idx;
+	return true;
+}
+
 bool AppWindow::setActiveShape(int i) {
 	if (i > 0 && active_shape == p_world->shapes.size() - 1)
 		active_shape = 0;
@@ -106,6 +111,10 @@ Camera* AppWindow::getActiveCamera() {
 
 Shape* AppWindow::getActiveShape() {
 	return p_world->shapes[active_shape];
+}
+
+size_t AppWindow::getActiveShapeIdx() {
+	return active_shape;
 }
 
 Light* AppWindow::getActiveLight() {
