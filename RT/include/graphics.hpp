@@ -14,7 +14,8 @@
 #define TTF "./assets/OpenSans_Condensed-ExtraBold.ttf"
 #define TTF_SIZE 16
 
-#define BACKGROUND_IMG "./assets/_bg_2.png"
+// #define BACKGROUND_IMG "./assets/_bg_2.png"
+#define BACKGROUND_IMG "./assets/black.png"
 #define BACKGROUND_COLOR 0x000000FF
 
 // #define RGB_R 0

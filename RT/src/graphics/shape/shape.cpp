@@ -8,7 +8,7 @@
 inline BVHNode* buildMeshBVH(
 	const std::vector<glsl::vec4>& vertices,
 	const std::vector<VectorI3>& triangles,
-	std::vector<uint32_t>& triIndices,
+	std::vector<size_t>& triIndices,
 	size_t start,
 	size_t count,
 	size_t& next_idx,
@@ -78,7 +78,7 @@ void refitMeshBVH(
 	BVHNode* p_node,
 	const std::vector<glsl::vec4>& vertices,
 	const std::vector<VectorI3>& triangles,
-	std::vector<uint32_t>& triIndices)
+	std::vector<size_t>& triIndices)
 {
 	if (!p_node)
 		return;

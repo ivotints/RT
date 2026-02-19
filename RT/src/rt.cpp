@@ -146,11 +146,7 @@ int main(int argc, char* argv[])
 			if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))
 				SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
 			
-			Shape* tmpShape = appWin.getActiveShape();
-			world.bvh.build(world.shapes);
-			auto iterator = std::find(world.shapes.begin(), world.shapes.end(), tmpShape);
-			size_t index = std::distance(world.shapes.begin(), iterator);
-			appWin.setActiveShapeIdx(index);
+			world.bvh.build(world.shapes, world.shapesIndices);
 
 			appWin.drawObjects();
 			appWin.drawInfo();

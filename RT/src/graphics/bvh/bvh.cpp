@@ -6,21 +6,21 @@
 #include "app_window.hpp"
 #include "draw.hpp"
 
-BVHNode* buildBVH(std::vector<Shape*>& shapes, size_t start, size_t end) {
+BVHNode* buildBVH(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndices, size_t start, size_t end) {
 	if (start >= end) return nullptr;
 
 	BVHNode* p_node = new BVHNode();
 
 	// вычисляем AABB для всех объектов в диапазоне
-	p_node->aabb = shapes[start]->blas->aabb;
+	p_node->aabb = shapes[shapesIndices[start]]->blas->aabb;
 	for (size_t i = start + 1; i < end; ++i)
-		p_node->aabb.expand(shapes[i]->blas->aabb);
+		p_node->aabb.expand(shapes[shapesIndices[i]]->blas->aabb);
 
 	size_t count = end - start;
 
 	// Leaf
 	if (count == 1) {
-		p_node->leaf = new ObjectLeaf(shapes[start]);
+		p_node->leaf = new ObjectLeaf(shapesIndices[start]);
 		return p_node;
 	}
 
@@ -31,8 +31,17 @@ BVHNode* buildBVH(std::vector<Shape*>& shapes, size_t start, size_t end) {
 	else if (size.z > size.x && size.z > size.y) axis = 2;
 
 	// Сортируем объекты по центру AABB вдоль axis
-	std::sort(shapes.begin() + start, shapes.begin() + end,
-		[axis](Shape* a, Shape* b) {
+	// std::sort(shapes.begin() + start, shapes.begin() + end,
+	// 	[axis](Shape* a, Shape* b) {
+	// 		float ca = (a->blas->aabb.min[axis] + a->blas->aabb.max[axis]) * 0.5f;
+	// 		float cb = (b->blas->aabb.min[axis] + b->blas->aabb.max[axis]) * 0.5f;
+	// 		return ca < cb;
+	// 	}
+	// );
+	std::sort(shapesIndices.begin() + start, shapesIndices.begin() + end,
+		[axis, shapes](size_t a_idx, size_t b_idx) {
+			Shape* a = shapes[a_idx];
+			Shape* b = shapes[b_idx];
 			float ca = (a->blas->aabb.min[axis] + a->blas->aabb.max[axis]) * 0.5f;
 			float cb = (b->blas->aabb.min[axis] + b->blas->aabb.max[axis]) * 0.5f;
 			return ca < cb;
@@ -41,31 +50,31 @@ BVHNode* buildBVH(std::vector<Shape*>& shapes, size_t start, size_t end) {
 
 	// Делим пополам
 	size_t mid = start + count / 2;
-	p_node->left  = buildBVH(shapes, start, mid);
-	p_node->right = buildBVH(shapes, mid, end);
+	p_node->left  = buildBVH(shapes, shapesIndices, start, mid);
+	p_node->right = buildBVH(shapes, shapesIndices, mid, end);
 
 	return p_node;
 }
 
-void refitTLAS(BVHNode* p_node) {
-    if (!p_node) return;
+// void refitTLAS(BVHNode* p_node) {
+//     if (!p_node) return;
 
-    if (p_node->leaf) {
-        // Leaf содержит объект
-        Shape* shape = ((ObjectLeaf*)p_node->leaf)->shape;
-        p_node->aabb = shape->blas->aabb;
-        return;
-    }
+//     if (p_node->leaf) {
+//         // Leaf содержит объект
+//         Shape* shape = ((ObjectLeaf*)p_node->leaf)->shape;
+//         p_node->aabb = shape->blas->aabb;
+//         return;
+//     }
 
-    // Рекурсивно refit детей
-    refitTLAS(p_node->left);
-    refitTLAS(p_node->right);
+//     // Рекурсивно refit детей
+//     refitTLAS(p_node->left);
+//     refitTLAS(p_node->right);
 
-    // Обновляем AABB внутреннего узла
-    p_node->aabb.reset();
-    if (p_node->left)  p_node->aabb.expand(p_node->left->aabb);
-    if (p_node->right) p_node->aabb.expand(p_node->right->aabb);
-}
+//     // Обновляем AABB внутреннего узла
+//     p_node->aabb.reset();
+//     if (p_node->left)  p_node->aabb.expand(p_node->left->aabb);
+//     if (p_node->right) p_node->aabb.expand(p_node->right->aabb);
+// }
 
 void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 	FrustumResult result = appWin->getActiveCamera()->frustum.intersects(p_node->aabb);
@@ -130,7 +139,9 @@ void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
 	if (result == FrustumResult::OUTSIDE) return;
 
 	if (p_node->leaf) {
-		Shape* shape = static_cast<ObjectLeaf*>(p_node->leaf)->shape;
+		size_t index = static_cast<ObjectLeaf*>(p_node->leaf)->shapeIndex;
+		Shape* shape = appWin->p_world->shapes[index];
+		// Shape* shape = static_cast<ObjectLeaf*>(p_node->leaf)->shape;
 		if (result == FrustumResult::INSIDE) {
 			if (shape->isFlagSet(DRAW_BLAS))
 				drawShapeBLAS(appWin, shape, shape->blas);
@@ -153,16 +164,19 @@ BVH::~BVH() {
 	this->deleteNode(this->tlas);
 }
 
-void BVH::build(std::vector<Shape*>& shapes) {
+void BVH::build(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndices) {
 	if (this->tlas) this->deleteNode(this->tlas);
-	this->tlas = buildBVH(shapes, 0, shapes.size());
+	shapesIndices.clear();
+	for (size_t n = 0; n < shapes.size(); ++n)
+		shapesIndices.push_back(n);
+	this->tlas = buildBVH(shapes, shapesIndices, 0, shapes.size());
 }
 
-void BVH::refit() {
-	if (this->tlas) return;
+// void BVH::refit() {
+// 	if (this->tlas) return;
 	
-	refitTLAS(this->tlas);
-}
+// 	refitTLAS(this->tlas);
+// }
 
 void BVH::deleteNode(BVHNode* p_node) {
 	if (!p_node) return;

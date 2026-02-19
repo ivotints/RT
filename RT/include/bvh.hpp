@@ -15,9 +15,8 @@ struct BVHLeaf {
 };
 
 struct ObjectLeaf : BVHLeaf {
-	Shape* shape = nullptr;
-
-	ObjectLeaf(Shape* s) : shape(s) {}
+	size_t shapeIndex = std::numeric_limits<size_t>::max();
+	ObjectLeaf(size_t _shapeIndex) : shapeIndex(_shapeIndex) {}
 };
 
 struct MeshLeaf : BVHLeaf {
@@ -83,7 +82,7 @@ public:
 	BVH();
 	virtual ~BVH();
 
-	void build(std::vector<Shape*>&);
+	void build(std::vector<Shape*>&, std::vector<size_t>&);
 	// void transform(glsl::mat4&, glsl::mat4&);
 	void refit();
 	static void deleteNode(BVHNode*);

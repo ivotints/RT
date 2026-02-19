@@ -49,7 +49,9 @@ void drawTLAS (AppWindow* appWin, const BVHNode* node, int depth, int maxDepth) 
 void drawShapeBLAS (AppWindow* appWin, const Shape* shape, const BVHNode* node) {
 	if (!shape || !node) return;
 	if (node->leaf) {
-		if (appWin->getActiveShape()->isFlagSet(DRAW_PART_BLAS) && node->leaf->idx != appWin->blas_index)
+		if (shape == appWin->getActiveShape() &&
+				appWin->getActiveShape()->isFlagSet(DRAW_PART_BLAS) &&
+				node->leaf->idx != appWin->blas_index)
 			return;
 		// Получаем вершины
 		std::vector<glsl::vec4> verts;
@@ -76,7 +78,9 @@ void drawShapeBLAS (AppWindow* appWin, const Shape* shape, const BVHNode* node) 
 void drawShapeBLAS_Leaf (AppWindow* appWin, Shape* shape, const BVHNode* node) {
 	if (!shape || !node) return;
 	if (node->leaf) {
-		if (appWin->getActiveShape()->isFlagSet(DRAW_PART_BLAS) && node->leaf->idx != appWin->blas_index)
+		if (shape == appWin->getActiveShape() &&
+				appWin->getActiveShape()->isFlagSet(DRAW_PART_BLAS) &&
+				node->leaf->idx != appWin->blas_index)
 			return;
 		// Получаем вершины
 		std::vector<glsl::vec4> verts;
