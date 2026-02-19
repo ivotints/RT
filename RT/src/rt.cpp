@@ -92,6 +92,7 @@ int main(int argc, char* argv[])
 	// ШЛЯПА
 	// appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
 	appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
+	appWin.setFlag(AW_SHOW_MESH);
 
 	SDL_Event e;
 
@@ -148,8 +149,10 @@ int main(int argc, char* argv[])
 			
 			world.bvh.build(world.shapes, world.shapesIndices);
 
-			appWin.drawObjects();
-			appWin.drawInfo();
+			if (appWin.isFlagSet(AW_SHOW_MESH)) {
+				appWin.drawObjects();
+				appWin.drawInfo();
+			}
 
 			// if (appWin.p_projection_texture)
 			// 	SDL_RenderTexture(appWin.p_renderer, appWin.p_projection_texture, nullptr, nullptr);
