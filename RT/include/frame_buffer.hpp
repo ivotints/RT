@@ -2,9 +2,12 @@
 
 #include <cfloat>
 #include "SDL3/SDL.h"
+#include "GLSL/glsl.hpp"
 #include "graphics.hpp"
 
 #define FRAMEBUFFER_BACKGROUND_COLOR 0x00000000
+
+typedef glsl::vec4 Colorf;
 
 class FrameBuffer
 {
@@ -22,5 +25,6 @@ public:
 	void create(int, int);
 	void remove();
 	void clear(Uint32 = FRAMEBUFFER_BACKGROUND_COLOR, float = FLT_MAX);
-	void putPixel(int, int, float, Uint32);
+	void setPixel(int, int, float, Uint32);
+	void setPixel(int, int, Colorf&);
 };

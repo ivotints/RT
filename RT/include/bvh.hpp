@@ -77,19 +77,26 @@ const int edges[12][2] = {
 
 void traverseTLAS(const BVHNode*, AppWindow*);
 
+class World;
+class Shape;
+
 class BVH
 {
 public:
+	const World* world;
 	BVHNode* tlas = nullptr; // Top Level Acceleration Structure (BVH)
 
-	BVH();
+	BVH(World*);
 	virtual ~BVH();
 
 	void build(std::vector<Shape*>&, std::vector<size_t>&);
 	// void transform(glsl::mat4&, glsl::mat4&);
-	void refit();
+	// void refit();
 
-	bool intersect(const Ray&, Hit&);
+	bool intersectTLAS(const Ray&, Hit&);
+	bool intersectTLASNode(const BVHNode&, const Ray&, Hit&);
+	bool intersectBLAS(Shape*, const Ray&, Hit&);
+	bool intersectBLASNode(Shape*, const BVHNode&, const Ray&, Hit&) const;
 
 	static void deleteNode(BVHNode*);
 

@@ -7,7 +7,8 @@
 #include "light.hpp"
 #include "shape.hpp"
 #include "material.hpp"
-#include "bvh.hpp"
+
+class BVH;
 
 enum ObjectGroup { CAMERAS, LIGHTS, SHAPES, PLANES };
 

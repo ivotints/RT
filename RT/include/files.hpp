@@ -29,17 +29,17 @@ static void SDLCALL saveCallback(void* userdata, const char* const* filelist, in
 	/* IMPORTANT:
 	Do NOT free surface->pixels manually
 	Unlock texture after you're done */
-	if (SDL_LockTexture(pAppWindow->p_rt_renderer->getTexture(), NULL, &pixels, &pitch))
+	if (SDL_LockTexture(pAppWindow->p_rt_renderer->getMeshTexture(), NULL, &pixels, &pitch))
 	{
 		SDL_Surface *surface = SDL_CreateSurfaceFrom(
-			pAppWindow->p_rt_renderer->getTexture()->w,
-			pAppWindow->p_rt_renderer->getTexture()->h,
+			pAppWindow->p_rt_renderer->getMeshTexture()->w,
+			pAppWindow->p_rt_renderer->getMeshTexture()->h,
 			PIXEL_FORMAT,
 			pixels,
 			pitch
 		);
 		if (!surface) {
-			SDL_UnlockTexture(pAppWindow->p_rt_renderer->getTexture());
+			SDL_UnlockTexture(pAppWindow->p_rt_renderer->getMeshTexture());
 			Logger::log(ERROR, "Failed to create SDL_Surface", SDL_GetError());
 			return;
 		}
@@ -50,7 +50,7 @@ static void SDLCALL saveCallback(void* userdata, const char* const* filelist, in
 			SDL_Log("File: '%s' write failure", *filelist);
 
 		SDL_DestroySurface(surface);
-		SDL_UnlockTexture(pAppWindow->p_rt_renderer->getTexture());
+		SDL_UnlockTexture(pAppWindow->p_rt_renderer->getMeshTexture());
 	}
 	SDL_SetRenderTarget(pAppWindow->p_renderer, nullptr);
 }

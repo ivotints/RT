@@ -1,5 +1,6 @@
 #include <cmath>
 #include "camera.hpp"
+#include "ray.hpp"
 
 Camera::Camera(size_t& id_) : Object(id_)
 {
@@ -161,4 +162,24 @@ void Camera::setMatrix() {
 		this->far,
 		this->basis
 	);
+}
+
+Ray Camera::generateRay(int px, int py, int imageWidth, int imageHeight) const {
+	// Нормализуем координаты пикселя в [-1,1]
+    float ndcX = (px + 0.5f) / float(imageWidth);
+    float ndcY = (py + 0.5f) / float(imageHeight);
+
+    float screenX = 2.f * ndcX - 1.f; // [-1,1]
+    float screenY = 1.f - 2.f * ndcY; // flip Y, верхний левый пиксель = +1
+
+    float scale = tanf(fovY * 0.5f);
+
+    // учитываем аспект
+    screenX *= aspect * scale;
+    screenY *= scale;
+
+    // направление луча в world space
+    glsl::vec4 direction = (glsl::normalize(basis.right * screenX + basis.up * screenY + basis.forward), 0.f);
+
+    return Ray{glsl::vec4(basis.eye, 1.f), direction};
 }

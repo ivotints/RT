@@ -1,7 +1,8 @@
 #include "world.hpp"
 #include "utils.hpp"
+#include "bvh.hpp"
 
-World::World()
+World::World() : bvh(BVH(this))
 {
 	objectCounters[ObjectGroup::CAMERAS] = 0;
 	objectCounters[ObjectGroup::LIGHTS] = 0;

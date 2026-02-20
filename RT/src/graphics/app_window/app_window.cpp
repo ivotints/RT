@@ -21,7 +21,7 @@ bool AppWindow::init(World* _p_world) {
 	}
 	Logger::log(DEBUG, "SDL create window and renderer - OK");
 	
-	p_rt_renderer = new RT_Renderer(p_renderer);
+	p_rt_renderer = new RT_Renderer(*this, p_renderer);
 	if (!p_rt_renderer->isValid()) {
 		Logger::log(ERROR, "Failed to create RT_Renderer");
 		return false;
@@ -161,12 +161,12 @@ void AppWindow::drawObjects() {
 
 	// SDL_memset4(p_projection_surface->pixels, 0, p_projection_surface->w * p_projection_surface->h);	
 
-	p_rt_renderer->beginFrame();
+	p_rt_renderer->meshBeginFrame();
 	if (isFlagSet(DRAW_TLAS))
 		drawTLAS(this, p_world->bvh.tlas);
 	traverseTLAS(p_world->bvh.tlas, this);
 	// drawBVH(this, p_world->bvh.tlas);
-	p_rt_renderer->endFrame();
+	p_rt_renderer->meshEndFrame();
 
 	// std::vector<Shape*>::iterator it = p_world->shapes.begin();
 	// for (; it != p_world->shapes.end(); ++it) {

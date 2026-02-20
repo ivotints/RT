@@ -61,7 +61,7 @@ inline void drawLine(FrameBuffer* frame_buffer, PointZ p1, PointZ p2, Uint32 col
         float t = (primary_len == 0) ? 0.0f : float(step) / float(primary_len);
         float ndc_z = lerp(p1.ndc_z, p2.ndc_z, t);
 
-        frame_buffer->putPixel(p1.p.x, p1.p.y, ndc_z, color);
+        frame_buffer->setPixel(p1.p.x, p1.p.y, ndc_z, color);
 
         if (p1.p.x == p2.p.x && p1.p.y == p2.p.y) break;
 

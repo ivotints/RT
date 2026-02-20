@@ -38,7 +38,7 @@ void drawTLAS (AppWindow* appWin, const BVHNode* node, int depth, int maxDepth) 
 	for (int i = 0; i < 12; ++i) {
 		pz1 = getPointZ(camera->view_projection_matrix, verts[edges[i][0]]);
 		pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
-		drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
+		drawLine(appWin->p_rt_renderer->getMeshFrameBuffer(), pz1, pz2, color.getPixelFormat());
 	}
 
 	// Рекурсивно в детей
@@ -67,7 +67,7 @@ void drawShapeBLAS (AppWindow* appWin, const Shape* shape, const BVHNode* node) 
 		for (int i = 0; i < 12; ++i) {
 			pz1 = getPointZ(camera->view_projection_matrix, verts[edges[i][0]]);
 			pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
-			drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
+			drawLine(appWin->p_rt_renderer->getMeshFrameBuffer(), pz1, pz2, color.getPixelFormat());
 		}
 	} else {
 		// Рекурсивно в детей
@@ -99,7 +99,7 @@ void drawShapeBLAS_Leaf (AppWindow* appWin, Shape* shape, const BVHNode* node) {
 		// 	pz2 = getPointZ(camera->view_projection_matrix, verts[edges[i][1]]);
 		// 	drawLine(appWin->p_rt_renderer->getFrameBuffer(), pz1, pz2, color.getPixelFormat());
 		// }
-		appWin->p_rt_renderer->renderMesh(appWin, shape,
+		appWin->p_rt_renderer->renderMesh(shape,
 			static_cast<MeshLeaf*>(node->leaf)->start,
 			static_cast<MeshLeaf*>(node->leaf)->count);
 	} else {

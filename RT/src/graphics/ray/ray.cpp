@@ -21,7 +21,7 @@ glsl::vec4 traceRay(
 	for (int bounce = 0; bounce < maxDepth; ++bounce)
 	{
 		Hit hit;
-		if (!bvh || !bvh->tlas || !bvh->intersect(currentRay, hit))
+		if (!bvh || !bvh->tlas || !bvh->intersectTLAS(currentRay, hit))
 			break; // луч ушёл в бесконечность или проблемы с BVH
 
 		Material* mat = hit.shape->material;

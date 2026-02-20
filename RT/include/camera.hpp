@@ -18,6 +18,8 @@
 // // 120° in RAD
 // #define FOV_MAX 2.0943951023931953f
 
+class Ray;
+
 class Camera : public Object
 {
 private:
@@ -48,4 +50,5 @@ public:
 	void setViewMatrix();
 	void setProjectionMatrix(float = .5f, float = 500.f);
 	void setMatrix();
+	Ray generateRay(int, int, int, int) const;
 };

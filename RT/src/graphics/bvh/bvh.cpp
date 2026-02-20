@@ -89,7 +89,6 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 				if (p_shape->isFlagSet(DRAW_BLAS))
 					drawShapeBLAS(appWin, p_shape, p_shape->blas);
 				appWin->p_rt_renderer->renderMesh(
-					appWin,
 					p_shape,
 					static_cast<MeshLeaf*>(p_node->leaf)->start,
 					static_cast<MeshLeaf*>(p_node->leaf)->count
@@ -103,7 +102,6 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 				if (p_shape->isFlagSet(DRAW_BLAS))
 					drawShapeBLAS(appWin, p_shape, p_shape->blas);
 				appWin->p_rt_renderer->renderMesh(
-					appWin,
 					p_shape,
 					static_cast<MeshLeaf*>(p_node->leaf)->start,
 					static_cast<MeshLeaf*>(p_node->leaf)->count
@@ -145,7 +143,7 @@ void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
 		if (result == FrustumResult::INSIDE) {
 			if (shape->isFlagSet(DRAW_BLAS))
 				drawShapeBLAS(appWin, shape, shape->blas);
-			appWin->p_rt_renderer->renderMesh(appWin, shape);
+			appWin->p_rt_renderer->renderMesh(shape);
 		} else { // PARTIAL
 			traverseBLAS(shape, shape->blas, appWin );
 		}
@@ -156,7 +154,8 @@ void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
 	}
 }
 
-BVH::BVH() {
+BVH::BVH(World* world_) : world(world_)
+{
 	this->tlas = nullptr;
 }
 
@@ -172,10 +171,66 @@ void BVH::build(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndices)
 	this->tlas = buildBVH(shapes, shapesIndices, 0, shapes.size());
 }
 
-bool BVH::intersect(const Ray& ray, Hit& hit) {
-	(void)ray;
-	(void)hit;
-	return false;
+bool BVH::intersectTLAS(const Ray& ray, Hit& hit) {
+	return intersectTLASNode(*tlas, ray, hit);
+}
+
+bool BVH::intersectTLASNode(const BVHNode& node, const Ray& ray, Hit& hit)
+{
+	bool hitAnything = false;
+
+	// Проверяем пересечение с AABB узла
+	float tmin, tmax;
+	if (!node.aabb.intersect(ray, tmin, tmax))
+		return false;
+
+	// Если это лист
+	if (node.leaf)
+		return intersectBLAS(world->shapes[node.leaf->shapeIndex], ray, hit);
+
+	// Рекурсивный обход детей
+	if (node.left)
+			hitAnything = intersectTLASNode(*node.left, ray, hit);
+
+	if (node.right)
+			hitAnything = intersectTLASNode(*node.right, ray, hit);
+
+	return hitAnything;
+}
+
+bool BVH::intersectBLAS(Shape* shape, const Ray& ray, Hit& hit) {
+	bool hitAnything = intersectBLASNode(shape, *shape->blas, ray, hit);
+	return hitAnything;
+}
+
+bool BVH::intersectBLASNode(Shape* shape, const BVHNode& node, const Ray& ray, Hit& hit) const {
+		bool hitAnything = false;
+
+	// Проверяем пересечение с AABB узла
+	float tmin, tmax;
+	if (!node.aabb.intersect(ray, tmin, tmax))
+		return false;
+
+	// Если это лист
+	if (node.leaf)
+	{
+		MeshLeaf& leaf = *(MeshLeaf*)node.leaf;
+		for (size_t i = 0; i < leaf.count; ++i)
+		{
+			size_t triIdx = leaf.start + i;
+			hitAnything = shape->intersectTriangle(triIdx, ray, hit);
+		}
+		return hitAnything;
+	}
+
+	// Рекурсивный обход детей
+	if (node.left)
+			hitAnything = intersectBLASNode(shape, *node.left, ray, hit);
+
+	if (node.right)
+			hitAnything = intersectBLASNode(shape, *node.right, ray, hit);
+
+	return hitAnything;
 }
 
 // void BVH::refit() {

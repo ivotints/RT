@@ -1,5 +1,6 @@
 #include <algorithm>
 #include "frame_buffer.hpp"
+#include "GLSL/glsl.hpp"
 
 FrameBuffer::FrameBuffer() : 
 	width(0), height(0), pitch(0), pixels(nullptr), depth(nullptr)
@@ -38,7 +39,7 @@ void FrameBuffer::clear(Uint32 color, float depthValue)
 	std::fill(depth,  depth  + width * height, depthValue);
 }
 
-void FrameBuffer::putPixel(int x, int y, float ndc_z, Uint32 color)
+void FrameBuffer::setPixel(int x, int y, float ndc_z, Uint32 color)
 {
 	if (x < 0 || x >= width || y < 0 || y >= height)
 		return;
@@ -51,4 +52,14 @@ void FrameBuffer::putPixel(int x, int y, float ndc_z, Uint32 color)
 		depth[index] = ndc_z;
 		pixels[index] = color;
 	}
+}
+
+void FrameBuffer::setPixel(int x, int y, Colorf& color)
+{
+	if (x < 0 || x >= width || y < 0 || y >= height)
+		return;
+
+	int index = y * pitch + x;
+	(void)color;
+	pixels[index] = 0;
 }

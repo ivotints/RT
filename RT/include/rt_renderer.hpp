@@ -12,22 +12,27 @@ class AppWindow;
 class RT_Renderer
 {
 private:
+	AppWindow& appWin;
 	SDL_Renderer* renderer;
-	SDL_Texture* frameTexture = nullptr;
+	SDL_Texture* meshFrameTexture = nullptr;
+	SDL_Texture* rtFrameTexture = nullptr;
 	void* pixels = nullptr;
 	int	pitch = 0;
-	FrameBuffer frame_buffer;
+	FrameBuffer meshFrameBuffer;
+	FrameBuffer rtFrameBuffer;
 public:
-	RT_Renderer(SDL_Renderer*);
+	RT_Renderer(AppWindow&, SDL_Renderer*);
 	virtual ~RT_Renderer();
 
-	SDL_Texture* getTexture();
-	FrameBuffer* getFrameBuffer();
+	SDL_Texture* getMeshTexture();
+	FrameBuffer* getMeshFrameBuffer();
 	Flags flags;
 	bool isValid();
 	bool resize();
-	bool beginFrame();
-	bool renderMesh(AppWindow*, Shape*);
-	bool renderMesh(AppWindow*, Shape*, size_t, size_t);
-	SDL_Texture* endFrame();
+	bool meshBeginFrame();
+	bool renderMesh(Shape*);
+	bool renderMesh(Shape*, size_t, size_t);
+	SDL_Texture* meshEndFrame();
+
+	void renderTile(int, int, int, int);
 };
