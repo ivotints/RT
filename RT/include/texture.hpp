@@ -2,6 +2,7 @@
 #include <string>
 #include <memory>
 #include <cstdint>
+#include "GLSL/glsl.hpp"
 
 enum class TextureType {
 	Albedo,
@@ -35,6 +36,12 @@ public:
 	inline const std::string& getPath() const { return path; }
 	inline const uint8_t* getData() const { return data.get(); }
 	inline bool isValid() const { return data != nullptr; }
+
+	// Заглушка sample: всегда возвращает белый цвет
+	inline glsl::vec4 sample(const glsl::vec2&) const
+	{
+		return glsl::vec4(1.f); // RGB=1, A=1
+	}
 
 private:
 	std::string path;

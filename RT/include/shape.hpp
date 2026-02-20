@@ -16,15 +16,16 @@ public:
 	std::vector<size_t> triIndices;			// Indeces of triangles for BLAS
 	BVHNode* blas = nullptr;				// Bottom Level Acceleration Structure (BVH)
 
-	std::vector<glsl::vec3> normals;
+	std::vector<glsl::vec4> normals;
+	std::vector<glsl::vec4> normals_w;
 	std::vector<glsl::vec3> tangents;
 	std::vector<glsl::vec3> bitangent;
 	std::vector<glsl::vec2> texCoords;
 
 	std::string material_name;
-	Material* p_material = nullptr;
+	Material* material = nullptr;
 
-	Shape();
+	Shape(size_t&);
 	virtual ~Shape();
 
 	virtual bool build() = 0;

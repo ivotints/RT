@@ -17,7 +17,7 @@ private:
 public:
 	float radius;
 
-	Sphere();
+	Sphere(size_t&);
 	virtual ~Sphere();
 
 	bool build();

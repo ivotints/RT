@@ -1,6 +1,6 @@
 #include "plane.hpp"
 
-Plane::Plane()
+Plane::Plane(size_t& id_) : Shape(id_)
 {
 	this->type = ObjectType::PLANE;
 }

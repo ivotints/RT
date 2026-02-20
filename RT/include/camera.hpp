@@ -32,7 +32,7 @@ public:
 	glsl::mat4 view_projection_matrix;
 	Frustum frustum;
 
-	Camera();
+	Camera(size_t&);
 	virtual ~Camera();
 
 	void setFovY(float);

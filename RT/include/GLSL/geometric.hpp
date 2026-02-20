@@ -73,7 +73,7 @@ namespace glsl {
 	CUDA_DEVICE auto normalize(const vec<L>& v) {
 		float len = length(v);
 		if (len < EPS_GEOM) {
-			return vec<L>();
+			return vec<L>(0.f);
 		}
 		return v / len;
 	};

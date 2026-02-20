@@ -1,8 +1,9 @@
 #include <cmath>
 #include "camera.hpp"
 
-Camera::Camera()
+Camera::Camera(size_t& id_) : Object(id_)
 {
+	++id_;
 	type = ObjectType::CAMERA;
 	aspect = 0.f;
 }

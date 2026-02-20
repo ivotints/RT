@@ -26,9 +26,9 @@
 //     return glsl::fromAxisAngle(glsl::vec3(0,1,0), yaw);
 // }
 
-bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createCamera(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create camera");
-	Camera* camera = new Camera();
+	Camera* camera = new Camera(objectCounters[CAMERAS]);
 
 	// Get coordinates
 	if (!getVector3(camera->basis.eye, line_s)) {
@@ -105,9 +105,9 @@ bool RT_Parser::createCamera(std::stringstream& line_s, RT_Parser& parser) {
 	return true;
 }
 
-bool RT_Parser::createPlane(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createPlane(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create plane (old)");
-	Plane* p_plane = new Plane();
+	Plane* p_plane = new Plane(objectCounters[PLANES]);
 	
 	// Get coordinates
 	if (!getVector3(p_plane->basis.coord, line_s)) {
@@ -131,9 +131,9 @@ bool RT_Parser::createPlane(std::stringstream& line_s, RT_Parser& parser) {
 	return true;
 }
 
-bool RT_Parser::createPlaneNew(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createPlaneNew(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create plane (new)");
-	Plane* p_plane = new Plane();
+	Plane* p_plane = new Plane(objectCounters[PLANES]);
 
 	// Get coordinates
 	if (!getVector3(p_plane->basis.coord, line_s)) {

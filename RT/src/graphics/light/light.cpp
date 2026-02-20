@@ -1,6 +1,6 @@
 #include "light.hpp"
 
-Light::Light()
+Light::Light(size_t& id_) : Object(id_)
 {
 }
 

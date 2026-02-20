@@ -20,7 +20,7 @@ BVHNode* buildBVH(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndice
 
 	// Leaf
 	if (count == 1) {
-		p_node->leaf = new ObjectLeaf(shapesIndices[start]);
+		p_node->leaf = new ShapeLeaf(shapesIndices[start]);
 		return p_node;
 	}
 
@@ -61,7 +61,7 @@ BVHNode* buildBVH(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndice
 
 //     if (p_node->leaf) {
 //         // Leaf содержит объект
-//         Shape* shape = ((ObjectLeaf*)p_node->leaf)->shape;
+//         Shape* shape = ((ShapeLeaf*)p_node->leaf)->shape;
 //         p_node->aabb = shape->blas->aabb;
 //         return;
 //     }
@@ -125,7 +125,7 @@ void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
 	// if (p_node->leaf)
 	// 	appWin->p_rt_renderer->renderMesh(
 	// 				appWin,
-	// 				static_cast<ObjectLeaf*>(p_node->leaf)->shape
+	// 				static_cast<ShapeLeaf*>(p_node->leaf)->shape
 	// 			);
 	// else {
 	// 	traverseTLAS(p_node->left, appWin);
@@ -139,9 +139,9 @@ void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
 	if (result == FrustumResult::OUTSIDE) return;
 
 	if (p_node->leaf) {
-		size_t index = static_cast<ObjectLeaf*>(p_node->leaf)->shapeIndex;
+		size_t index = static_cast<ShapeLeaf*>(p_node->leaf)->shapeIndex;
 		Shape* shape = appWin->p_world->shapes[index];
-		// Shape* shape = static_cast<ObjectLeaf*>(p_node->leaf)->shape;
+		// Shape* shape = static_cast<ShapeLeaf*>(p_node->leaf)->shape;
 		if (result == FrustumResult::INSIDE) {
 			if (shape->isFlagSet(DRAW_BLAS))
 				drawShapeBLAS(appWin, shape, shape->blas);
@@ -170,6 +170,12 @@ void BVH::build(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndices)
 	for (size_t n = 0; n < shapes.size(); ++n)
 		shapesIndices.push_back(n);
 	this->tlas = buildBVH(shapes, shapesIndices, 0, shapes.size());
+}
+
+bool BVH::intersect(const Ray& ray, Hit& hit) {
+	(void)ray;
+	(void)hit;
+	return false;
 }
 
 // void BVH::refit() {

@@ -1,7 +1,8 @@
 #include "object.hpp"
 
-Object::Object()
+Object::Object(size_t& id_) : id(id_)
 {
+	++id_;
 }
 
 Object::~Object()

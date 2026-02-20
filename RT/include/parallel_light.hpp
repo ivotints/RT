@@ -6,6 +6,6 @@ class ParallelLight : public Light
 {
 private:
 public:
-	ParallelLight();
+	ParallelLight(size_t&);
 	virtual ~ParallelLight();
 };

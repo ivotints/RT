@@ -6,6 +6,7 @@
 #include "bvh.hpp"
 
 inline BVHNode* buildMeshBVH(
+	const size_t shapeId,
 	const std::vector<glsl::vec4>& vertices,
 	const std::vector<VectorI3>& triangles,
 	std::vector<size_t>& triIndices,
@@ -29,7 +30,7 @@ inline BVHNode* buildMeshBVH(
 	}
 
 	if (count <= maxLeafTris) {
-		node->leaf = new MeshLeaf(start, count, next_idx);
+		node->leaf = new MeshLeaf(shapeId, start, count, next_idx);
 		return node;
 	}
 
@@ -68,8 +69,8 @@ inline BVHNode* buildMeshBVH(
 
 	size_t mid = count / 2;
 
-	node->left  = buildMeshBVH(vertices, triangles, triIndices, start, mid, next_idx, maxLeafTris);
-	node->right = buildMeshBVH(vertices, triangles, triIndices, start + mid, count - mid, next_idx, maxLeafTris);
+	node->left  = buildMeshBVH(shapeId, vertices, triangles, triIndices, start, mid, next_idx, maxLeafTris);
+	node->right = buildMeshBVH(shapeId, vertices, triangles, triIndices, start + mid, count - mid, next_idx, maxLeafTris);
 
 	return node;
 }
@@ -108,8 +109,9 @@ void refitMeshBVH(
 	p_node->aabb.expand(p_node->right->aabb);
 }
 
-Shape::Shape()
-{}
+Shape::Shape(size_t& id_) : Object(id_)
+{
+}
 
 Shape::~Shape()
 {
@@ -128,6 +130,7 @@ void Shape::transform() {
     m4[3] = glsl::vec4(basis.coord, 1.f);   // position
 
 	vec_vec4_transform(m4, this->vertices, this->vertices_w);
+	vec_vec4_transform(m4, this->normals, this->normals_w);
 	if (this->blas)
 		refitMeshBVH(
 			this->blas,
@@ -150,6 +153,7 @@ void Shape::createBLAS() {
 
 	size_t next_idx = 0;
 	this->blas = buildMeshBVH(
+		this->id,
 		this->vertices_w,
 		this->mesh,
 		this->triIndices,

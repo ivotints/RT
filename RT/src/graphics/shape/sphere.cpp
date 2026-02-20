@@ -2,7 +2,7 @@
 #include <algorithm>
 #include "sphere.hpp"
 
-Sphere::Sphere()
+Sphere::Sphere(size_t& id_) : Shape(id_)
 {
 	this->type = ObjectType::SPHERE;
 }
@@ -75,6 +75,13 @@ bool Sphere::build() {
 	}
 
 	this->mesh = _indices;
+
+	std::vector<glsl::vec4>::iterator it = vertices.begin();
+	for (; it != vertices.end(); ++it) {
+		glsl::vec3 v3 = glsl::normalize(glsl::vec3(*it));
+		normals.push_back(glsl::vec4(v3, 0.f));
+	}
+
 	this->transform();
 	return true;
 }

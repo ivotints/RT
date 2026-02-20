@@ -6,25 +6,28 @@
 #include "frustrum.hpp"
 #include "vector_i.hpp"
 #include "rt_renderer.hpp"
+#include "ray.hpp"
 
 class Shape;
 
 struct BVHLeaf {
-	size_t idx;
+	const size_t shapeIndex;
+
+	BVHLeaf(size_t _shapeIndex) : shapeIndex(_shapeIndex) {}
 	virtual ~BVHLeaf() {}
 };
 
-struct ObjectLeaf : BVHLeaf {
-	size_t shapeIndex = std::numeric_limits<size_t>::max();
-	ObjectLeaf(size_t _shapeIndex) : shapeIndex(_shapeIndex) {}
+struct ShapeLeaf : BVHLeaf {
+	ShapeLeaf(size_t _shapeIndex) : BVHLeaf(_shapeIndex) {}
 };
 
 struct MeshLeaf : BVHLeaf {
+	size_t idx;
 	size_t start;
 	size_t count;
 
-	MeshLeaf(size_t start_, size_t count_, size_t& next_idx)
-		: start(start_), count(count_)
+	MeshLeaf(const size_t shapeIndex_, size_t start_, size_t count_, size_t& next_idx)
+		: BVHLeaf(shapeIndex_), start(start_), count(count_)
 	{
 		idx = next_idx;
 		++next_idx;
@@ -85,6 +88,9 @@ public:
 	void build(std::vector<Shape*>&, std::vector<size_t>&);
 	// void transform(glsl::mat4&, glsl::mat4&);
 	void refit();
+
+	bool intersect(const Ray&, Hit&);
+
 	static void deleteNode(BVHNode*);
 
 private:

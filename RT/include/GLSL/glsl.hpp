@@ -41,3 +41,4 @@
 #include "GLSL/matrix.hpp"
 #include "GLSL/quaternion.hpp"
 #include "GLSL/ostream.hpp"
+#include "GLSL/utils.inl"

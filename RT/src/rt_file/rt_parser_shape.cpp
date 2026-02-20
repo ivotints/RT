@@ -7,9 +7,9 @@
 #include "rt_parser_utils.hpp"
 #include "sphere.hpp"
 
-bool RT_Parser::createSphereShape(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createSphereShape(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create sphere (old) shape");
-	Sphere* p_sphere = new Sphere;
+	Sphere* p_sphere = new Sphere(objectCounters[SHAPES]);
 
 	// Get coordinates
 	if (!getVector3(p_sphere->basis.coord, line_s)) {
@@ -41,16 +41,17 @@ bool RT_Parser::createSphereShape(std::stringstream& line_s, RT_Parser& parser) 
 	return true;
 }
 
-bool RT_Parser::createCylinderShape(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createCylinderShape(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create cylinder (old) shape");
+	(void)objectCounters;
 	(void)line_s;
 	(void)parser;
 	return true;
 }
 
-bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createSphereShapeNew(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create sphere shape");
-	Sphere* p_sphere = new Sphere;
+	Sphere* p_sphere = new Sphere(objectCounters[SHAPES]);
 
 	// Get coordinates
 	if (!getVector3(p_sphere->basis.coord, line_s)) {
@@ -94,36 +95,41 @@ bool RT_Parser::createSphereShapeNew(std::stringstream& line_s, RT_Parser& parse
 	return true;
 }
 
-bool RT_Parser::createCylinderShapeNew(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createCylinderShapeNew(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create cylinder (new) shape");
+	(void)objectCounters;
 	(void)line_s;
 	(void)parser;
 	return true;
 }
 
-bool RT_Parser::createConeShape(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createConeShape(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create cone shape");
+	(void)objectCounters;
 	(void)line_s;
 	(void)parser;
 	return true;
 }
 
-bool RT_Parser::createCubeShape(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createCubeShape(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create cube shape");
+	(void)objectCounters;
 	(void)line_s;
 	(void)parser;
 	return true;
 }
 
-bool RT_Parser::createPyramidShape(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createPyramidShape(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create pyramid shape");
+	(void)objectCounters;
 	(void)line_s;
 	(void)parser;
 	return true;
 }
 
-bool RT_Parser::createHalfSphereShape(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createHalfSphereShape(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create half-sphere shape");
+	(void)objectCounters;
 	(void)line_s;
 	(void)parser;
 	return true;

@@ -6,6 +6,6 @@ class DirectLight : public Light
 {
 private:
 public:
-	DirectLight();
+	DirectLight(size_t&);
 	~DirectLight();
 };

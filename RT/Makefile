@@ -128,6 +128,12 @@ BVH_DIR := $(GRATH_DIR)/bvh
 BVH_CPP :=	bvh.cpp
 BVH_SRC := $(addprefix $(BVH_DIR)/, $(BVH_CPP))
 
+## ===== Ray =====
+RAY_DIR := $(GRATH_DIR)/ray
+RAY_CPP :=	ray.cpp \
+			sampling.cpp
+RAY_SRC := $(addprefix $(RAY_DIR)/, $(RAY_CPP))
+
 ## ===== Light =====
 LIGHT_DIR := $(GRATH_DIR)/light
 LIGHT_CPP :=	light.cpp \
@@ -173,6 +179,7 @@ SRC :=	$(MAIN_FILE) \
 		$(DRAW_SRC) \
 		$(SHAPE_SRC) \
 		$(BVH_SRC) \
+		$(RAY_SRC) \
 		$(LIGHT_SRC) \
 		$(RT_FILE_SRC) \
 		$(KERNEL_SRC) \

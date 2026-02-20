@@ -1,7 +1,5 @@
 #pragma once
 
-
-
 /*
 | Карта                                | Каналы | Диапазон хранения            | Интерпретация при рендере                               |
 | ------------------------------------ | ------ | ---------------------------- | ------------------------------------------------------- |
@@ -110,24 +108,25 @@ Transmission → thin translucency (glass, thin plastic).
 */
 
 #include "texture.hpp"
+#include "GLSL/glsl.hpp"
 
-struct alignas(16) ColorRGBA {
-	union {
-		float rgba_4[4];
-		struct { float r, g, b, a; };
-	};
+// struct alignas(16) ColorRGBA {
+// 	union {
+// 		float rgba_4[4];
+// 		struct { float r, g, b, a; };
+// 	};
 
-	ColorRGBA() : r(0), g(0), b(0), a(1.0f) {}
-	ColorRGBA(float _r, float _g, float _b, float _a = 1.0f)
-		: r(_r), g(_g), b(_b), a(_a) {}
-};
+// 	ColorRGBA() : r(0), g(0), b(0), a(1.0f) {}
+// 	ColorRGBA(float _r, float _g, float _b, float _a = 1.0f)
+// 		: r(_r), g(_g), b(_b), a(_a) {}
+// };
 
 class Material
 {
 private:
 public:
-	ColorRGBA albedo {1.f,1.f,1.f,1.f};	// linear RGBA, A = opacity optionally;
-	ColorRGBA emissive {0.f,0.f,0.f,1.f};
+	glsl::vec4 albedo {1.f,1.f,1.f,1.f};	// linear RGBA, A = opacity optionally;
+	glsl::vec4 emissive {0.f,0.f,0.f,1.f};
 	
 	float metalness	= 0.f;	// [0..1]
 	float roughness	= .5f;	// [0..1]

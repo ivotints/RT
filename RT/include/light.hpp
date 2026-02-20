@@ -8,6 +8,6 @@ private:
 public:
 	float ratio = 0.f;
 	
-	Light();
+	Light(size_t&);
 	virtual ~Light();
 };

@@ -9,9 +9,9 @@
 #include "parallel_light.hpp"
 #include "direct_light.hpp"
 
-bool RT_Parser::createAmbianceLight(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createAmbianceLight(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create ambiance light");
-	AmbianceLight* p_light = new AmbianceLight();
+	AmbianceLight* p_light = new AmbianceLight(objectCounters[LIGHTS]);
 
 	// Get ratio
 	p_light->ratio = getFloat(line_s);
@@ -36,9 +36,9 @@ bool RT_Parser::createAmbianceLight(std::stringstream& line_s, RT_Parser& parser
 	return true;
 }
 
-bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createDirectLight(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create direct light");
-	DirectLight* p_light = new DirectLight();
+	DirectLight* p_light = new DirectLight(objectCounters[LIGHTS]);
 
 	// Get coordinates
 	if (!getVector3(p_light->basis.coord, line_s)) {
@@ -69,9 +69,9 @@ bool RT_Parser::createDirectLight(std::stringstream& line_s, RT_Parser& parser) 
 	return true;
 }
 
-bool RT_Parser::createParallelLight(std::stringstream& line_s, RT_Parser& parser) {
+bool RT_Parser::createParallelLight(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
 	Logger::log(DEBUG, "Create parallel light");
-	ParallelLight* p_light = new ParallelLight();
+	ParallelLight* p_light = new ParallelLight(objectCounters[LIGHTS]);
 
 	// Get coordinates
 	if (!getVector3(p_light->basis.coord, line_s)) {

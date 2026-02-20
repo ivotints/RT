@@ -6,7 +6,7 @@ class Cylinder : public Shape
 {
 private:
 public:
-	Cylinder();
+	Cylinder(size_t&);
 	virtual ~Cylinder();
 
 	bool build();

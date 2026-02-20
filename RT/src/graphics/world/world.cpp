@@ -2,7 +2,13 @@
 #include "utils.hpp"
 
 World::World()
-{}
+{
+	objectCounters[ObjectGroup::CAMERAS] = 0;
+	objectCounters[ObjectGroup::LIGHTS] = 0;
+	objectCounters[ObjectGroup::SHAPES] = 0;
+	objectCounters[ObjectGroup::PLANES] = 0;
+
+}
 
 World::~World()
 {

@@ -97,6 +97,18 @@ namespace glsl {
 			#endif
 		};
 
+		CUDA_DEVICE vec4& operator+=(const vec4& v) {
+			#ifdef SSE4_1
+				this->m = _mm_add_ps(this->m, v.m);
+			#else
+				this->x += v.x;
+				this->y += v.y;
+				this->z += v.z;
+				this->w += v.w;
+			#endif
+				return *this;
+		};
+
 		CUDA_DEVICE vec4 operator-(const vec4& v) const {
 			#ifdef SSE4_1
 				// __m128 _a = _mm_load_ps(this->data);
@@ -106,6 +118,18 @@ namespace glsl {
 			#else
 				return vec4(this->x - v.x, this->y - v.y, this->z - v.z, this->w - v.w);
 			#endif
+		};
+
+		CUDA_DEVICE vec4& operator-=(const vec4& v) {
+			#ifdef SSE4_1
+				this->m = _mm_sub_ps(this->m, v.m);
+			#else
+				this->x -= v.x;
+				this->y -= v.y;
+				this->z -= v.z;
+				this->w -= v.w;
+			#endif
+				return *this;
 		};
 
 		CUDA_DEVICE vec4 operator*(const vec4& v) const {
@@ -119,6 +143,18 @@ namespace glsl {
 			#endif
 		};
 
+		CUDA_DEVICE vec4& operator*=(const vec4& v) {
+			#ifdef SSE4_1
+				this->m = _mm_mul_ps(this->m, v.m);
+			#else
+				this->x *= v.x;
+				this->y *= v.y;
+				this->z *= v.z;
+				this->w *= v.w;
+			#endif
+				return *this;
+		};
+
 		CUDA_DEVICE vec4 operator/(const vec4& v) const {
 			#ifdef SSE4_1
 				// __m128 _a = _mm_load_ps(this->data);
@@ -129,6 +165,19 @@ namespace glsl {
 				return vec4(this->x / v.x, this->y / v.y, this->z / v.z, this->w / v.w);
 			#endif
 		};
+
+		CUDA_DEVICE vec4& operator/=(const vec4& v)
+		{
+			#ifdef SSE4_1
+				this->m = _mm_div_ps(this->m, v.m);
+			#else
+				this->x /= v.x;
+				this->y /= v.y;
+				this->z /= v.z;
+				this->w /= v.w;
+			#endif
+				return *this;
+		}
 
 		CUDA_DEVICE vec4 operator-() const {
 			return vec4(-this->x, -this->y, -this->z, -this->w);

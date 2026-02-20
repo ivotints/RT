@@ -6,6 +6,6 @@ class AmbianceLight : public Light
 {
 private:
 public:
-	AmbianceLight();
+	AmbianceLight(size_t&);
 	virtual ~AmbianceLight();
 };

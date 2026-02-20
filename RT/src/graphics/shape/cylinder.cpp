@@ -1,6 +1,6 @@
 #include "cylinder.hpp"
 
-Cylinder::Cylinder()
+Cylinder::Cylinder(size_t& id_) : Shape(id_)
 {
 	this->type = ObjectType::CYLINDER;
 }

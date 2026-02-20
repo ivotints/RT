@@ -4,9 +4,9 @@
 #include "rt_parser.hpp"
 #include "utils.hpp"
 #include "logger.hpp"
-#include "camera.hpp"
-#include "light.hpp"
-#include "shape.hpp"
+// #include "camera.hpp"
+// #include "light.hpp"
+// #include "shape.hpp"
 
 RT_Parser::RT_Parser(World& _world) : world(_world)
 {
@@ -47,7 +47,7 @@ bool RT_Parser::open(std::string file_name) {
 
 bool RT_Parser::read() {
 	std::string line, word;
-	bool (* Func)(std::stringstream&, RT_Parser&);
+	bool (* Func)(std::map<ObjectGroup, size_t>&, std::stringstream&, RT_Parser&);
 
 	while (std::getline(this->file, line)) {
 		Logger::log(DEBUG, "Line", line.c_str());
@@ -60,13 +60,13 @@ bool RT_Parser::read() {
 		trim(word);
 		if (word.empty() || word[0] == '#')
 			continue;
-		Func = this->map_str_f[word];
 		Logger::log(DEBUG, "Oject type is", word.c_str());
+		Func = this->map_str_f[word];
 		if (!Func) {
 			Logger::log(ERROR, "Object function not found");
 			return false;
 		}
-		if (!Func(line_s, *this)) {
+		if (!Func(world.objectCounters , line_s, *this)) {
 			Logger::log(ERROR, "Object bad format");
 			return false;
 		}

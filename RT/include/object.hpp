@@ -41,12 +41,13 @@ class Object
 private:
 	Uint16 flags = DRAW_TRIANGLE;
 public:
+	const size_t id;
 	ObjectType type;
 	Basis basis;
 	// Basis basis_c;
 	Color color;
 
-	Object();
+	Object(size_t&);
 	virtual ~Object();
 
 	Object* getPtr();

@@ -9,6 +9,8 @@
 #include "material.hpp"
 #include "bvh.hpp"
 
+enum ObjectGroup { CAMERAS, LIGHTS, SHAPES, PLANES };
+
 class World
 {
 private:
@@ -21,6 +23,7 @@ public:
 	std::vector<Shape*> planes;
 	std::map<std::string, Material*> materials;
 	BVH bvh;
+	std::map<ObjectGroup, size_t> objectCounters;
 
 	World();
 	virtual ~World();
