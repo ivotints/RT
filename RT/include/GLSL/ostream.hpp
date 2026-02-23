@@ -3,17 +3,30 @@
 #include <ostream>
 #include "GLSL/glsl.hpp"
 
-template <int L>
-std::ostream& operator<<(std::ostream& os, const glsl::vec<L>& v) {
+// template <int L>
+// std::ostream& operator<<(std::ostream& os, const glsl::vec<L>& v) {
+// 	std::string	color[4] = {RED, GRN, BLU, YEL};
+// 	os << "(";
+// 	for (int i = 0; i < L; ++i) {
+// 		os << color[i] << v[i];
+// 		if (i < L - 1)
+// 			os << RESET << ", ";
+// 	}
+// 	os << RESET << ")";
+// 	return os;
+// };
+
+template <typename T, int L>
+inline T& operator<<(T& out, const glsl::vec<L>& v) {
 	std::string	color[4] = {RED, GRN, BLU, YEL};
-	os << "(";
+	out << "(";
 	for (int i = 0; i < L; ++i) {
-		os << color[i] << v[i];
+		out << color[i] << v[i];
 		if (i < L - 1)
-			os << RESET << ", ";
+			out << RESET << ", ";
 	}
-	os << RESET << ")";
-	return os;
+	out << RESET << ")";
+	return out;
 };
 
 template <int C, int R>

@@ -12,6 +12,22 @@ Camera::Camera(size_t& id_) : Object(id_)
 Camera::~Camera()
 {}
 
+Camera& Camera::operator=(const Camera& cam) {
+	this->basis = cam.basis;
+	this->fovY = cam.fovY;
+	this->aspect = cam.aspect;
+	this->near = cam.near;
+	this->far = cam.far;
+	this->tanf_ = cam.tanf_;
+	this->orientation = cam.orientation;
+	this->view_matrix = cam.view_matrix;
+	this->projection_matrix = cam.projection_matrix;
+	this->view_projection_matrix = cam.view_projection_matrix;
+	this->frustum = cam.frustum;
+
+	return *this;
+}
+
 void Camera::setFovY(float new_fovY) {
 	if (new_fovY < FOV_MIN)
 		this->fovY = FOV_MIN;
@@ -19,13 +35,14 @@ void Camera::setFovY(float new_fovY) {
 		this->fovY = FOV_MAX;
 	else
 		this->fovY = new_fovY;
+	tanf_ = tanf(this->fovY * .5f);
 	this->setProjectionMatrix();
 	std::cout << "set fovY (rad): " << this->fovY << std::endl;
 }
 
-float Camera::getFovY() {
-	return this->fovY;
-}
+// float Camera::getFovY() {
+// 	return this->fovY;
+// }
 
 void Camera::incFovY(float plus_fovY) {
 	this->setFovY(this->fovY + plus_fovY);
@@ -138,11 +155,10 @@ void Camera::setProjectionMatrix(float znear, float zfar)
 {
 	this->near = znear;
 	this->far = zfar;
-	float t = tanf(this->fovY * .5f);
 
 	this->projection_matrix = glsl::mat4(0.f);
-	this->projection_matrix[0][0] = 1.f / (aspect * t);
-	this->projection_matrix[1][1] = 1.f / t;
+	this->projection_matrix[0][0] = 1.f / (aspect * tanf_);
+	this->projection_matrix[1][1] = 1.f / tanf_;
 	this->projection_matrix[2][2] = -(zfar + znear) / (zfar - znear);
 	this->projection_matrix[2][3] = -1.f;
 	this->projection_matrix[3][2] = -(2.f * zfar * znear) / (zfar - znear);
@@ -156,7 +172,7 @@ void Camera::setMatrix() {
 	std::cout << "projection_matrix:" << projection_matrix << std::endl;
 	std::cout << "view_projection_matrix:" << view_projection_matrix <<std::endl;
 	this->frustum.buildWorldSpaceFrustum(
-		this->fovY,
+		this->tanf_,
 		this->aspect,
 		this->near,
 		this->far,
@@ -164,22 +180,22 @@ void Camera::setMatrix() {
 	);
 }
 
-Ray Camera::generateRay(int px, int py, int imageWidth, int imageHeight) const {
-	// Нормализуем координаты пикселя в [-1,1]
-    float ndcX = (px + 0.5f) / float(imageWidth);
-    float ndcY = (py + 0.5f) / float(imageHeight);
+Ray Camera::generateRay(int px, int py, int width, int height) const
+{
+	float halfHeight = tanf_;
+	float halfWidth  = halfHeight * aspect;
 
-    float screenX = 2.f * ndcX - 1.f; // [-1,1]
-    float screenY = 1.f - 2.f * ndcY; // flip Y, верхний левый пиксель = +1
+	float screenX = (2.f * (px + .5f) / width  - 1.f) * halfWidth;
+	float screenY = (1.f - 2.f * (py + .5f) / height) * halfHeight;
 
-    float scale = tanf(fovY * 0.5f);
+	glsl::vec4 direction =
+		glsl::vec4(
+			basis.right * screenX +
+			basis.up * screenY +
+			basis.forward,
+			0.f);
 
-    // учитываем аспект
-    screenX *= aspect * scale;
-    screenY *= scale;
+	direction = glsl::normalize(direction);
 
-    // направление луча в world space
-    glsl::vec4 direction = (glsl::normalize(basis.right * screenX + basis.up * screenY + basis.forward), 0.f);
-
-    return Ray{glsl::vec4(basis.eye, 1.f), direction};
+	return Ray{ glsl::vec4(basis.eye, 1.f), direction };
 }

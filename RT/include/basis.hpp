@@ -23,6 +23,7 @@ public:
 	Basis(glsl::vec3);
 	Basis(float, float, float, glsl::vec3&);
 	virtual ~Basis();
+	Basis& operator=(const Basis&);
 
 	void CreateFromUp(const glsl::vec3&);
 	void CreateFromForward(const glsl::vec3&);

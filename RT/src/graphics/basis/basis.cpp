@@ -67,6 +67,14 @@ Basis::Basis(float _x, float _y, float _z, glsl::vec3& v) :
 Basis::~Basis()
 {}
 
+Basis& Basis::operator=(const Basis& basis) {
+	this->coord = basis.coord;
+	this->i = basis.i;
+	this->j = basis.j;
+	this->k = basis.k;
+	return *this;
+}
+
 // Объект: задаём вверх (ось j)
 void Basis::CreateFromUp(const glsl::vec3& _up) {
 	if (glsl::length(_up) < EPS_GEOM) {

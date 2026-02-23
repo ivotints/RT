@@ -60,6 +60,8 @@ void FrameBuffer::setPixel(int x, int y, Colorf& color)
 		return;
 
 	int index = y * pitch + x;
-	(void)color;
-	pixels[index] = 0;
+	Uint32 bedufColor = 0x00FF00FF;
+	if (color.r > 0.f)
+		bedufColor = 0xFFFFFFFF;
+	pixels[index] = bedufColor;
 }

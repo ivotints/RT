@@ -5,7 +5,37 @@
 #include <iostream>
 #include <sstream>
 #include "ANSI_color_codes.hpp"
+#include "GLSL/ostream.hpp"
 using namespace std;
+
+#ifdef SSE4_1
+	template <typename T>
+	inline T& operator<<(T& out, const __m128& m) {
+		std::string	color[4] = {RED, GRN, BLU, YEL};
+		glsl::vec4 v = glsl::vec4(m);
+		out << "(";
+		for (int i = 0; i < 4; ++i) {
+			out << color[i] << v[i];
+			if (i < 3)
+				out << RESET << ", ";
+		}
+		out << RESET << ")";
+		return out;
+	};
+#endif
+
+// template <typename T, int L>
+// inline T& operator<<(T& out, const glsl::vec<L>& v) {
+// 	std::string	color[4] = {RED, GRN, BLU, YEL};
+// 	out << "(";
+// 	for (int i = 0; i < L; ++i) {
+// 		out << color[i] << v[i];
+// 		if (i < L - 1)
+// 			out << RESET << ", ";
+// 	}
+// 	out << RESET << ")";
+// 	return out;
+// };
 
 // Enum to represent log levels
 enum LogLevel { DEBUG = 0, INFO = 1, WARNING = 3, ERROR = 4, CRITICAL = 5 };

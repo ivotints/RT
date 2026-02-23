@@ -204,7 +204,7 @@ bool BVH::intersectBLAS(Shape* shape, const Ray& ray, Hit& hit) {
 }
 
 bool BVH::intersectBLASNode(Shape* shape, const BVHNode& node, const Ray& ray, Hit& hit) const {
-		bool hitAnything = false;
+	bool hitAnything = false;
 
 	// Проверяем пересечение с AABB узла
 	float tmin, tmax;

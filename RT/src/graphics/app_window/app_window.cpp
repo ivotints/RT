@@ -153,27 +153,11 @@ void AppWindow::quit() {
 }
 
 void AppWindow::drawObjects() {
-	// if (!p_world->cameras.size()
-	// 	|| (!p_world->shapes.size()
-	// 	&& !p_world->planes.size())
-	// 	|| !p_world->lights.size())
-	// 	return;
-
-	// SDL_memset4(p_projection_surface->pixels, 0, p_projection_surface->w * p_projection_surface->h);	
-
 	p_rt_renderer->meshBeginFrame();
 	if (isFlagSet(DRAW_TLAS))
 		drawTLAS(this, p_world->bvh.tlas);
 	traverseTLAS(p_world->bvh.tlas, this);
-	// drawBVH(this, p_world->bvh.tlas);
 	p_rt_renderer->meshEndFrame();
-
-	// std::vector<Shape*>::iterator it = p_world->shapes.begin();
-	// for (; it != p_world->shapes.end(); ++it) {
-
-	// }
-
-	// SDL_UpdateTexture(p_projection_texture, nullptr, p_projection_surface->pixels, p_projection_surface->pitch);
 }
 
 void AppWindow::drawInfo() {
@@ -183,4 +167,10 @@ void AppWindow::drawInfo() {
 	int w = 0, h = 0;
 	TTF_GetTextSize(p_info->getText(), &w, &h);
 	TTF_DrawRendererText(p_info->getText(), BORDER_PADDING, height - h - BORDER_PADDING);
+}
+
+void AppWindow::rtObjects() {
+	p_rt_renderer->rtBeginFrame();
+	p_rt_renderer->renderScene(1); // 32 ??
+	p_rt_renderer->rtEndFrame();
 }

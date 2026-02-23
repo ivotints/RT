@@ -58,11 +58,11 @@ struct Frustum {
 		}
 	}
 
-	inline void buildWorldSpaceFrustum(float fovY, float aspect, float near, float far, Basis& basis) {
+	inline void buildWorldSpaceFrustum(float tanf_, float aspect, float near, float far, Basis& basis) {
 		glsl::vec3 Cn = basis.eye + basis.forward * near;
 		glsl::vec3 Cf = basis.eye + basis.forward * far;
 
-		float h_near = 2 * tanf(fovY * .5f) * near;
+		float h_near = 2 * tanf_ * near;
 		float w_near = h_near * aspect;
 
 		glsl::vec3 upN = basis.up * (h_near * .5f);

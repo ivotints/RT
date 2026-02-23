@@ -84,9 +84,10 @@ void key_w(AppWindow& appWin, SDL_Event& e) {
 		;
 	else if (e.key.mod & SDL_KMOD_CTRL)
 		appWin.getActiveCamera()->pitch(-ANGLE_YAW_PITCH_ROLL);
-	else if (e.key.mod & SDL_KMOD_SHIFT)
+	else if (e.key.mod & SDL_KMOD_SHIFT) {
 		appWin.getActiveCamera()->basis.eye += appWin.getActiveCamera()->basis.up * STEP;
-	else {
+		appWin.getActiveCamera()->updateBasis();
+	} else {
 		appWin.getActiveCamera()->basis.eye += appWin.getActiveCamera()->basis.forward * STEP;
 		appWin.getActiveCamera()->updateBasis();
 	}
@@ -97,9 +98,10 @@ void key_s(AppWindow& appWin, SDL_Event& e) {
 		;
 	else if (e.key.mod & SDL_KMOD_CTRL)
 		appWin.getActiveCamera()->pitch(ANGLE_YAW_PITCH_ROLL);
-	else if (e.key.mod & SDL_KMOD_SHIFT)
+	else if (e.key.mod & SDL_KMOD_SHIFT) {
 		appWin.getActiveCamera()->basis.eye -= appWin.getActiveCamera()->basis.up * STEP;
-	else {
+		appWin.getActiveCamera()->updateBasis();
+	} else {
 		appWin.getActiveCamera()->basis.eye -= appWin.getActiveCamera()->basis.forward * STEP;
 		appWin.getActiveCamera()->updateBasis();
 	}

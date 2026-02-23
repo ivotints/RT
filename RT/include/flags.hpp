@@ -2,11 +2,12 @@
 
 #include <cstdint>
 
-#if INTPTR_MAX == INT64_MAX
-	typedef uint64_t flags_t;
-#else
-	typedef uint32_t flags_t;
-#endif
+// #if INTPTR_MAX == INT64_MAX
+// 	typedef uint64_t flags_t;
+// #else
+// 	typedef uint32_t flags_t;
+// #endif
+typedef uint32_t flags_t;
 
 class Flags
 {

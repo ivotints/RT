@@ -27,6 +27,7 @@ private:
 	float aspect;
 	float near;
 	float far;
+	float tanf_;
 	glsl::quaternion orientation;
 public:
 	glsl::mat4 view_matrix;
@@ -36,9 +37,10 @@ public:
 
 	Camera(size_t&);
 	virtual ~Camera();
+	Camera& operator=(const Camera&);
 
 	void setFovY(float);
-	float getFovY();
+	// float getFovY();
 	void incFovY(float = FOV_SPET);
 	void decFovY(float = FOV_SPET);
 	void setAspect(float);

@@ -4,6 +4,9 @@
 #include "SDL3/SDL.h"
 #include "GLSL/glsl.hpp"
 #include "graphics.hpp"
+#include "flags.hpp"
+
+#define FB_CHANGED 0x00000001
 
 #define FRAMEBUFFER_BACKGROUND_COLOR 0x00000000
 
@@ -21,6 +24,7 @@ public:
 	int		pitch;
 	Uint32*	pixels;
 	float*	depth;
+	Flags	flags;
 
 	void create(int, int);
 	void remove();
