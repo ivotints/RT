@@ -35,7 +35,7 @@ public:
 	// void setTransform();
 
 	void transform();
-	bool intersectTriangle(size_t triIdx, const Ray&, Hit&);
+	bool intersectTriangle(size_t, const Ray&, Hit&);
 
 	// void drawVertices(SDL_Surface*, Uint32);
 	// void drawTriangles(SDL_Surface*, Uint32);

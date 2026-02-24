@@ -44,18 +44,18 @@ struct AABB {
 		tmin = 0.f;
 		tmax = FLT_MAX;
 
-		Logger::log(INFO, "ray origin", ray.origin);
-		Logger::log(INFO, "ray direction", ray.direction);
+		// Logger::log(INFO, "ray origin", ray.origin);
+		// Logger::log(INFO, "ray direction", ray.direction);
 
 		#ifdef SSE4_1
 			__m128 invDir = _mm_div_ps(_mm_set1_ps(1.0f), ray.direction.m);
 			invDir = _mm_blend_ps(invDir, _mm_setzero_ps(), 0b1000);
-			Logger::log(INFO, "invDir", invDir);
+			// Logger::log(INFO, "invDir", invDir);
 
 			__m128 t0 = _mm_mul_ps(_mm_sub_ps(min.m, ray.origin.m), invDir);
 			__m128 t1 = _mm_mul_ps(_mm_sub_ps(max.m, ray.origin.m), invDir);
-			Logger::log(INFO, "t0", t0);
-			Logger::log(INFO, "t1", t1);
+			// Logger::log(INFO, "t0", t0);
+			// Logger::log(INFO, "t1", t1);
 
 			// swap if invDir < 0
 			__m128 mask = _mm_cmplt_ps(invDir, _mm_setzero_ps());
@@ -65,25 +65,25 @@ struct AABB {
 			__m128 tmaxVec = _mm_blendv_ps(t1, t0, mask);
 			inf = _mm_set_ps(std::numeric_limits<float>::infinity(), 0, 0, 0);
 			tmaxVec = _mm_blend_ps(tmaxVec, inf, 0b1000);
-			Logger::log(INFO, "mask", mask);
-			Logger::log(INFO, "tminVec", tminVec);
-			Logger::log(INFO, "tmaxVec", tmaxVec);
+			// Logger::log(INFO, "mask", mask);
+			// Logger::log(INFO, "tminVec", tminVec);
+			// Logger::log(INFO, "tmaxVec", tmaxVec);
 
 			// horizontal max for tmin
 			__m128 tmp1 = _mm_max_ps(tminVec, _mm_movehl_ps(tminVec, tminVec));
-			Logger::log(INFO, "tmp1", tmp1);
+			// Logger::log(INFO, "tmp1", tmp1);
 			tmp1 = _mm_max_ss(tmp1, _mm_shuffle_ps(tmp1, tmp1, 1));
-			Logger::log(INFO, "tmp1", tmp1);
+			// Logger::log(INFO, "tmp1", tmp1);
 			float tminBox = _mm_cvtss_f32(tmp1);
-			Logger::log(INFO, "tminBox", tminBox);
+			// Logger::log(INFO, "tminBox", tminBox);
 
 			// horizontal min for tmax
 			__m128 tmp2 = _mm_min_ps(tmaxVec, _mm_movehl_ps(tmaxVec, tmaxVec));
-			Logger::log(INFO, "tmp2", tmp2);
+			// Logger::log(INFO, "tmp2", tmp2);
 			tmp2 = _mm_min_ss(tmp2, _mm_shuffle_ps(tmp2, tmp2, 1));
-			Logger::log(INFO, "tmp2", tmp2);
+			// Logger::log(INFO, "tmp2", tmp2);
 			float tmaxBox = _mm_cvtss_f32(tmp2);
-			Logger::log(INFO, "tmaxBox", tmaxBox);
+			// Logger::log(INFO, "tmaxBox", tmaxBox);
 
 			tmin = std::max(tmin, tminBox);
 			tmax = std::min(tmax, tmaxBox);

@@ -174,9 +174,11 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 			Ray ray = camera->generateRay(x, y, appWin.width, appWin.height);
 			Hit hit;
 			hit.t = FLT_MAX;
+			hit.ishited = false;
 			Colorf color(0.f,0.f,0.f,0.f);
 
-			if (appWin.p_world->bvh.intersectTLAS(ray, hit))
+			appWin.p_world->bvh.intersectTLAS(ray, hit);
+			if (hit.ishited)
 			{
 				// Простая шейдинг функция (например Lambert)
 				// color = lambertShade(hit);

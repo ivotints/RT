@@ -6,10 +6,15 @@
 
 class Shape;
 
+enum HitObject {HIT_INFINITY, HIT_SHAPE, HIT_PLANE};
+
 // Результат пересечения
 struct Hit
 {
+	HitObject ho = HIT_INFINITY;
+	bool ishited = false;
 	float t = FLT_MAX;		// расстояние до пересечения
+	float u, v;
 	glsl::vec4 position;	// точка пересечения
 	glsl::vec4 normal;		// нормаль в точке пересечения
 	glsl::vec2 uv;			// текстурные координаты (0..1)

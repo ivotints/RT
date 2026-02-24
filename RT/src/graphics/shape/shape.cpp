@@ -165,45 +165,98 @@ void Shape::createBLAS() {
 
 bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 {
-	const auto& tri = mesh[triIdx];
+    const auto& tri = mesh[triIdx];
 
-	// вершины в vec4
-	const glsl::vec4& v0 = vertices[tri.x];
-	const glsl::vec4& v1 = vertices[tri.y];
-	const glsl::vec4& v2 = vertices[tri.z];
+    const glsl::vec4& v0 = vertices[tri.x];
+    const glsl::vec4& v1 = vertices[tri.y];
+    const glsl::vec4& v2 = vertices[tri.z];
 
-	// edge = v1 - v0 и v2 - v0
-	const glsl::vec4 edge1 = v1 - v0;
-	const glsl::vec4 edge2 = v2 - v0;
+    const glsl::vec3 O = glsl::vec3(ray.origin);
+    const glsl::vec3 D = glsl::vec3(ray.direction);
 
-	// cross pvec = ray.dir × edge2 (только xyz)
-	const glsl::vec3 pvec = glsl::cross(glsl::vec3(ray.direction), glsl::vec3(edge2));
-	const float det = glsl::dot(glsl::vec3(edge1), pvec);
+    const glsl::vec3 p0 = glsl::vec3(v0);
+    const glsl::vec3 p1 = glsl::vec3(v1);
+    const glsl::vec3 p2 = glsl::vec3(v2);
 
-	if (std::abs(det) < EPS_GEOM)
-		return false;
+    const glsl::vec3 edge1 = p1 - p0;
+    const glsl::vec3 edge2 = p2 - p0;
 
-	const float invDet = 1.0f / det;
+    const glsl::vec3 pvec = glsl::cross(D, edge2);
+    const float det = glsl::dot(edge1, pvec);
 
-	const glsl::vec3 tvec = glsl::vec3(ray.origin - v0);
-	const float u = glsl::dot(tvec, pvec) * invDet;
-	if (u < 0.f || u > 1.f)
-		return false;
+    // 🔹 Backface culling (включить если нужно)
+    // if (det < EPS_GEOM) return false;
 
-	const glsl::vec3 qvec = glsl::cross(tvec, glsl::vec3(edge1));
-	const float v = glsl::dot(glsl::vec3(ray.direction), qvec) * invDet;
-	if (v < 0.f || u + v > 1.f)
-		return false;
+    // if (std::abs(det) < EPS_GEOM)
+	if (det > -EPS_GEOM && det < EPS_GEOM)
+        return false;
 
-	const float t = glsl::dot(glsl::vec3(edge2), qvec) * invDet;
-	if (t <= 0.f || t >= hit.t)
-		return false;
+    const float invDet = 1.f / det;
 
-	// обновляем hit
-	hit.t = t;
-	hit.shape = this;
-	hit.meshIndex = triIdx;
-	hit.normal = glsl::vec4(glsl::normalize(glsl::cross(glsl::vec3(edge1), glsl::vec3(edge2))), 0.f);
+    const glsl::vec3 tvec = O - p0;
+    const float u = glsl::dot(tvec, pvec) * invDet;
+    if (u < 0.f || u > 1.f)
+        return false;
 
-	return true;
+    const glsl::vec3 qvec = glsl::cross(tvec, edge1);
+    const float v = glsl::dot(D, qvec) * invDet;
+    if (v < 0.f || u + v > 1.f)
+        return false;
+
+    const float t = glsl::dot(edge2, qvec) * invDet;
+
+    if (t <= EPS_GEOM || t >= hit.t)
+        return false;
+
+    // ================================
+    //      ОБНОВЛЕНИЕ HIT
+    // ================================
+
+    hit.t = t;
+    hit.u = u;
+    hit.v = v;
+    hit.shape = this;
+    hit.meshIndex = triIdx;
+
+    // 🔹 Барицентрические веса
+    const float w = 1.f - u - v;
+
+    // -----------------------------
+    // Smooth normal interpolation
+    // -----------------------------
+	hit.ishited = true;
+    if (!normals.empty())
+    {
+        const glsl::vec3 n0 = glsl::vec3(normals[tri.x]);
+        const glsl::vec3 n1 = glsl::vec3(normals[tri.y]);
+        const glsl::vec3 n2 = glsl::vec3(normals[tri.z]);
+
+        glsl::vec3 interpolatedNormal =
+            n0 * w + n1 * u + n2 * v;
+
+        hit.normal = glsl::vec4(glsl::normalize(interpolatedNormal), 0.f);
+    }
+    else
+    {
+        // fallback — face normal
+        glsl::vec3 faceNormal =
+            glsl::normalize(glsl::cross(edge1, edge2));
+
+        hit.normal = glsl::vec4(faceNormal, 0.f);
+    }
+
+    // // -----------------------------
+    // // UV interpolation
+    // // -----------------------------
+    // if (!texcoords.empty())
+    // {
+    //     const glsl::vec2& uv0 = texcoords[tri.x];
+    //     const glsl::vec2& uv1 = texcoords[tri.y];
+    //     const glsl::vec2& uv2 = texcoords[tri.z];
+
+    //     hit.uv = uv0 * w + uv1 * u + uv2 * v;
+    // }
+
+	Logger::log(INFO, "Intersect triangle", hit.normal);
+    return true;
 }

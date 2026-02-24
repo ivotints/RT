@@ -184,6 +184,7 @@ bool BVH::intersectTLASNode(const BVHNode& node, const Ray& ray, Hit& hit)
 	if (!node.aabb.intersect(ray, tmin, tmax))
 		return false;
 
+	// Logger::log(INFO, "Intersect TLAS box");
 	// Если это лист
 	if (node.leaf)
 		return intersectBLAS(world->shapes[node.leaf->shapeIndex], ray, hit);
@@ -211,6 +212,7 @@ bool BVH::intersectBLASNode(Shape* shape, const BVHNode& node, const Ray& ray, H
 	if (!node.aabb.intersect(ray, tmin, tmax))
 		return false;
 
+	// Logger::log(INFO, "Intersect BLAS box");
 	// Если это лист
 	if (node.leaf)
 	{
