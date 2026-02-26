@@ -141,14 +141,15 @@ int main(int argc, char* argv[])
 		last = now;
 		accumulator += appWin.dt;
 
+		appWin.p_world->bvh.build(appWin.p_world->shapes, appWin.p_world->shapesIndices);
 		// while (accumulator >= appWin.fixedStep)
 		{
 			SDL_RenderClear(appWin.p_renderer);
 			// renderFinal
 			// if (appWin.p_background_texture && appWin.isFlagSet(AW_SHOW_BG))
 			// 	SDL_RenderTexture(appWin.p_renderer, appWin.p_background_texture, nullptr, nullptr);
-			
-			appWin.p_rt_renderer->renderFinal();
+			if (!appWin.isFlagSet(AW_SHOW_DIALOG))
+				appWin.p_rt_renderer->renderFinal();
 
 			// if (appWin.isFlagSet(AW_SHOW_RT)) {
 			// 	appWin.p_rt_renderer->rtEndFrame();
@@ -161,6 +162,9 @@ int main(int argc, char* argv[])
 
 			// if (appWin.p_projection_texture)
 			// 	SDL_RenderTexture(appWin.p_renderer, appWin.p_projection_texture, nullptr, nullptr);
+
+			
+			SDL_RenderTexture(appWin.p_renderer, appWin.p_rt_renderer->getFrameTexture(), NULL, NULL);
 			appWin.p_main_menu->draw();
 			SDL_RenderPresent(appWin.p_renderer);
 

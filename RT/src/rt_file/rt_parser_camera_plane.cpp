@@ -11,19 +11,19 @@
 
 // inline glsl::quaternion lookRotationXZ(glsl::vec3 forward)
 // {
-//     // 1. проекция на XZ и нормализация
-//     forward.y = 0.0f;
-//     float len2 = forward.x*forward.x + forward.z*forward.z;
-//     if (len2 < EPS_GEOM)
-//         return glsl::quaternion(); // identity
+// 	// 1. проекция на XZ и нормализация
+// 	forward.y = 0.0f;
+// 	float len2 = forward.x*forward.x + forward.z*forward.z;
+// 	if (len2 < EPS_GEOM)
+// 		return glsl::quaternion(); // identity
 
-//     forward = forward * (1.0f / std::sqrt(len2));
+// 	forward = forward * (1.0f / std::sqrt(len2));
 
-//     // 2. yaw относительно -Z (OpenGL forward)
-//     float yaw = std::atan2(forward.x, -forward.z);
+// 	// 2. yaw относительно -Z (OpenGL forward)
+// 	float yaw = std::atan2(forward.x, -forward.z);
 
-//     // 3. поворот вокруг мирового Y
-//     return glsl::fromAxisAngle(glsl::vec3(0,1,0), yaw);
+// 	// 3. поворот вокруг мирового Y
+// 	return glsl::fromAxisAngle(glsl::vec3(0,1,0), yaw);
 // }
 
 bool RT_Parser::createCamera(std::map<ObjectGroup, size_t>& objectCounters, std::stringstream& line_s, RT_Parser& parser) {
@@ -72,8 +72,8 @@ bool RT_Parser::createCamera(std::map<ObjectGroup, size_t>& objectCounters, std:
 	camera->updateBasis();
 
 	// camera->setOrientation(lookRotationXZ(camera->basis.forward));
-	// camera->basis.right   = glsl::normalize(glsl::cross(camera->basis.forward, glsl::vec3(0,1,0)));
-	// camera->basis.up      = glsl::normalize(glsl::cross(camera->basis.right, camera->basis.forward));
+	// camera->basis.right = glsl::normalize(glsl::cross(camera->basis.forward, glsl::vec3(0,1,0)));
+	// camera->basis.up = glsl::normalize(glsl::cross(camera->basis.right, camera->basis.forward));
 
 	// camera->updateBasis();
 
@@ -82,7 +82,7 @@ bool RT_Parser::createCamera(std::map<ObjectGroup, size_t>& objectCounters, std:
 	// camera->updateBasis();
 
 	// camera->basis.right = glsl::normalize(glsl::cross(camera->basis.forward, glsl::vec3(0,1,0)));
-	// camera->basis.up    = glsl::cross(camera->basis.right, camera->basis.forward);
+	// camera->basis.up = glsl::cross(camera->basis.right, camera->basis.forward);
 
 	// Get angle
 	float f = getFloat(line_s);

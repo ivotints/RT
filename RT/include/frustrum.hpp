@@ -54,7 +54,7 @@ struct Frustum {
 	{
 		if (p.distance(insidePoint) < 0.0f) {
 			p.normal = -p.normal;
-			p.d      = -p.d;
+			p.d	= -p.d;
 		}
 	}
 
@@ -73,10 +73,10 @@ struct Frustum {
 		glsl::vec3 nbl = Cn - upN - rightN;
 		glsl::vec3 nbr = Cn - upN + rightN;
 
-		planes[(size_t)PlaneId::Left]   = fromPoints(basis.eye, nbl, ntl);
-		planes[(size_t)PlaneId::Right]  = fromPoints(basis.eye, ntr, nbr);
-		planes[(size_t)PlaneId::Bottom] = fromPoints(basis.eye, nbr, nbl);
-		planes[(size_t)PlaneId::Top]    = fromPoints(basis.eye, ntl, ntr);
+		planes[(size_t)PlaneId::Left]	= fromPoints(basis.eye, nbl, ntl);
+		planes[(size_t)PlaneId::Right]	= fromPoints(basis.eye, ntr, nbr);
+		planes[(size_t)PlaneId::Bottom]	= fromPoints(basis.eye, nbr, nbl);
+		planes[(size_t)PlaneId::Top]	= fromPoints(basis.eye, ntl, ntr);
 
 		planes[(size_t)PlaneId::Near] = fromPointNormal(Cn, basis.forward);
 		planes[(size_t)PlaneId::Far]  = fromPointNormal(Cf, -basis.forward);

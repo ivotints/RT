@@ -71,7 +71,7 @@ public:
 	size_t getActiveShapeIdx();
 	Light* getActiveLight();
 
-	void drawObjects();
+	// void drawObjects();
 	void drawInfo();
 	void rtObjects();
 

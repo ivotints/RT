@@ -62,9 +62,9 @@ void Camera::setOrientation(glsl::quaternion q) {
 }
 
 void Camera::updateBasis() {
-	basis.forward = glsl::normalize(orientation.rotate(glsl::vec3(0, 0, -1)));
-    basis.right   = glsl::normalize(orientation.rotate(glsl::vec3(1, 0, 0)));
-    basis.up      = glsl::normalize(orientation.rotate(glsl::vec3(0, 1, 0)));
+	basis.forward	= glsl::normalize(orientation.rotate(glsl::vec3(0, 0, -1)));
+	basis.right		= glsl::normalize(orientation.rotate(glsl::vec3(1, 0, 0)));
+	basis.up		= glsl::normalize(orientation.rotate(glsl::vec3(0, 1, 0)));
 	// basis.forward	= glsl::normalize(orientation.rotate(basis.forward));
 	// basis.right		= glsl::normalize(orientation.rotate(basis.right));
 	// basis.up		= glsl::normalize(orientation.rotate(basis.up));
@@ -74,21 +74,21 @@ void Camera::updateBasis() {
 void Camera::yaw(float angle)
 {
 	glsl::quaternion q = glsl::angleAxis(angle, basis.up);
-    orientation = normalize(q * orientation);
+	orientation = normalize(q * orientation);
 	this->updateBasis();
 }
 
 void Camera::pitch(float angle)
 {
 	glsl::quaternion q = glsl::angleAxis(angle, basis.right);
-    orientation = normalize(q * orientation);
+	orientation = normalize(q * orientation);
 	this->updateBasis();
 }
 
 void Camera::roll(float angle)
 {
 	glsl::quaternion q = glsl::angleAxis(angle, basis.forward);
-    orientation = normalize(q * orientation);
+	orientation = normalize(q * orientation);
 	this->updateBasis();
 }
 
@@ -120,7 +120,7 @@ void Camera::setViewMatrix()
 	|  R.x   R.y   R.z  -dot(R, eye) |
 	|  U.x   U.y   U.z  -dot(U, eye) |
 	| -F.x  -F.y  -F.z   dot(F, eye) |
-	|   0     0     0        1       |
+	|   0	  0		0		1		 |
 	*/
 
 	this->view_matrix[0][0] = r.x;

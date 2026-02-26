@@ -15,11 +15,12 @@ class RT_Renderer
 private:
 	AppWindow& appWin;
 	SDL_Renderer* renderer;
-	SDL_Texture* frameTexture = nullptr;
+	SDL_Texture* finalFrameTexture = nullptr;
 	SDL_Texture* meshFrameTexture = nullptr;
 	SDL_Texture* rtFrameTexture = nullptr;
 	void* pixels = nullptr;
 	int	pitch = 0;
+	FrameBuffer finalFrameBuffer;
 	FrameBuffer meshFrameBuffer;
 	FrameBuffer rtFrameBuffer;
 	Camera* camera = nullptr;
@@ -27,22 +28,24 @@ public:
 	RT_Renderer(AppWindow&, SDL_Renderer*);
 	virtual ~RT_Renderer();
 
-	SDL_Texture* getMeshTexture();
+	// SDL_Texture* getMeshTexture();
 	FrameBuffer* getMeshFrameBuffer();
+	FrameBuffer* getFinalFrameBuffer();
 	SDL_Texture* getFrameTexture();
 	Flags flags;
 	bool isValid();
 	bool resize();
 
-	bool meshBeginFrame();
+	bool beginFrame(FrameBuffer&);
+	SDL_Texture* endFrame(SDL_Texture*, FrameBuffer&);
+
 	bool renderMesh(Shape*);
 	bool renderMesh(Shape*, size_t, size_t);
-	SDL_Texture* meshEndFrame();
 
-	bool rtBeginFrame();
 	void renderTile(int, int, int, int);
 	void renderScene(int);
-	SDL_Texture* rtEndFrame();
+
+	bool blendFrame(FrameBuffer&, FrameBuffer&);
 
 	bool renderFinal();
 };

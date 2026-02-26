@@ -7,14 +7,15 @@
 
 struct _Color {
 	union {
-		struct { Uint8 r, g, b, a; };
+		struct { Uint8 a, b, g, r; };
 		Uint8 data[4];
 		Uint32 abgr;
 	};
 
-	_Color() : r(0), g(0), b(0), a(0) {}
+	_Color() : a(0), b(0), g(0), r(0) {}
+	_Color(Uint32 _c) : abgr (_c) {}
 	_Color(Uint8 _r, Uint8 _g, Uint8 _b, Uint8 _a = 0)
-		: r(_r), g(_g), b(_b), a(_a) {}
+		: a(_a), b(_b), g(_g), r(_r) {}
 };
 
 // inline void checkColor(_Color& rgba) {
@@ -31,7 +32,8 @@ public:
 	_Color rgba;
 	Color();
 	Color(_Color);
-	Color(Sint8, Sint8, Sint8, Sint8);
+	Color(Uint32);
+	Color(Uint8, Uint8, Uint8, Uint8);
 	virtual ~Color();
 
 	void add(Sint8, Sint8, Sint8, Sint8);

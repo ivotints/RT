@@ -7,7 +7,10 @@ Color::Color(_Color _rgba) :
 	rgba(_rgba)
 {}
 
-Color::Color(Sint8 _r, Sint8 _g, Sint8 _b, Sint8 _a) :
+Color::Color(Uint32 _c) : rgba(_Color(_c))
+{}
+
+Color::Color(Uint8 _r, Uint8 _g, Uint8 _b, Uint8 _a) :
 	rgba(_Color(_r, _g, _b, _a))
 {}
 

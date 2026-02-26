@@ -57,23 +57,23 @@ BVHNode* buildBVH(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndice
 }
 
 // void refitTLAS(BVHNode* p_node) {
-//     if (!p_node) return;
+// 	if (!p_node) return;
 
-//     if (p_node->leaf) {
-//         // Leaf содержит объект
-//         Shape* shape = ((ShapeLeaf*)p_node->leaf)->shape;
-//         p_node->aabb = shape->blas->aabb;
-//         return;
-//     }
+// 	if (p_node->leaf) {
+// 		// Leaf содержит объект
+// 		Shape* shape = ((ShapeLeaf*)p_node->leaf)->shape;
+// 		p_node->aabb = shape->blas->aabb;
+// 		return;
+// 	}
 
-//     // Рекурсивно refit детей
-//     refitTLAS(p_node->left);
-//     refitTLAS(p_node->right);
+// 	// Рекурсивно refit детей
+// 	refitTLAS(p_node->left);
+// 	refitTLAS(p_node->right);
 
-//     // Обновляем AABB внутреннего узла
-//     p_node->aabb.reset();
-//     if (p_node->left)  p_node->aabb.expand(p_node->left->aabb);
-//     if (p_node->right) p_node->aabb.expand(p_node->right->aabb);
+// 	// Обновляем AABB внутреннего узла
+// 	p_node->aabb.reset();
+// 	if (p_node->left)  p_node->aabb.expand(p_node->left->aabb);
+// 	if (p_node->right) p_node->aabb.expand(p_node->right->aabb);
 // }
 
 void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
@@ -216,6 +216,7 @@ bool BVH::intersectBLASNode(Shape* shape, const BVHNode& node, const Ray& ray, H
 	// Если это лист
 	if (node.leaf)
 	{
+		hit.ishited = true;
 		MeshLeaf& leaf = *(MeshLeaf*)node.leaf;
 		for (size_t i = 0; i < leaf.count; ++i)
 		{

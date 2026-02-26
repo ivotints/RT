@@ -152,13 +152,13 @@ void AppWindow::quit() {
 		SDL_DestroyWindow(p_window);
 }
 
-void AppWindow::drawObjects() {
-	p_rt_renderer->meshBeginFrame();
-	if (isFlagSet(DRAW_TLAS))
-		drawTLAS(this, p_world->bvh.tlas);
-	traverseTLAS(p_world->bvh.tlas, this);
-	p_rt_renderer->meshEndFrame();
-}
+// void AppWindow::drawObjects() {
+// 	p_rt_renderer->meshBeginFrame();
+// 	if (isFlagSet(DRAW_TLAS))
+// 		drawTLAS(this, p_world->bvh.tlas);
+// 	traverseTLAS(p_world->bvh.tlas, this);
+// 	p_rt_renderer->meshEndFrame();
+// }
 
 void AppWindow::drawInfo() {
 	if (!isFlagSet(AW_SHOW_INFO))
@@ -170,7 +170,7 @@ void AppWindow::drawInfo() {
 }
 
 void AppWindow::rtObjects() {
-	p_rt_renderer->rtBeginFrame();
+	// p_rt_renderer->rtBeginFrame();
 	p_rt_renderer->renderScene(1); // 32 ??
-	p_rt_renderer->rtEndFrame();
+	// p_rt_renderer->rtEndFrame();
 }

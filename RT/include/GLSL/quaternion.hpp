@@ -59,7 +59,7 @@ namespace glsl {
 				w*b.y - x*b.z + y*b.w + z*b.x,
 				w*b.z + x*b.y - y*b.x + z*b.w
 			};
-    	}
+		}
 	};
 
 	CUDA_DEVICE quaternion angleAxis(float angle, const vec3& axis)

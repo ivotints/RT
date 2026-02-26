@@ -230,7 +230,7 @@ namespace glsl {
 		CUDA_DEVICE vec4 min(const vec4 v) const {
 			#ifdef SSE4_1
 				// Load this->data into SSE register
-				// __m128 _a = _mm_load_ps(this->data);           // assumes this->data is aligned float[4]
+				// __m128 _a = _mm_load_ps(this->data);		// assumes this->data is aligned float[4]
 
 				// Load input vector v into SSE register
 				// __m128 _b = _mm_load_ps(v.data);
@@ -253,7 +253,7 @@ namespace glsl {
 		CUDA_DEVICE vec4 max(const vec4 v) const {
 			#ifdef SSE4_1
 				// Load this->data into SSE register
-				// __m128 _a = _mm_load_ps(this->data);           // assumes this->data is aligned float[4]
+				// __m128 _a = _mm_load_ps(this->data);		// assumes this->data is aligned float[4]
 
 				// Load input vector v into SSE register
 				// __m128 _b = _mm_load_ps(v.data);

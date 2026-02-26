@@ -11,7 +11,7 @@
 RT_Renderer::RT_Renderer(AppWindow& appWin_,SDL_Renderer* renderer_) : appWin(appWin_), renderer(renderer_)
 {
 	resize();
-	rtFrameBuffer.clear();
+	// rtFrameBuffer.clear();
 }
 
 RT_Renderer::~RT_Renderer()
@@ -20,27 +20,32 @@ RT_Renderer::~RT_Renderer()
 		SDL_DestroyTexture(meshFrameTexture);
 	if (rtFrameTexture)
 		SDL_DestroyTexture(meshFrameTexture);
-	if (frameTexture)
-		SDL_DestroyTexture(frameTexture);
+	if (finalFrameTexture)
+		SDL_DestroyTexture(finalFrameTexture);
 	if (camera)
 		delete camera;
 }
 
-SDL_Texture* RT_Renderer::getMeshTexture() {
-	return meshFrameTexture;
-}
+// SDL_Texture* RT_Renderer::getMeshTexture() {
+// 	return meshFrameTexture;
+// }
 
 FrameBuffer* RT_Renderer::getMeshFrameBuffer() {
 	return &meshFrameBuffer;
 }
 
+FrameBuffer* RT_Renderer::getFinalFrameBuffer() {
+	return &finalFrameBuffer;
+}
+
 SDL_Texture* RT_Renderer::getFrameTexture() {
-	return frameTexture;
+	// return rtFrameTexture;
+	return finalFrameTexture;
 }
 
 bool RT_Renderer::isValid() {
 
-	return meshFrameTexture && rtFrameTexture && frameTexture;
+	return meshFrameTexture && rtFrameTexture && finalFrameTexture;
 }
 
 inline void resize_(SDL_Renderer* renderer, SDL_Texture** texture, FrameBuffer* buffer = nullptr) {
@@ -63,13 +68,38 @@ inline void resize_(SDL_Renderer* renderer, SDL_Texture** texture, FrameBuffer* 
 bool RT_Renderer::resize() {
 	resize_(renderer, &meshFrameTexture, &meshFrameBuffer);
 	resize_(renderer, &rtFrameTexture, &rtFrameBuffer);
-	resize_(renderer, &frameTexture);
+	resize_(renderer, &finalFrameTexture, &finalFrameBuffer);
 	return true;
 }
 
-bool RT_Renderer::meshBeginFrame() {
-	meshFrameBuffer.clear();
+bool RT_Renderer::beginFrame(FrameBuffer& buffer) {
+	buffer.clear();
 	return true;
+}
+
+SDL_Texture* RT_Renderer::endFrame(SDL_Texture* texture, FrameBuffer& buffer) {
+	if (!SDL_LockTexture(texture, nullptr, &pixels, &pitch)) {
+		Logger::log(ERROR, "RT_Renderer: Unable to lock texture", SDL_GetError());
+		return nullptr;	
+	}
+
+	uint8_t* dst = static_cast<uint8_t*>(pixels);
+	const uint8_t* src = reinterpret_cast<const uint8_t*>(buffer.pixels);
+
+	const int bytesPerPixel = 4;
+	const int srcRowBytes = buffer.width * bytesPerPixel;
+
+	for (int y = 0; y < buffer.height; ++y)
+	{
+		memcpy(
+			dst + y * pitch,
+			src + y * buffer.pitch * bytesPerPixel,
+			srcRowBytes
+		);
+	}
+
+	SDL_UnlockTexture(texture);
+	return texture;
 }
 
 bool RT_Renderer::renderMesh(Shape* shape) {
@@ -86,7 +116,7 @@ bool RT_Renderer::renderMesh(Shape* shape, size_t start, size_t count) {
 	glsl::vec3 ndc1, ndc2, ndc3;
 	PointZ pz1, pz2, pz3;
 	VectorI2 vi1, vi2, vi3;
-	uint32_t idx;
+	size_t idx;
 	Uint32 color = SHAPE_COLOR;
 	if (camera)
 		delete camera;
@@ -128,37 +158,6 @@ bool RT_Renderer::renderMesh(Shape* shape, size_t start, size_t count) {
 	return true;
 }
 
-SDL_Texture* RT_Renderer::meshEndFrame() {
-	if (!SDL_LockTexture(meshFrameTexture, nullptr, &pixels, &pitch)) {
-		Logger::log(ERROR, "RT_Renderer: Unable to lock texture", SDL_GetError());
-		return nullptr;	
-	}
-
-	uint8_t* dst = static_cast<uint8_t*>(pixels);
-	const uint8_t* src = reinterpret_cast<const uint8_t*>(meshFrameBuffer.pixels);
-
-	const int bytesPerPixel = 4;
-	const int srcRowBytes = meshFrameBuffer.width * bytesPerPixel;
-
-	for (int y = 0; y < meshFrameBuffer.height; ++y)
-	{
-		memcpy(
-			dst + y * pitch,
-			src + y * meshFrameBuffer.pitch * bytesPerPixel,
-			srcRowBytes
-		);
-	}
-
-	SDL_UnlockTexture(meshFrameTexture);
-	// SDL_RenderTexture(renderer, meshFrameTexture, NULL, NULL);
-	// SDL_RenderPresent(renderer);
-	return meshFrameTexture;
-}
-
-bool RT_Renderer::rtBeginFrame() {
-	rtFrameBuffer.clear();
-	return true;
-}
 
 void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 {
@@ -182,7 +181,7 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 			{
 				// Простая шейдинг функция (например Lambert)
 				// color = lambertShade(hit);
-				color = {1.f, 1.f, 1.f, 1.f};
+				color = {1.f, 1.f, 1.f, 0.5f};
 			}
 
 			rtFrameBuffer.setPixel(x, y, color);
@@ -193,7 +192,7 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 
 void RT_Renderer::renderScene(int numThreads)
 {
-	rtBeginFrame();
+	beginFrame(rtFrameBuffer);
 	Logger::log(INFO, "Begin - rt render scene");
 	flags.resetFlag(FB_CHANGED);
 	const int tileSize = 16;
@@ -226,62 +225,47 @@ void RT_Renderer::renderScene(int numThreads)
 	// Join оставшиеся
 	for (auto& t : threads) t.join();
 	Logger::log(INFO, "End - rt render scene");
-	rtEndFrame();
+	endFrame(rtFrameTexture, rtFrameBuffer);
 }
 
-SDL_Texture* RT_Renderer::rtEndFrame() {
-	if (!SDL_LockTexture(rtFrameTexture, nullptr, &pixels, &pitch)) {
-		Logger::log(ERROR, "RT_Renderer: Unable to lock texture", SDL_GetError());
-		return nullptr;	
+bool RT_Renderer::blendFrame(FrameBuffer& dst, FrameBuffer& src) {
+	if (dst.width != src.width || dst.height != src.height)
+		return false;
+	for (int i = 0; i < src.width * src.height; ++i) {
+		Color src_c(src.pixels[i]);
+		Color dst_c(dst.pixels[i]);
+
+		float a = src_c.rgba.a / 255.0f;
+
+		dst_c.rgba.r = (Uint8)(src_c.rgba.r * a + dst_c.rgba.r * (1.0f - a));
+		dst_c.rgba.g = (Uint8)(src_c.rgba.g * a + dst_c.rgba.g * (1.0f - a));
+		dst_c.rgba.b = (Uint8)(src_c.rgba.b * a + dst_c.rgba.b * (1.0f - a));
+		dst_c.rgba.a = 255;
+		dst.pixels[i] = dst_c.rgba.abgr;
 	}
-
-	uint8_t* dst = static_cast<uint8_t*>(pixels);
-	const uint8_t* src = reinterpret_cast<const uint8_t*>(rtFrameBuffer.pixels);
-
-	const int bytesPerPixel = 4;
-	const int srcRowBytes = rtFrameBuffer.width * bytesPerPixel;
-
-	for (int y = 0; y < rtFrameBuffer.height; ++y)
-	{
-		memcpy(
-			dst + y * pitch,
-			src + y * rtFrameBuffer.pitch * bytesPerPixel,
-			srcRowBytes
-		);
-	}
-
-	SDL_UnlockTexture(rtFrameTexture);
-	// SDL_RenderTexture(renderer, rtFrameTexture, NULL, NULL);
-	// SDL_RenderPresent(renderer);
-	return rtFrameTexture;
+	return true;
 }
 
 bool RT_Renderer::renderFinal() {
-	SDL_SetRenderTarget(renderer, frameTexture);
-
-	// SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-	// SDL_RenderClear(renderer);
-
+	beginFrame(finalFrameBuffer);
 	if (appWin.isFlagSet(AW_SHOW_RT)) {
-		// renderScene(16);
-		SDL_RenderTexture(renderer, rtFrameTexture, NULL, NULL);
-		SDL_SetTextureBlendMode(meshFrameTexture, SDL_BLENDMODE_BLEND);
+		memcpy(
+			finalFrameBuffer.pixels,
+			rtFrameBuffer.pixels,
+			rtFrameBuffer.width * rtFrameBuffer.height * sizeof(Uint32)
+		);
 	}
 
 	if (appWin.isFlagSet(AW_SHOW_MESH)) {
-		meshBeginFrame();
-		appWin.p_world->bvh.build(appWin.p_world->shapes, appWin.p_world->shapesIndices);
+		beginFrame(meshFrameBuffer);
 		if (appWin.isFlagSet(DRAW_TLAS))
 			drawTLAS(&appWin, appWin.p_world->bvh.tlas);
 		traverseTLAS(appWin.p_world->bvh.tlas, &appWin);
-		SDL_RenderTexture(renderer, meshFrameTexture, NULL, NULL);
-		meshEndFrame();
+		endFrame(meshFrameTexture, meshFrameBuffer);
 	}
 
-	SDL_SetRenderTarget(renderer, NULL);
-
-	SDL_RenderTexture(renderer, frameTexture, NULL, NULL);
-	SDL_RenderPresent(renderer);
+	blendFrame(finalFrameBuffer, meshFrameBuffer);
+	endFrame(finalFrameTexture, finalFrameBuffer);
 
 	return true;
 }
