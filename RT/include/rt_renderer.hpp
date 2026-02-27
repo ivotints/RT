@@ -6,6 +6,8 @@
 #include "frame_buffer.hpp"
 #include "camera.hpp"
 
+#define THREADS 16
+
 class Camera;
 class Shape;
 class AppWindow;

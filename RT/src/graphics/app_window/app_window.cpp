@@ -171,6 +171,6 @@ void AppWindow::drawInfo() {
 
 void AppWindow::rtObjects() {
 	// p_rt_renderer->rtBeginFrame();
-	p_rt_renderer->renderScene(1); // 32 ??
+	p_rt_renderer->renderScene(THREADS);
 	// p_rt_renderer->rtEndFrame();
 }

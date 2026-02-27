@@ -249,6 +249,7 @@ bool RT_Renderer::blendFrame(FrameBuffer& dst, FrameBuffer& src) {
 bool RT_Renderer::renderFinal() {
 	beginFrame(finalFrameBuffer);
 	if (appWin.isFlagSet(AW_SHOW_RT)) {
+		renderScene(THREADS);
 		memcpy(
 			finalFrameBuffer.pixels,
 			rtFrameBuffer.pixels,
