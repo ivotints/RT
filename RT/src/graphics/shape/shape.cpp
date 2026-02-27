@@ -7,7 +7,7 @@
 
 inline BVHNode* buildMeshBVH(
 	const size_t shapeId,
-	const std::vector<glsl::vec4>& vertices,
+	const std::vector<glsl::vec4>& vertices_w,
 	const std::vector<VectorI3>& triangles,
 	std::vector<size_t>& triIndices,
 	size_t start,
@@ -24,9 +24,9 @@ inline BVHNode* buildMeshBVH(
 	node->aabb.reset();
 	for (size_t i = 0; i < count; ++i) {
 		const VectorI3& t = triangles[triIndices[start + i]];
-		node->aabb.expand(vertices[t.x]);
-		node->aabb.expand(vertices[t.y]);
-		node->aabb.expand(vertices[t.z]);
+		node->aabb.expand(vertices_w[t.x]);
+		node->aabb.expand(vertices_w[t.y]);
+		node->aabb.expand(vertices_w[t.z]);
 	}
 
 	if (count <= maxLeafTris) {
@@ -41,9 +41,9 @@ inline BVHNode* buildMeshBVH(
 	auto centroid = [&](size_t idx)
 	{
 		const auto& t = triangles[idx];
-		return (vertices[t.x][axis] +
-				vertices[t.y][axis] +
-				vertices[t.z][axis]) * (1.f / 3.f);
+		return (vertices_w[t.x][axis] +
+				vertices_w[t.y][axis] +
+				vertices_w[t.z][axis]) * (1.f / 3.f);
 	};
 
 	std::sort(triIndices.begin() + start,
@@ -56,8 +56,8 @@ inline BVHNode* buildMeshBVH(
 
 	size_t mid = count / 2;
 
-	node->left  = buildMeshBVH(shapeId, vertices, triangles, triIndices, start, mid, next_idx, maxLeafTris);
-	node->right = buildMeshBVH(shapeId, vertices, triangles, triIndices, start + mid, count - mid, next_idx, maxLeafTris);
+	node->left  = buildMeshBVH(shapeId, vertices_w, triangles, triIndices, start, mid, next_idx, maxLeafTris);
+	node->right = buildMeshBVH(shapeId, vertices_w, triangles, triIndices, start + mid, count - mid, next_idx, maxLeafTris);
 
 	return node;
 }
@@ -194,7 +194,8 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	return true;
 */
 ///*
-	const auto& tri = mesh[triIdx];
+	
+	const VectorI3& tri = mesh[triIndices[triIdx]];
 
 	const glsl::vec4& v0 = vertices_w[tri.x];
 	const glsl::vec4& v1 = vertices_w[tri.y];
@@ -286,7 +287,7 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	//	hit.uv = uv0 * w + uv1 * u + uv2 * v;
 	// }
 
-	Logger::log(INFO, "Intersect triangle", hit.normal);
+	Logger::log(DEBUG, "Intersect triangle", hit.normal);
 	return true;
 //*/
 }

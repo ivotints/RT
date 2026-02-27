@@ -262,9 +262,9 @@ bool RT_Renderer::renderFinal() {
 			drawTLAS(&appWin, appWin.p_world->bvh.tlas);
 		traverseTLAS(appWin.p_world->bvh.tlas, &appWin);
 		endFrame(meshFrameTexture, meshFrameBuffer);
+		blendFrame(finalFrameBuffer, meshFrameBuffer);
 	}
 
-	blendFrame(finalFrameBuffer, meshFrameBuffer);
 	endFrame(finalFrameTexture, finalFrameBuffer);
 
 	return true;

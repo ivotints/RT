@@ -1,7 +1,18 @@
 #include "key_mouse.hpp"
 #include "app_window.hpp"
 
-void key_f1(AppWindow& appWin, SDL_Event& e) {
+// void key_f1(AppWindow& appWin, SDL_Event& e) {
+// 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
+// 		;
+// 	else if (e.key.mod & SDL_KMOD_CTRL)
+// 		;
+// 	else if (e.key.mod & SDL_KMOD_SHIFT)
+// 		;
+// 	else
+// 		appWin.toggleFlag(AW_SHOW_RT);
+// }
+
+void key_f2(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		;
 	else if (e.key.mod & SDL_KMOD_CTRL)
@@ -12,7 +23,7 @@ void key_f1(AppWindow& appWin, SDL_Event& e) {
 		appWin.toggleFlag(AW_SHOW_RT);
 }
 
-void key_f2(AppWindow& appWin, SDL_Event& e) {
+void key_f3(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		;
 	else if (e.key.mod & SDL_KMOD_CTRL)
@@ -95,11 +106,11 @@ void esc(AppWindow& appWin, SDL_Event& e) {
 void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 	switch (e.key.scancode)
 	{
-	case SDL_SCANCODE_F1:
-			key_f1(appWin, e);
-		break;
 	case SDL_SCANCODE_F2:
 			key_f2(appWin, e);
+		break;
+	case SDL_SCANCODE_F3:
+			key_f3(appWin, e);
 		break;
 	case SDL_SCANCODE_1:
 			key_1(appWin, e);
