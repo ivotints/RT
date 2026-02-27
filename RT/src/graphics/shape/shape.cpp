@@ -152,11 +152,53 @@ void Shape::createBLAS() {
 
 bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 {
+/*
 	const auto& tri = mesh[triIdx];
 
-	const glsl::vec4& v0 = vertices[tri.x];
-	const glsl::vec4& v1 = vertices[tri.y];
-	const glsl::vec4& v2 = vertices[tri.z];
+	const glsl::vec3& p0 = vertices[tri.x];
+	const glsl::vec3& p1 = vertices[tri.y];
+	const glsl::vec3& p2 = vertices[tri.z];
+
+	const glsl::vec3 O = glsl::vec3(ray.origin);
+	const glsl::vec3 D = glsl::vec3(ray.direction);
+
+	const glsl::vec3 edge1 = p1 - p0;
+	const glsl::vec3 edge2 = p2 - p0;
+
+	const glsl::vec3 pvec = glsl::cross(D, edge2);
+	const float det = glsl::dot(edge1, pvec);
+
+	if (det > -EPS_GEOM && det < EPS_GEOM)
+		return false;
+
+	const float invDet = 1.f / det;
+
+	const glsl::vec3 tvec = O - p0;
+	const float u = glsl::dot(tvec, pvec) * invDet;
+	
+	if (u < -EPS_GEOM || u > 1.f + EPS_GEOM)
+		return false;
+
+	const glsl::vec3 qvec = glsl::cross(tvec, edge1);
+	const float v = glsl::dot(D, qvec) * invDet;
+	if (v < -EPS_GEOM || u + v > 1.f + EPS_GEOM)
+		return false;
+
+	const float t = glsl::dot(edge2, qvec) * invDet;
+
+	if (t <= EPS_GEOM || t >= hit.t)
+		return false;
+
+	hit.ishited = true;
+
+	return true;
+*/
+///*
+	const auto& tri = mesh[triIdx];
+
+	const glsl::vec4& v0 = vertices_w[tri.x];
+	const glsl::vec4& v1 = vertices_w[tri.y];
+	const glsl::vec4& v2 = vertices_w[tri.z];
 
 	const glsl::vec3 O = glsl::vec3(ray.origin);
 	const glsl::vec3 D = glsl::vec3(ray.direction);
@@ -199,6 +241,7 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	//		ОБНОВЛЕНИЕ HIT
 	// ================================
 
+	hit.ishited = true;
 	hit.t = t;
 	hit.u = u;
 	hit.v = v;
@@ -211,7 +254,6 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	// -----------------------------
 	// Smooth normal interpolation
 	// -----------------------------
-	hit.ishited = true;
 	if (!normals.empty())
 	{
 		const glsl::vec3 n0 = glsl::vec3(normals[tri.x]);
@@ -246,4 +288,5 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 
 	Logger::log(INFO, "Intersect triangle", hit.normal);
 	return true;
+//*/
 }

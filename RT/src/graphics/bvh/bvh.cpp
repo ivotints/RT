@@ -85,17 +85,17 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 			return;
 		case FrustumResult::INSIDE:
 		// delete after debug - start
-			if (p_node->leaf) {
-				if (p_shape->isFlagSet(DRAW_BLAS))
-					drawShapeBLAS(appWin, p_shape, p_shape->blas);
-				appWin->p_rt_renderer->renderMesh(
-					p_shape,
-					static_cast<MeshLeaf*>(p_node->leaf)->start,
-					static_cast<MeshLeaf*>(p_node->leaf)->count
-				);
-				return;
-			}
-			break;
+			// if (p_node->leaf) {
+			// 	if (p_shape->isFlagSet(DRAW_BLAS))
+			// 		drawShapeBLAS(appWin, p_shape, p_shape->blas);
+			// 	appWin->p_rt_renderer->renderMesh(
+			// 		p_shape,
+			// 		static_cast<MeshLeaf*>(p_node->leaf)->start,
+			// 		static_cast<MeshLeaf*>(p_node->leaf)->count
+			// 	);
+			// 	return;
+			// }
+			// break;
 		// delete after debug - end
 		case FrustumResult::PARTIAL:
 			if (p_node->leaf) {
@@ -216,8 +216,10 @@ bool BVH::intersectBLASNode(Shape* shape, const BVHNode& node, const Ray& ray, H
 	// Если это лист
 	if (node.leaf)
 	{
-		hit.ishited = true;
+		// hit.ishited = true;
 		MeshLeaf& leaf = *(MeshLeaf*)node.leaf;
+		// if (leaf.idx == 16)
+
 		for (size_t i = 0; i < leaf.count; ++i)
 		{
 			size_t triIdx = leaf.start + i;
