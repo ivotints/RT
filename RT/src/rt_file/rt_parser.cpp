@@ -1,75 +1,100 @@
-#include <cstdio>
-#include <fstream>
-#include <sstream>
 #include "rt_parser.hpp"
-#include "utils.hpp"
-#include "logger.hpp"
-// #include "camera.hpp"
-// #include "light.hpp"
-// #include "shape.hpp"
 
-RT_Parser::RT_Parser(World& _world) : world(_world)
+using Args = std::vector<std::string>;
+using ParseFunction = std::function<bool(const Args &, World &)>;
+std::unordered_map<std::string, ParseFunction> createParserMapRT()
 {
+
+	std::unordered_map<std::string, ParseFunction> RTparseFunctions;
+
 	// old rt file
-	this->map_str_f["C"] = &RT_Parser::createCamera;
-	this->map_str_f["A"] = &RT_Parser::createAmbianceLight;
-	this->map_str_f["L"] = &RT_Parser::createDirectLight;
-	this->map_str_f["pl"] = &RT_Parser::createPlane;
-	this->map_str_f["sp"] = &RT_Parser::createSphereShape;
-	this->map_str_f["cy"] = &RT_Parser::createCylinderShape;
-	// new rt file
-	this->map_str_f["_pl_"] = &RT_Parser::createPlaneNew;
-	this->map_str_f["_sp_"] = &RT_Parser::createSphereShapeNew;
-	this->map_str_f["_cy_"] = &RT_Parser::createCylinderShapeNew;
-	this->map_str_f["_PL_"] = &RT_Parser::createParallelLight;
-	this->map_str_f["_co_"] = &RT_Parser::createConeShape;
-	this->map_str_f["_cu_"] = &RT_Parser::createCubeShape;
-	this->map_str_f["_py_"] = &RT_Parser::createPyramidShape;
-	this->map_str_f["_hs_"] = &RT_Parser::createHalfSphereShape;
+	RTparseFunctions["C"] = &createCamera;
+	RTparseFunctions["A"] = &createAmbianceLight;
+	RTparseFunctions["L"] = &createDirectLight;
 
+	RTparseFunctions["pl"] = &createPlane;
+	RTparseFunctions["sp"] = &createSphereShape;
+	// RTparseFunctions["cy"] = &createCylinderShape;
+
+	// parallel light – will parse the “PL” identifier
+	RTparseFunctions["PL"] = &createParallelLight;
+
+	// // new rt file
+	// RTparseFunctions["_co_"] = &createConeShape;
+	// RTparseFunctions["_cu_"] = &createCubeShape;
+	// RTparseFunctions["_py_"] = &createPyramidShape;
+	// RTparseFunctions["_hs_"] = &createHalfSphereShape;
+
+	return RTparseFunctions;
 }
 
-RT_Parser::~RT_Parser()
+// Read file, return vector of vector of strings. Comments removed, blanks removed.
+std::vector<std::vector<std::string>> readFile(const char *path)
 {
-	if (this->file.is_open())
-		this->file.close();
+	std::ifstream file(path);
+
+	if (!file)
+	{
+		Logger::log(LogLevel::ERROR, "cannot open RT file", path);
+		return {}; // signal failure by empty result
+	}
+
+	std::vector<std::vector<std::string>> result;
+	std::string line;
+
+	// read line by line
+	while (std::getline(file, line))
+	{
+		// remove comment
+		if (auto pos = line.find('#'); pos != std::string::npos)
+			line.erase(pos);
+
+		// split by space, skip empty tokens
+		std::vector<std::string> tokens;
+		std::istringstream iss(line);
+		std::string token;
+		while (iss >> token) // '>>' skips whitespace automatically
+			tokens.push_back(token);
+
+		if (!tokens.empty()) // skip blank lines
+			result.push_back(tokens);
+	}
+
+	if (result.empty())
+	{
+		Logger::log(LogLevel::ERROR, "File contains no data", path);
+		return {};
+	}
+
+	return result;
 }
 
-bool RT_Parser::open(std::string file_name) {
-	this->file.open(file_name);
-	if (!this->file.is_open()) {
-		Logger::log(ERROR, "Unable to open file", file_name.c_str());
+// Read and store data from scene file
+bool parseRT(const char *path, World &world)
+{
+	auto lines = readFile(path);
+	if (lines.empty())
 		return false;
-	}
-	Logger::log(INFO, "Open file", file_name.c_str());
-	return true;
-}
 
-bool RT_Parser::read() {
-	std::string line, word;
-	bool (* Func)(std::map<ObjectGroup, size_t>&, std::stringstream&, RT_Parser&);
+	// lookup table for parsing functions
+	auto functions_map = createParserMapRT();
 
-	while (std::getline(this->file, line)) {
-		Logger::log(DEBUG, "Line", line.c_str());
-		space(line);
-		trim(line);
-		Logger::log(DEBUG, "Line (space & trim)", line.c_str());
-		
-		std::stringstream line_s(line);
-		std::getline(line_s, word, ' ');
-		trim(word);
-		if (word.empty() || word[0] == '#')
+	for (auto &line : lines)
+	{
+		auto it = functions_map.find(line[0]);
+		if (it == functions_map.end())
+		{
+			Logger::log(LogLevel::ERROR, "Unknown identifier in RT file", line[0]);
 			continue;
-		Logger::log(DEBUG, "Oject type is", word.c_str());
-		Func = this->map_str_f[word];
-		if (!Func) {
-			Logger::log(ERROR, "Object function not found");
-			return false;
 		}
-		if (!Func(world.objectCounters , line_s, *this)) {
-			Logger::log(ERROR, "Object bad format");
+		Logger::log(DEBUG, "Oject type is", line[0].c_str());
+		bool ok = it->second(line, world);
+		if (!ok)
+		{
+			Logger::log(LogLevel::ERROR, "Failed to parse line: ", line[0]);
 			return false;
 		}
 	}
+
 	return true;
 }

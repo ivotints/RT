@@ -27,14 +27,13 @@ int main(int argc, char* argv[])
 	printSIMDInfo();
 
 	World world;
-	RT_Parser rt_parser(world);
 	std::vector<Shape*>::iterator it;
 	switch (argc)
 	{
 	case 1:
 		break;
 	case 2:
-		if (!rt_parser.open(argv[1]) || !rt_parser.read())
+		if (!parseRT(argv[1], world))
 			return EXIT_FAILURE;
 		if (world.cameras.size() == 0) {
 			Logger::log(WARNING, "No camera detected");

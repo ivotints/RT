@@ -145,10 +145,8 @@ LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_CPP))
 ## ===== RT file =====
 RT_FILE_DIR := /rt_file
 RT_FILE_CPP :=	rt_parser.cpp \
-				rt_parser_utils.cpp \
-				rt_parser_camera_plane.cpp \
-				rt_parser_light.cpp \
-				rt_parser_shape.cpp
+				rt_parser_get.cpp \
+				rt_parser_functions.cpp
 RT_FILE_SRC := $(addprefix $(RT_FILE_DIR)/, $(RT_FILE_CPP))
 
 # ===== OBJ parser =====
