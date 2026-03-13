@@ -27,7 +27,6 @@ int main(int argc, char* argv[])
 	printSIMDInfo();
 
 	World world;
-	std::vector<Shape*>::iterator it;
 	switch (argc)
 	{
 	case 2:
@@ -48,9 +47,9 @@ int main(int argc, char* argv[])
 			return EXIT_FAILURE;
 		}
 
-		it = world.shapes.begin();
-		for (; it != world.shapes.end(); ++it)
-			(*it)->build();
+		for (const auto &shape : world.shapes) {
+			shape->build();
+		}
 		break;
 	default:
 		Logger::log(ERROR, "Wrong number of arguments");
