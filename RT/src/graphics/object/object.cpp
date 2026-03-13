@@ -9,10 +9,6 @@ Object::~Object()
 {
 }
 
-Object* Object::getPtr() {
-	return this;
-}
-
 void Object::setFlag(Uint16 flag) {
 	this->flags |= flag;	// Устанавливаем биты
 }
