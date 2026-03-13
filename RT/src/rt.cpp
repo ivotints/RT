@@ -57,15 +57,8 @@ int main(int argc, char* argv[])
 		break;
 	}
 	
-	world.shapes[0]->saveVector(world.shapes[0]->vertices, "vertices.bin");
-	world.shapes[0]->saveVector(world.shapes[0]->vertices_w, "vertices_w.bin");
-	world.shapes[0]->saveVector(world.shapes[0]->normals, "normals.bin");
-	world.shapes[0]->saveVector(world.shapes[0]->mesh, "mesh.bin");
-
-	world.shapes[0]->loadVector(world.shapes[0]->vertices, "vertices.bin");
-	world.shapes[0]->loadVector(world.shapes[0]->vertices_w, "vertices_w.bin");
-	world.shapes[0]->loadVector(world.shapes[0]->normals, "normals.bin");
-	world.shapes[0]->loadVector(world.shapes[0]->mesh, "mesh.bin");
+	// world.shapes[0]->save();
+	world.shapes[0]->load();
 
 	// world.shapes[1]->vertices.clear();
 	// world.shapes[1]->vertices = world.shapes[1]->loadVector<glsl::vec4>("vertices.bin");

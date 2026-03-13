@@ -7,6 +7,11 @@
 #include "vector_i.hpp"
 #include "bvh.hpp"
 
+#define SHAPE_LIB_PATH "./shape_lib/"
+#define SHAPE_LIB_VERTICES_FILE_NAME "/vertices.bin"
+#define SHAPE_LIB_NORMALS_FILE_NAME "/normals.bin"
+#define SHAPE_LIB_MESH_FILE_NAME "/mesh.bin"
+
 class Shape: public Object
 {
 private:
@@ -45,6 +50,12 @@ public:
 	// void updateAABB();
 	// void drawAABB(SDL_Surface*);
 
+	bool save();
+	bool load();
+
+	bool save(const std::string&);
+	bool load(const std::string&);
+
 	template<typename T>
 	inline void saveVector(const std::vector<T>& v, const std::string& filename)
 	{
@@ -65,7 +76,6 @@ public:
 
 		v.clear();
 		v.resize(size);
-		// std::vector<T> v(size);
 		in.read(reinterpret_cast<char*>(&v[0]), size * sizeof(T));
 	}
 };
