@@ -145,10 +145,8 @@ LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_CPP))
 ## ===== RT file =====
 RT_FILE_DIR := /rt_file
 RT_FILE_CPP :=	rt_parser.cpp \
-				rt_parser_utils.cpp \
-				rt_parser_camera_plane.cpp \
-				rt_parser_light.cpp \
-				rt_parser_shape.cpp
+				rt_parser_get.cpp \
+				rt_parser_functions.cpp
 RT_FILE_SRC := $(addprefix $(RT_FILE_DIR)/, $(RT_FILE_CPP))
 
 # ===== OBJ parser =====
@@ -272,7 +270,10 @@ else
 endif
 
 # Main target
-all: $(SDL_LOCAL_LIB) $(SDL_TTF_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB) $(NAME)
+# `all` no longer forces SDL libraries to be rebuilt.  The
+# libraries are built implicitly when $(NAME) needs them (i.e. if they
+# are missing) or via the dedicated `libs`/`rebuild-libs` rules.
+all: $(NAME)
 
 # Build SDL only if needed
 $(SDL_LOCAL_LIB):
@@ -302,7 +303,9 @@ $(SDL_TTF_LOCAL_LIB):
 # 	@rm -rf $(SDL_TTF_BUILD)
 
 # Link program
-$(NAME): $(OBJS)
+# the binary depends on the object files *and* the SDL libraries.
+# if the libraries are already present they won't be rebuilt.
+$(NAME): $(OBJS) $(SDL_LOCAL_LIB) $(SDL_TTF_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB)
 	@changed_objs="$(filter-out $(NAME),$?)"; \
 	if [ -n "$$changed_objs" ]; then \
 		echo "$(YELLOW)🔄 Relinking because these objects changed:$(RESET)"; \
@@ -331,10 +334,15 @@ clean:
 
 fclean: clean
 	rm -f $(NAME)
+
+fclean-libs: fclean
 	rm -rf $(LOCAL_LIB_DIR)
 	rm -rf $(SDL_BUILD)
 	rm -rf $(SDL_TTF_BUILD)
 	rm -rf $(SDL_IMAGE_BUILD)
+
+run: $(NAME)
+	./$(NAME) files.rt/room.rt
 
 re: fclean all
 
@@ -359,4 +367,4 @@ test:
 	@echo OBJS:
 	@echo $(OBJS)
 
-.PHONY: all clean fclean re test valg sani
+.PHONY: all clean fclean re test valg sani fclean-libs run

@@ -27,14 +27,10 @@ int main(int argc, char* argv[])
 	printSIMDInfo();
 
 	World world;
-	RT_Parser rt_parser(world);
-	std::vector<Shape*>::iterator it;
 	switch (argc)
 	{
-	case 1:
-		break;
 	case 2:
-		if (!rt_parser.open(argv[1]) || !rt_parser.read())
+		if (!parseRT(argv[1], world))
 			return EXIT_FAILURE;
 		if (world.cameras.size() == 0) {
 			Logger::log(WARNING, "No camera detected");
@@ -51,9 +47,9 @@ int main(int argc, char* argv[])
 			return EXIT_FAILURE;
 		}
 
-		it = world.shapes.begin();
-		for (; it != world.shapes.end(); ++it)
-			(*it)->build();
+		for (const auto &shape : world.shapes) {
+			shape->build();
+		}
 		break;
 	default:
 		Logger::log(ERROR, "Wrong number of arguments");

@@ -50,8 +50,6 @@ public:
 	Object(size_t&);
 	virtual ~Object();
 
-	Object* getPtr();
-
 	void setFlag(Uint16);
 	void resetFlag(Uint16);
 	bool isFlagSet(Uint16);

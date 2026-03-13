@@ -1,38 +1,27 @@
 #pragma once
 
+#include <functional>
 #include <string>
-#include <fstream>
-#include <map>
-#include "rt.hpp"
+#include <charconv>              // for std::from_chars
+#include <cmath>                 // isnan/isinf
+
 #include "world.hpp"
+#include "logger.hpp"
+#include "ambiance_light.hpp"
+#include "direct_light.hpp"
 
-class RT_Parser
-{
-private:
-public:
-	std::ifstream file;
-	World& world;
-	std::map<std::string, bool (*)(std::map<ObjectGroup, size_t>&, std::stringstream&, RT_Parser&)> map_str_f;
+bool parseRT(const char *path, World &world);
+std::vector<std::vector<std::string>> readFile(const char *path);
 
-	RT_Parser(World&);
-	virtual ~RT_Parser();
+bool createCamera(std::vector<std::string> line, World& world);
+bool createAmbianceLight(std::vector<std::string> line, World& world);
+bool createDirectLight(std::vector<std::string> line, World& world);
 
-	bool open(std::string);
-	bool read();
+bool createPlane(std::vector<std::string> line, World& world);
+bool createSphereShape(std::vector<std::string> line, World& world);
+bool createCylinderShape(std::vector<std::string> line, World& world);
+bool createParallelLight(std::vector<std::string> line, World& world);
 
-	static bool createCamera(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createPlane(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createAmbianceLight(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createDirectLight(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createSphereShape(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createCylinderShape(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-
-	static bool createParallelLight(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createPlaneNew(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createSphereShapeNew(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createCylinderShapeNew(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createConeShape(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createCubeShape(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createPyramidShape(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-	static bool createHalfSphereShape(std::map<ObjectGroup, size_t> &, std::stringstream&, RT_Parser&);
-};
+bool getFloat(const std::string &token, float &out);
+bool get3Floats(const std::string &token, glsl::vec3 &out);
+bool get_Color(const std::string &token, _Color &out);
