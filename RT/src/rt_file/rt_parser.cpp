@@ -84,7 +84,7 @@ bool parseRT(const char *path, World &world)
 		auto it = functions_map.find(line[0]);
 		if (it == functions_map.end())
 		{
-			Logger::log(LogLevel::ERROR, "Unknown identifier in RT file", line[0]);
+			Logger::log(LogLevel::WARNING, "Unknown identifier in RT file (skipping)", line[0]);
 			continue;
 		}
 		Logger::log(DEBUG, "Oject type is", line[0].c_str());
