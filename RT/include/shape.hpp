@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <fstream>
 #include "GLSL/glsl.hpp"
 #include "graphics.hpp"
 #include "object.hpp"
@@ -43,4 +44,28 @@ public:
 	// void drawNormalss(SDL_Surface*);
 	// void updateAABB();
 	// void drawAABB(SDL_Surface*);
+
+	template<typename T>
+	inline void saveVector(const std::vector<T>& v, const std::string& filename)
+	{
+		std::ofstream out(filename.c_str(), std::ios::binary);
+
+		size_t size = v.size();
+		out.write(reinterpret_cast<const char*>(&size), sizeof(size));
+		out.write(reinterpret_cast<const char*>(&v[0]), size * sizeof(T));
+	}
+
+	template<typename T>
+	inline void loadVector(std::vector<T>& v, const std::string& filename)
+	{
+		std::ifstream in(filename.c_str(), std::ios::binary);
+
+		size_t size;
+		in.read(reinterpret_cast<char*>(&size), sizeof(size));
+
+		v.clear();
+		v.resize(size);
+		// std::vector<T> v(size);
+		in.read(reinterpret_cast<char*>(&v[0]), size * sizeof(T));
+	}
 };

@@ -56,6 +56,25 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 		break;
 	}
+	
+	world.shapes[0]->saveVector(world.shapes[0]->vertices, "vertices.bin");
+	world.shapes[0]->saveVector(world.shapes[0]->vertices_w, "vertices_w.bin");
+	world.shapes[0]->saveVector(world.shapes[0]->normals, "normals.bin");
+	world.shapes[0]->saveVector(world.shapes[0]->mesh, "mesh.bin");
+
+	world.shapes[0]->loadVector(world.shapes[0]->vertices, "vertices.bin");
+	world.shapes[0]->loadVector(world.shapes[0]->vertices_w, "vertices_w.bin");
+	world.shapes[0]->loadVector(world.shapes[0]->normals, "normals.bin");
+	world.shapes[0]->loadVector(world.shapes[0]->mesh, "mesh.bin");
+
+	// world.shapes[1]->vertices.clear();
+	// world.shapes[1]->vertices = world.shapes[1]->loadVector<glsl::vec4>("vertices.bin");
+	// world.shapes[1]->vertices_w.clear();
+	// world.shapes[1]->vertices_w = world.shapes[1]->loadVector<glsl::vec4>("vertices_w.bin");
+	// world.shapes[1]->normals.clear();
+	// world.shapes[1]->normals = world.shapes[1]->loadVector<glsl::vec4>("normals.bin");
+	// world.shapes[1]->mesh.clear();
+	// world.shapes[1]->mesh = world.shapes[1]->loadVector<VectorI3>("mesh.bin");
 
 	// Initialize SDL
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
