@@ -30,8 +30,6 @@ int main(int argc, char* argv[])
 	std::vector<Shape*>::iterator it;
 	switch (argc)
 	{
-	case 1:
-		break;
 	case 2:
 		if (!parseRT(argv[1], world))
 			return EXIT_FAILURE;
