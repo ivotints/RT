@@ -9,5 +9,5 @@ public:
 	Cylinder(size_t&);
 	virtual ~Cylinder();
 
-	bool build();
+	bool build(shape_lib_element&);
 };

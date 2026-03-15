@@ -8,6 +8,7 @@ Plane::Plane(size_t& id_) : Shape(id_)
 Plane::~Plane()
 {}
 
-bool Plane::build() {
+bool Plane::build(shape_lib_element& sle) {
+	(void)sle;
 	return true;
 }

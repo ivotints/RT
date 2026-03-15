@@ -291,34 +291,3 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	return true;
 //*/
 }
-
-bool Shape::save() {
-	std::string path = SHAPE_LIB_PATH;
-	path.append(std::to_string(type));
-
-	saveVector(vertices, path + SHAPE_LIB_VERTICES_FILE_NAME);
-	saveVector(normals, path + SHAPE_LIB_NORMALS_FILE_NAME);
-	saveVector(mesh, path + SHAPE_LIB_MESH_FILE_NAME);
-
-	return true;
-}
-
-bool Shape::load() {
-	std::string path = SHAPE_LIB_PATH;
-	path.append(std::to_string(type));
-
-	loadVector(vertices, path + SHAPE_LIB_VERTICES_FILE_NAME);
-	loadVector(normals, path + SHAPE_LIB_NORMALS_FILE_NAME);
-	loadVector(mesh, path + SHAPE_LIB_MESH_FILE_NAME);
-
-	return true;
-	return true;
-}
-
-bool Shape::save(const std::string&) {
-	return true;
-}
-
-bool Shape::load(const std::string&) {
-	return true;
-}

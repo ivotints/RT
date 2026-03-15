@@ -93,6 +93,7 @@ struct Frustum {
 		// std::cout << "PlaneId::Near: " << planes[(size_t)PlaneId::Near].normal << ", d=" << planes[(size_t)PlaneId::Near].d << std::endl;
 		// std::cout << "PlaneId::Far: " << planes[(size_t)PlaneId::Far].normal << ", d=" << planes[(size_t)PlaneId::Far].d << std::endl;
 		
+		/*
 		// https://www.math3d.org/bZiWebeRu7 - start frustrum
 		std::cout << "--------------------==================== https://www.math3d.org/ ====================--------------------" << std::endl;
 		std::cout << "PlaneId::Left: "	<< planes[(size_t)PlaneId::Left].normal.x << "x+"
@@ -122,6 +123,7 @@ struct Frustum {
 		std::cout << "Forward: "		<< basis.forward.x << ","
 										<< basis.forward.y << ","
 										<< basis.forward.z << ""<< std::endl;
+		*/
 
 		for (auto& plane : planes) {
 			float d = plane.distance(inside);

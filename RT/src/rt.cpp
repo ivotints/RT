@@ -11,6 +11,7 @@
 #include "key_mouse.hpp"
 #include "rt_parser.hpp"
 #include "files.hpp"
+#include "shape_lib.hpp"
 
 bool AppWindow::running = true;
 int AppWindow::width = WIDTH;
@@ -27,11 +28,14 @@ int main(int argc, char* argv[])
 	printSIMDInfo();
 
 	World world;
+	Shape_Lib shape_lib;
 	switch (argc)
 	{
 	case 2:
+		Logger::log(INFO, "Create WORLD - begin");
 		if (!parseRT(argv[1], world))
 			return EXIT_FAILURE;
+		Logger::log(INFO, "Create WORLD - parser finish, size", world.shapes.size());
 		if (world.cameras.size() == 0) {
 			Logger::log(WARNING, "No camera detected");
 			return EXIT_FAILURE;
@@ -48,8 +52,9 @@ int main(int argc, char* argv[])
 		}
 
 		for (const auto &shape : world.shapes) {
-			shape->build();
+			shape->build(shape_lib.lib[shape->type]);
 		}
+		Logger::log(INFO, "Create WORLD - end");
 		break;
 	default:
 		Logger::log(ERROR, "Wrong number of arguments");
@@ -58,7 +63,6 @@ int main(int argc, char* argv[])
 	}
 	
 	// world.shapes[0]->save();
-	world.shapes[0]->load();
 
 	// world.shapes[1]->vertices.clear();
 	// world.shapes[1]->vertices = world.shapes[1]->loadVector<glsl::vec4>("vertices.bin");

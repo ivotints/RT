@@ -20,5 +20,5 @@ public:
 	Sphere(size_t&);
 	virtual ~Sphere();
 
-	bool build();
+	bool build(shape_lib_element&);
 };

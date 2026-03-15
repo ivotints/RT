@@ -118,6 +118,7 @@ DRAW_SRC := $(addprefix $(DRAW_DIR)/, $(DRAW_CPP))
 ## ===== Shape =====
 SHAPE_DIR := $(GRATH_DIR)/shape
 SHAPE_CPP :=	shape.cpp \
+				shape_lib.cpp \
 				plane.cpp \
 				sphere.cpp \
 				cylinder.cpp

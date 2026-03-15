@@ -168,9 +168,9 @@ void Camera::setProjectionMatrix(float znear, float zfar)
 
 void Camera::setMatrix() {
 	this->view_projection_matrix = this->projection_matrix * this->view_matrix;
-	std::cout << "view_matrix:" << view_matrix << std::endl;
-	std::cout << "projection_matrix:" << projection_matrix << std::endl;
-	std::cout << "view_projection_matrix:" << view_projection_matrix <<std::endl;
+	// std::cout << "view_matrix:" << view_matrix << std::endl;
+	// std::cout << "projection_matrix:" << projection_matrix << std::endl;
+	// std::cout << "view_projection_matrix:" << view_projection_matrix <<std::endl;
 	this->frustum.buildWorldSpaceFrustum(
 		this->tanf_,
 		this->aspect,

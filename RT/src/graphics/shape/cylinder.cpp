@@ -8,6 +8,7 @@ Cylinder::Cylinder(size_t& id_) : Shape(id_)
 Cylinder::~Cylinder()
 {}
 
-bool Cylinder::build() {
+bool Cylinder::build(shape_lib_element& sle) {
+	(void)sle;
 	return true;
 }

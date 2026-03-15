@@ -1,6 +1,7 @@
 #include <cfloat>
 #include <algorithm>
 #include "sphere.hpp"
+#include "shape_lib.hpp"
 
 Sphere::Sphere(size_t& id_) : Shape(id_)
 {
@@ -36,8 +37,8 @@ inline int getVertex (const glsl::vec4& v4, std::vector<glsl::vec4>& vrtxs) {
 	return vrtxs.size() - 1;
 }
 
-bool Sphere::build() {
-	std::vector<VectorI3> _indices;
+bool Sphere::build(shape_lib_element& sle) {
+	/*std::vector<VectorI3> _indices;
 	this->vertices.push_back(glsl::vec4(0.f, this->radius, 0.f, 1.f));	// front
 	this->vertices.push_back(glsl::vec4(0.f, 0.f, this->radius, 1.f));	// up
 	this->vertices.push_back(glsl::vec4(this->radius, 0.f, 0.f, 1.f));	// right
@@ -80,8 +81,15 @@ bool Sphere::build() {
 	for (; it != vertices.end(); ++it) {
 		glsl::vec3 v3 = glsl::normalize(glsl::vec3(*it));
 		normals.push_back(glsl::vec4(v3, 0.f));
-	}
+	}*/
+	
+	vertices = sle.vertices;
+	normals = sle.normals;
+	mesh = sle.mesh;
 
+	basis.i = basis.i * radius;
+	basis.j = basis.j * radius;
+	basis.k = basis.k * radius;
 	this->transform();
 	return true;
 }
