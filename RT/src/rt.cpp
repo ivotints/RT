@@ -2,6 +2,7 @@
 #include <iostream>
 #include <chrono>
 #include <algorithm>
+#include <thread>
 #include "rt.hpp"
 #include "process.hpp"
 #include "info.hpp"
@@ -29,6 +30,9 @@ int main(int argc, char* argv[])
 
 	World world;
 	Shape_Lib shape_lib;
+	size_t shape_count;
+	std::vector<std::thread> threads;
+	unsigned n = std::thread::hardware_concurrency();
 	switch (argc)
 	{
 	case 2:
@@ -51,9 +55,26 @@ int main(int argc, char* argv[])
 			return EXIT_FAILURE;
 		}
 
-		for (const auto &shape : world.shapes) {
-			shape->build(shape_lib.lib[shape->type]);
+		shape_count = world.shapes.size();
+		for (size_t idx = 0; idx < shape_count; ++idx)
+		{
+			ObjectType type = world.shapes[idx]->type;
+			// world.shapes[idx]->build(shape_lib.lib[type]);
+			threads.emplace_back(
+				[&, idx, type](){
+					world.shapes[idx]->build(shape_lib.lib[type]);
+				}
+			);
+
+			// Если потоков слишком много — join и очистка
+			if (threads.size() == n)
+			{
+				for (auto& t : threads) t.join();
+				threads.clear();
+			}
 		}
+		for (auto& t : threads) t.join();
+
 		Logger::log(INFO, "Create WORLD - end");
 		break;
 	default:
