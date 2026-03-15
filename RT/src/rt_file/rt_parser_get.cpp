@@ -1,13 +1,30 @@
 #include "rt_parser.hpp"
 
-
 // возвращает указатель на первый непроcчитанный символ или nullptr при ошибке
-static const char* parseFloatPtr(const char* ptr, const char* end, float &out) {
+// Use std::from_chars(float) when available (GCC 11+), otherwise fallback to strtof.
+#if defined(__GNUC__) && (__GNUC__ >= 11)
+static const char* parseFloatPtr(const char* ptr, const char* end, float& out) {
     auto r = std::from_chars(ptr, end, out);
-    if (r.ec != std::errc() || r.ptr == ptr) return nullptr;
-    if (std::isnan(out) || std::isinf(out)) return nullptr;
+
+    if (r.ec != std::errc() || r.ptr == ptr)
+        return nullptr;
+
+    if (!std::isfinite(out))
+        return nullptr;
+
     return r.ptr;
 }
+#else
+static const char* parseFloatPtr(const char* ptr, const char* end, float &out) {
+    size_t len = static_cast<size_t>(end - ptr);
+    std::string s(ptr, len);
+    char *endptr = nullptr;
+    errno = 0;
+    out = std::strtof(s.c_str(), &endptr);
+    if (endptr == s.c_str() || errno == ERANGE) return nullptr;
+    return ptr + (endptr - s.c_str());
+}
+#endif
 
 bool getFloat(const std::string &token, float &out) {
     const char* begin = token.data();
