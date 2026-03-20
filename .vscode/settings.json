@@ -7,9 +7,9 @@
 	"editor.tabSize": 4,
 	"workbench.editor.languageDetection": false,
 	"C_Cpp.default.includePath": [
-		"${workspaceRoot}/RT/include",
-		"${workspaceRoot}/RT/external/SDL/include",
-		"${workspaceRoot}/RT/external/SDL_ttf/include",
-		"${workspaceRoot}/RT/external/SDL_image/include"
+		"${workspaceRoot}/include",
+		"${workspaceRoot}/external/SDL/include",
+		"${workspaceRoot}/external/SDL_ttf/include",
+		"${workspaceRoot}/external/SDL_image/include"
 	]
 }
