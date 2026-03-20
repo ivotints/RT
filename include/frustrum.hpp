@@ -125,12 +125,12 @@ struct Frustum {
 										<< basis.forward.z << ""<< std::endl;
 		*/
 
-		for (auto& plane : planes) {
-			float d = plane.distance(inside);
-			if (d <= 0)
-				std::cout << REDB << "Wrong frustrum! - " << d << RESET << std::endl;
-			// assert(d > 0); // ВСЕ должны быть > 0
-		}
+		// for (auto& plane : planes) {
+		// 	float d = plane.distance(inside);
+		// 	if (d <= 0)
+		// 		std::cout << REDB << "Wrong frustrum! - " << d << RESET << std::endl;
+		// 	// assert(d > 0); // ВСЕ должны быть > 0
+		// }
 	}
 
 	// -----------------------------

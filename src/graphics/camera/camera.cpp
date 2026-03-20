@@ -1,4 +1,5 @@
 #include <cmath>
+#include "logger.hpp"
 #include "camera.hpp"
 #include "ray.hpp"
 
@@ -37,7 +38,7 @@ void Camera::setFovY(float new_fovY) {
 		this->fovY = new_fovY;
 	tanf_ = tanf(this->fovY * .5f);
 	this->setProjectionMatrix();
-	std::cout << "set fovY (rad): " << this->fovY << std::endl;
+	Logger::log(DEBUG, "set fovY (rad): ", this->fovY);
 }
 
 // float Camera::getFovY() {
