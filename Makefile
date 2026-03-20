@@ -8,36 +8,18 @@ RESET  := \033[0m
 # ===== Default target =====
 .DEFAULT_GOAL := all
 
-# For now, I’ve decided to give up on using CUDA — the graphics card is old :(
-# ===== Detect CUDA =====
-# ifeq ($(shell which nvcc 2>/dev/null),)
-# 	HAVE_CUDA := 0
-# else
-# 	HAVE_CUDA := 1
-# endif
-HAVE_CUDA := 0
-
 # ===== Main file =====
 MAIN_FILE := rt.cpp
 
 # ===== Kernel =====
 KERNEL_DIR := kernel
 KERNEL_CPP := kernel.cpp
-KERNEL_CU  := kernel_GPU.cu
-ifeq ($(HAVE_CUDA),1)
-	KERNEL_SRC := $(addprefix $(KERNEL_DIR)/, $(KERNEL_CU))
-else
-	KERNEL_SRC := $(addprefix $(KERNEL_DIR)/, $(KERNEL_CPP))
-endif
+KERNEL_SRC := $(addprefix $(KERNEL_DIR)/, $(KERNEL_CPP))
 
 # ===== Info =====
 INFO_DIR := info
 INFO_CPP := info.cpp
-INFO_CU  := info_GPU.cu
 INFO_SRC := $(addprefix $(INFO_DIR)/, $(INFO_CPP))
-ifeq ($(HAVE_CUDA),1)
-	INFO_SRC += $(addprefix $(INFO_DIR)/, $(INFO_CU))
-endif
 
 # ===== Key & Mouse =====
 KEY_MOUSE_DIR := key_mouse
@@ -51,11 +33,7 @@ UTILS_DIR := utils
 UTILS_CPP :=	string.cpp \
 				stringstream.cpp \
 				coords.cpp
-UTILS_CU :=		transfor_GPU.cu
 UTILS_SRC := $(addprefix $(UTILS_DIR)/, $(UTILS_CPP))
-ifeq ($(HAVE_CUDA),1)
-	UTILS_SRC += $(addprefix $(SHAPE_DIR)/, $(UTILS_CU))
-endif
 
 # ===== Flags =====
 FLAGS_DIR := flags
@@ -187,13 +165,11 @@ SRCS := $(addprefix $(SRC_DIR)/, $(SRC))
 
 # ===== Split by type =====
 CPP_SRCS := $(filter %.cpp, $(SRCS))
-CU_SRCS  := $(filter %.cu, $(SRCS))
 
 # ===== Object files =====
 OBJ_DIR := ./build
 CPP_OBJS := $(patsubst $(SRC_DIR)/%.cpp, $(OBJ_DIR)/%.o, $(CPP_SRCS))
-CU_OBJS  := $(patsubst $(SRC_DIR)/%.cu,  $(OBJ_DIR)/%.o, $(CU_SRCS))
-OBJS := $(CPP_OBJS) $(CU_OBJS)
+OBJS := $(CPP_OBJS)
 
 # ===== Dependencies =====
 DEPENDS := $(OBJS:.o=.d)
@@ -227,13 +203,8 @@ SDL_TTF_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_TTF_NAME)
 
 # ===== Libraries =====
 LIB_DIRS := $(LOCAL_LIB_DIR)
-ifeq ($(HAVE_CUDA),1)
-	LIBS := -Xlinker -l:$(SDL_NAME) -Xlinker -l:$(SDL_IMAGE_NAME) -Xlinker -l:$(SDL_TTF_NAME) -Xlinker -lfreetype -Xlinker -lm -Xlinker -ldl -Xlinker -lglfw
-#	-Xlinker -lharfbuzz
-else
-	LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw
+LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw
 #	-lharfbuzz
-endif
 
 # ===== Include paths =====
 INCLUDE_DIR :=	./include \
@@ -242,7 +213,6 @@ INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL_INCLUDE) $(SDL_TTF_INCLUDE) $(SDL_IMAGE_INC
 
 # ===== Compilers =====
 CXX := g++ -std=c++17
-NVCC := nvcc
 
 # ===== Flags =====
 LOGLEVEL := -DLOG_LEVEL=1
@@ -250,25 +220,13 @@ LOGLEVEL := -DLOG_LEVEL=1
 # SIMD := -O2 -march=native
 SIMD := -O0 -msse4.1
 CXX_DEBUGINFO := -g
-NVCC_DEBUGINFO := $(if $(CXX_DEBUGINFO), -g -G)
 CXXFLAGS := $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
-NVCCFLAGS := -O0 -MMD -MP -rdc=true $(LOGLEVEL)
-ifeq ($(HAVE_CUDA),1)
-	CUDACC := -DCUDACC
-else
-	CUDACC :=
-endif
 
 # ===== Target =====
 NAME := rt
 
 # ===== Linker =====
-ifeq ($(HAVE_CUDA),1)
-	LINK := $(NVCC) $(NVCC_DEBUGINFO) $(NVCCFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS)
-# 	 -lcudart
-else
-	LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS)
-endif
+LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS)
 
 # Main target
 # `all` no longer forces SDL libraries to be rebuilt.  The
@@ -306,7 +264,7 @@ $(SDL_TTF_LOCAL_LIB):
 # Link program
 # the binary depends on the object files *and* the SDL libraries.
 # if the libraries are already present they won't be rebuilt.
-$(NAME): $(OBJS) $(SDL_LOCAL_LIB) $(SDL_TTF_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB)
+$(NAME): $(SDL_LOCAL_LIB) $(SDL_TTF_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB) $(OBJS)
 	@changed_objs="$(filter-out $(NAME),$?)"; \
 	if [ -n "$$changed_objs" ]; then \
 		echo "$(YELLOW)🔄 Relinking because these objects changed:$(RESET)"; \
@@ -320,13 +278,7 @@ $(NAME): $(OBJS) $(SDL_LOCAL_LIB) $(SDL_TTF_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB)
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	@mkdir -p $(dir $@)
 	@echo "$(CYAN)[C++] Compiling: $(RESET)$<"
-	$(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(INCLUDE_DIRS:%=-I%) $(CUDACC) -c $< -o $@
-
-# Compile CUDA
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cu
-	@mkdir -p $(dir $@)
-	@echo "$(CYAN)[CUDA] Compiling: $(RESET)$<"
-	$(NVCC) $(NVCC_DEBUGINFO) $(NVCCFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
+	$(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(INCLUDE_DIRS:%=-I%) -c $< -o $@
 
 -include $(DEPENDS)
 
