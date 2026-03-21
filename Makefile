@@ -99,7 +99,8 @@ SHAPE_CPP :=	shape.cpp \
 				shape_lib.cpp \
 				plane.cpp \
 				sphere.cpp \
-				cylinder.cpp
+				cylinder.cpp \
+				mesh.cpp
 SHAPE_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
 
 ## ===== BVH =====

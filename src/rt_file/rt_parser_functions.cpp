@@ -3,6 +3,7 @@
 #include "sphere.hpp"
 #include "cylinder.hpp"
 #include "parallel_light.hpp"
+#include "mesh.hpp"
 
 bool createCamera(std::vector<std::string> line, World& world) {
 	Logger::log(DEBUG, "Create camera");
@@ -264,5 +265,56 @@ bool createParallelLight(std::vector<std::string> line, World& world) {
 
     world.lights.push_back(light);
     Logger::log(DEBUG, "Create parallel light - OK");
+    return true;
+}
+
+// obj coord norm size path
+bool createObjMesh(std::vector<std::string> line, World& world) {
+    Logger::log(DEBUG, "Create obj mesh");
+    Mesh* mesh = new Mesh(world.objectCounters[SHAPES]);
+    
+    // Check that it has 4 arguments + identifier
+    if (line.size() != 5) {
+        Logger::log(LogLevel::ERROR, "Obj Mesh: Wrong number of arguments");
+        delete mesh;
+        return false;
+    }
+
+    if (!get3Floats(line[1], mesh->basis.coord)) {
+        Logger::log(LogLevel::ERROR, "Obj Mesh: invalid coordinates");
+        delete mesh;
+        return false;
+    }
+
+    glsl::vec3 norm;
+    if (!get3Floats(line[2], norm)) {
+        Logger::log(LogLevel::ERROR, "Obj Mesh: invalid normal");
+        delete mesh;
+        return false;
+    }
+    
+    float size;
+    if (!getFloat(line[3], size)) {
+        Logger::log(LogLevel::ERROR, "Obj Mesh: invalid size");
+        delete mesh;
+        return false;
+    }
+
+    mesh->filepath = line[4];
+    
+    if (!mesh->loadObj()) {
+        delete mesh;
+        return false;
+    }
+
+    mesh->basis.CreateFromUp(glsl::vec4(norm, 0.f));
+    mesh->basis.i = mesh->basis.i * size;
+    mesh->basis.j = mesh->basis.j * size;
+    mesh->basis.k = mesh->basis.k * size;
+
+    mesh->transform();
+
+    world.shapes.push_back(mesh);
+    Logger::log(DEBUG, "Create obj mesh - OK");
     return true;
 }
