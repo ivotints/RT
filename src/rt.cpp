@@ -20,12 +20,6 @@ int AppWindow::height = HEIGHT;
 
 int main(int argc, char* argv[])
 {
-	#ifdef CUDACC
-		printCUDAInfo();
-	#else
-		Logger::log(INFO, "🚧\tNo CUDA support");
-	#endif
-
 	printSIMDInfo();
 
 	World world;
