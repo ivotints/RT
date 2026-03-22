@@ -21,6 +21,7 @@ bool createPlane(std::vector<std::string> line, World& world);
 bool createSphereShape(std::vector<std::string> line, World& world);
 bool createCylinderShape(std::vector<std::string> line, World& world);
 bool createParallelLight(std::vector<std::string> line, World& world);
+bool createObjMesh(std::vector<std::string> line, World& world);
 
 bool getFloat(const std::string &token, float &out);
 bool get3Floats(const std::string &token, glsl::vec3 &out);

@@ -7,7 +7,14 @@ Camera::Camera(size_t& id_) : Object(id_)
 {
 	++id_;
 	type = ObjectType::CAMERA;
+	fovY = 0.f;
 	aspect = 0.f;
+	near = 0.f;
+	far = 0.f;
+	tanf_ = 0.f;
+	view_matrix = glsl::mat4(1.f);
+	projection_matrix = glsl::mat4(1.f);
+	view_projection_matrix = glsl::mat4(1.f);
 }
 
 Camera::~Camera()
