@@ -12,7 +12,7 @@
 			// "args": ["${workspaceRoot}/files.rt/room.rt"],
 			"args": ["./files.rt/sp.rt"],
 			// "args": [],
-			"stopAtEntry": true,
+			"stopAtEntry": false,
 			"cwd": "${workspaceRoot}/",
 			"environment": [],
 			"externalConsole": false,
