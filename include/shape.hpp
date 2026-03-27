@@ -47,4 +47,12 @@ public:
 	// void drawNormalss(SDL_Surface*);
 	// void updateAABB();
 	// void drawAABB(SDL_Surface*);
+
+	inline float diagonalLength2(const glsl::vec4& a, const glsl::vec4& b)
+	{
+		glsl::vec3 d = glsl::vec3(a) - glsl::vec3(b);
+		return dot(d, d);
+	}
+
+	void triangulateSmart();
 };

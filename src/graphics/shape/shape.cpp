@@ -291,3 +291,31 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	return true;
 //*/
 }
+
+void Shape::triangulateSmart()
+{
+	mesh.reserve(mesh.size() + mesh4.size() * 2);
+
+	for (const auto& q : mesh4)
+	{
+		const auto& v0 = vertices[q.x];
+		const auto& v1 = vertices[q.y];
+		const auto& v2 = vertices[q.z];
+		const auto& v3 = vertices[q.w];
+
+		float d_ac = diagonalLength2(v0, v2);
+		float d_bd = diagonalLength2(v1, v3);
+
+		if (d_ac < d_bd)
+		{
+			mesh.push_back({q.x, q.y, q.z});
+			mesh.push_back({q.x, q.z, q.w});
+		}
+		else
+		{
+			mesh.push_back({q.x, q.y, q.w});
+			mesh.push_back({q.y, q.z, q.w});
+		}
+	}
+	mesh4.clear();
+}
