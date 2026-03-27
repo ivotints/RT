@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <thread>
+#include "GLSL/glsl.hpp"
 #include "rt_renderer.hpp"
 #include "app_window.hpp"
 #include "camera.hpp"
@@ -158,6 +159,27 @@ bool RT_Renderer::renderMesh(Shape* shape, size_t start, size_t count) {
 	return true;
 }
 
+// ------------------ only for debug
+Color lambertAmbient(
+    const glsl::vec3& normal,
+    const glsl::vec3& lightDir,
+    const glsl::vec3& lightColor,
+    const glsl::vec3& albedo,
+    const glsl::vec3& ambient
+)
+{
+    float NdotL = std::max(0.0f, dot(normal, lightDir));
+    glsl::vec3 diffuse = albedo * lightColor * NdotL;
+    glsl::vec3 color = diffuse + ambient * albedo;
+
+	return Color{
+        (Uint8)(std::clamp(color.x, 0.0f, 1.0f) * 255.0f),
+        (Uint8)(std::clamp(color.y, 0.0f, 1.0f) * 255.0f),
+        (Uint8)(std::clamp(color.z, 0.0f, 1.0f) * 255.0f),
+		0xFF
+    };
+}
+// ------------------
 
 void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 {
@@ -175,6 +197,7 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 			hit.t = FLT_MAX;
 			hit.ishited = false;
 			Colorf color(0.f,0.f,0.f,0.f);
+			Color pixelColor(0.f,0.f,0.f,0.f);
 
 			appWin.p_world->bvh.intersectTLAS(ray, hit);
 			if (hit.ishited)
@@ -182,9 +205,11 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 				// Простая шейдинг функция (например Lambert)
 				// color = lambertShade(hit);
 				color = {1.f, 1.f, 1.f, 0.5f};
+				pixelColor = lambertAmbient(hit.normal, glsl::vec3(1.f, 1.f, 1.f), color, glsl::vec3(.6f, .6f, .6f), glsl::vec3(.2f, .2f, .2f));
+				
 			}
 
-			rtFrameBuffer.setPixel(x, y, color);
+			rtFrameBuffer.setPixel(x, y, pixelColor);
 		}
 	}
 	// Logger::log(INFO, "Stop thread", str);

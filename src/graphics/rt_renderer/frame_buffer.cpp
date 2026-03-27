@@ -65,3 +65,12 @@ void FrameBuffer::setPixel(int x, int y, Colorf& color)
 		bedufColor = 0xFFFFFFFF;
 	pixels[index] = bedufColor;
 }
+
+void FrameBuffer::setPixel(int x, int y, Color& color)
+{
+	if (x < 0 || x >= width || y < 0 || y >= height)
+		return;
+
+	int index = y * pitch + x;
+	pixels[index] = color.rgba.abgr;
+}

@@ -5,6 +5,7 @@
 #include "GLSL/glsl.hpp"
 #include "graphics.hpp"
 #include "flags.hpp"
+#include "color.hpp"
 
 #define FB_CHANGED 0x00000001
 
@@ -31,4 +32,5 @@ public:
 	void clear(Uint32 = FRAMEBUFFER_BACKGROUND_COLOR, float = FLT_MAX);
 	void setPixel(int, int, float, Uint32);
 	void setPixel(int, int, Colorf&);
+	void setPixel(int, int, Color&);
 };
