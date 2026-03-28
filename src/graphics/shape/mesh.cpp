@@ -45,9 +45,6 @@ bool Mesh::loadObj()
         }
         else if (prefix == "f")
         {
-            std::string vertex1, vertex2, vertex3;
-            iss >> vertex1 >> vertex2 >> vertex3;
-
             auto parseVertex = [&](const std::string& v) -> int {
                 std::istringstream viss(v);
                 std::string token;
@@ -55,11 +52,21 @@ bool Mesh::loadObj()
                 return std::stoi(token) - 1; // OBJ indices start at 1
             };
 
-            int v1 = parseVertex(vertex1);
-            int v2 = parseVertex(vertex2);
-            int v3 = parseVertex(vertex3);
+            // Read all vertex indices from the face
+            std::vector<int> faceIndices;
+            std::string vertexStr;
+            while (iss >> vertexStr) {
+                faceIndices.push_back(parseVertex(vertexStr));
+            }
 
-            this->mesh.push_back(VectorI3(v1, v2, v3));
+            // Triangulate using fan triangulation
+            // For a polygon with vertices v0, v1, v2, ..., vN
+            // Create triangles: (v0, v1, v2), (v0, v2, v3), ..., (v0, vN-1, vN)
+            if (faceIndices.size() >= 3) {
+                for (size_t i = 1; i + 1 < faceIndices.size(); ++i) {
+                    this->mesh.push_back(VectorI3(faceIndices[0], faceIndices[i], faceIndices[i + 1]));
+                }
+            }
         }
     }
 

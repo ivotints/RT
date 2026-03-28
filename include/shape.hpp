@@ -16,7 +16,6 @@ public:
 	std::vector<glsl::vec4> vertices;		// origin vertex data
 	std::vector<glsl::vec4> vertices_w;		// vertex data after rotation, translation, scaling
 	std::vector<VectorI3> mesh;				// indeces of verteces of a triangle
-	std::vector<VectorI4> mesh4;			// indeces of verteces of a quadrangle
 	std::vector<size_t> triIndices;			// Indeces of triangles for BLAS
 	BVHNode* blas = nullptr;				// Bottom Level Acceleration Structure (BVH)
 
