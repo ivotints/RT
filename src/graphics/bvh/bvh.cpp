@@ -177,11 +177,10 @@ bool BVH::intersectTLAS(const Ray& ray, Hit& hit) {
 
 bool BVH::intersectTLASNode(const BVHNode& node, const Ray& ray, Hit& hit)
 {
-	bool hitAnything = false;
-
 	// Проверяем пересечение с AABB узла
-	float tmin, tmax;
-	if (!node.aabb.intersect(ray, tmin, tmax))
+	// float tmin, tmax;
+	// if (!node.aabb.intersect(ray, tmin, tmax))
+	if (!node.aabb.intersect(ray))
 		return false;
 
 	// Logger::log(INFO, "Intersect TLAS box");
@@ -189,14 +188,16 @@ bool BVH::intersectTLASNode(const BVHNode& node, const Ray& ray, Hit& hit)
 	if (node.leaf)
 		return intersectBLAS(world->shapes[node.leaf->shapeIndex], ray, hit);
 
+	bool hitLeft = false;
+    bool hitRight = false;
 	// Рекурсивный обход детей
 	if (node.left)
-			hitAnything = intersectTLASNode(*node.left, ray, hit);
+			hitLeft = intersectTLASNode(*node.left, ray, hit);
 
 	if (node.right)
-			hitAnything = intersectTLASNode(*node.right, ray, hit);
+			hitRight = intersectTLASNode(*node.right, ray, hit);
 
-	return hitAnything;
+	return hitLeft || hitRight;
 }
 
 bool BVH::intersectBLAS(Shape* shape, const Ray& ray, Hit& hit) {
@@ -205,13 +206,13 @@ bool BVH::intersectBLAS(Shape* shape, const Ray& ray, Hit& hit) {
 }
 
 bool BVH::intersectBLASNode(Shape* shape, const BVHNode& node, const Ray& ray, Hit& hit) const {
-	bool hitAnything = false;
-
 	// Проверяем пересечение с AABB узла
-	float tmin, tmax;
-	if (!node.aabb.intersect(ray, tmin, tmax))
+	// float tmin, tmax;
+	// if (!node.aabb.intersect(ray, tmin, tmax))
+	if (!node.aabb.intersect(ray))
 		return false;
 
+	bool hitAnything = false;
 	// Logger::log(INFO, "Intersect BLAS box");
 	// Если это лист
 	if (node.leaf)
@@ -228,14 +229,16 @@ bool BVH::intersectBLASNode(Shape* shape, const BVHNode& node, const Ray& ray, H
 		return hitAnything;
 	}
 
+	bool hitLeft = false;
+    bool hitRight = false;
 	// Рекурсивный обход детей
 	if (node.left)
-			hitAnything = intersectBLASNode(shape, *node.left, ray, hit);
+			hitLeft = intersectBLASNode(shape, *node.left, ray, hit);
 
 	if (node.right)
-			hitAnything = intersectBLASNode(shape, *node.right, ray, hit);
+			hitRight = intersectBLASNode(shape, *node.right, ray, hit);
 
-	return hitAnything;
+	return hitLeft || hitRight;
 }
 
 // void BVH::refit() {

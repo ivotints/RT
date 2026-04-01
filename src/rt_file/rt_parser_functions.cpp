@@ -177,11 +177,6 @@ bool createPlane(std::vector<std::string> line, World& world) {
 	return true;
 }
 
-
-
-
-
-
 bool createSphereShape(std::vector<std::string> line, World& world) {
 	Logger::log(DEBUG, "Create sphere shape");
 	Sphere* sph = new Sphere(world.objectCounters[SHAPES]);

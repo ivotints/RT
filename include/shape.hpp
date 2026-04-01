@@ -16,14 +16,17 @@ public:
 	std::vector<glsl::vec4> vertices;		// origin vertex data
 	std::vector<glsl::vec4> vertices_w;		// vertex data after rotation, translation, scaling
 	std::vector<VectorI3> mesh;				// indeces of verteces of a triangle
+	std::vector<VectorI3> mesh_t;
+	std::vector<VectorI3> mesh_n;
 	std::vector<size_t> triIndices;			// Indeces of triangles for BLAS
 	BVHNode* blas = nullptr;				// Bottom Level Acceleration Structure (BVH)
 
 	std::vector<glsl::vec4> normals;
 	std::vector<glsl::vec4> normals_w;
+	std::vector<glsl::vec4> texture_coordinates;
+	
 	std::vector<glsl::vec3> tangents;
 	std::vector<glsl::vec3> bitangent;
-	std::vector<glsl::vec2> texCoords;
 
 	std::string material_name;
 	Material* material = nullptr;
@@ -52,6 +55,4 @@ public:
 		glsl::vec3 d = glsl::vec3(a) - glsl::vec3(b);
 		return dot(d, d);
 	}
-
-	void triangulateSmart();
 };

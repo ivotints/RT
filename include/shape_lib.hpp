@@ -6,16 +6,15 @@
 #include "vector_i.hpp"
 #include "shape.hpp"
 
-#define SHAPE_LIB_PATH "./shape_lib/"
-#define SHAPE_LIB_VERTICES_FILE_NAME "/vertices.bin"
-#define SHAPE_LIB_NORMALS_FILE_NAME "/normals.bin"
-#define SHAPE_LIB_MESH_FILE_NAME "/mesh.bin"
+#define SHAPE_LIB_PATH "./shape.lib/"
 
 struct shape_lib_element
 {
 	std::vector<glsl::vec4> vertices;
-	std::vector<VectorI3> mesh;
 	std::vector<glsl::vec4> normals;
+	std::vector<VectorI3> mesh;
+	std::vector<VectorI3> mesh_n;
+	std::vector<VectorI3> mesh_t;
 };
 
 class Shape_Lib
@@ -26,14 +25,11 @@ public:
 
 	std::map<ObjectType, shape_lib_element> lib;
 
-	bool save(Shape&);
+	static bool save(Shape&);
 	bool load(ObjectType);
 
-	bool save(const std::string&);
-	bool load(const std::string&);
-
 	template<typename T>
-	inline void saveVector(const std::vector<T>& v, const std::string& filename)
+	static inline void saveVector(const std::vector<T>& v, const std::string& filename)
 	{
 		std::ofstream out(filename.c_str(), std::ios::binary);
 

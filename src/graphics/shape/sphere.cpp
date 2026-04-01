@@ -86,6 +86,8 @@ bool Sphere::build(shape_lib_element& sle) {
 	vertices = sle.vertices;
 	normals = sle.normals;
 	mesh = sle.mesh;
+	mesh_n = sle.mesh_n;
+	mesh_t = sle.mesh_t;
 
 	basis.i = basis.i * radius;
 	basis.j = basis.j * radius;

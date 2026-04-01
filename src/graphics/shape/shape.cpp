@@ -257,9 +257,10 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	// -----------------------------
 	if (!normals.empty())
 	{
-		const glsl::vec3 n0 = glsl::vec3(normals[tri.x]);
-		const glsl::vec3 n1 = glsl::vec3(normals[tri.y]);
-		const glsl::vec3 n2 = glsl::vec3(normals[tri.z]);
+		const VectorI3& vn = mesh_n[triIndices[triIdx]];
+		const glsl::vec3 n0 = glsl::vec3(normals_w[vn.x]);
+		const glsl::vec3 n1 = glsl::vec3(normals_w[vn.y]);
+		const glsl::vec3 n2 = glsl::vec3(normals_w[vn.z]);
 
 		glsl::vec3 interpolatedNormal =
 			n0 * w + n1 * u + n2 * v;
@@ -290,32 +291,4 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	Logger::log(DEBUG, "Intersect triangle", hit.normal);
 	return true;
 //*/
-}
-
-void Shape::triangulateSmart()
-{
-	mesh.reserve(mesh.size() + mesh4.size() * 2);
-
-	for (const auto& q : mesh4)
-	{
-		const auto& v0 = vertices[q.x];
-		const auto& v1 = vertices[q.y];
-		const auto& v2 = vertices[q.z];
-		const auto& v3 = vertices[q.w];
-
-		float d_ac = diagonalLength2(v0, v2);
-		float d_bd = diagonalLength2(v1, v3);
-
-		if (d_ac < d_bd)
-		{
-			mesh.push_back({q.x, q.y, q.z});
-			mesh.push_back({q.x, q.z, q.w});
-		}
-		else
-		{
-			mesh.push_back({q.x, q.y, q.w});
-			mesh.push_back({q.y, q.z, q.w});
-		}
-	}
-	mesh4.clear();
 }

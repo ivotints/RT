@@ -197,8 +197,10 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 			hit.t = FLT_MAX;
 			hit.ishited = false;
 			Colorf color(0.f,0.f,0.f,0.f);
-			Color pixelColor(0.f,0.f,0.f,0.f);
+			Color pixelColor(0, 0, 0, 0);
 
+			if (x == 642 && y == 362)
+				Logger::log(INFO, "640 - 360");
 			appWin.p_world->bvh.intersectTLAS(ray, hit);
 			if (hit.ishited)
 			{
@@ -208,6 +210,9 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 				pixelColor = lambertAmbient(hit.normal, glsl::vec3(1.f, 1.f, 1.f), color, glsl::vec3(.6f, .6f, .6f), glsl::vec3(.2f, .2f, .2f));
 				
 			}
+			// if (x == 642 && y == 362) {
+			// 	pixelColor = Color(0, 0, 0xFF, 0xFF);
+			// }
 
 			rtFrameBuffer.setPixel(x, y, pixelColor);
 		}

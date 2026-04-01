@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
 		break;
 	}
 	
-	// world.shapes[0]->save();
+	// Shape_Lib::save(*world.shapes[0]);
 
 	// world.shapes[1]->vertices.clear();
 	// world.shapes[1]->vertices = world.shapes[1]->loadVector<glsl::vec4>("vertices.bin");

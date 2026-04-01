@@ -1,4 +1,5 @@
 rt
+
 lib
 
 .vscode-portable/**
@@ -55,3 +56,4 @@ build
 
 # debug information files
 *.dwo
+!shape.lib
