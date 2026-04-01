@@ -6,6 +6,9 @@ class Cylinder : public Shape
 {
 private:
 public:
+	float radius;
+	float height;
+
 	Cylinder(size_t&);
 	virtual ~Cylinder();
 

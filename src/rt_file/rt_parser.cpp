@@ -14,7 +14,7 @@ std::unordered_map<std::string, ParseFunction> createParserMapRT()
 
 	RTparseFunctions["pl"] = &createPlane;
 	RTparseFunctions["sp"] = &createSphereShape;
-	// RTparseFunctions["cy"] = &createCylinderShape;
+	RTparseFunctions["cy"] = &createCylinderShape;
 	RTparseFunctions["obj"] = &createObjMesh;
 
 	// parallel light – will parse the “PL” identifier

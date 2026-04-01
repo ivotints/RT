@@ -218,9 +218,59 @@ bool createSphereShape(std::vector<std::string> line, World& world) {
 }
 
 bool createCylinderShape(std::vector<std::string> line, World& world) {
-	Logger::log(DEBUG, "Create cylinder shape");
-	(void)line;
-	(void)world;
+	std::string shapename = "Cylinder";
+	Logger::log(DEBUG, "Create " + shapename + " shape");
+	Cylinder* shape = new Cylinder(world.objectCounters[SHAPES]);
+
+	// cy	coordinates	normal	diameter	height	color
+	// cy	10,0,5	0,0,0	2.8	20	140,140,140
+	if (line.size() != 6) {
+		Logger::log(LogLevel::ERROR, shapename + ": Wrong number of arguments");
+		delete shape;
+		return false;
+	}
+
+	// Get coordinates
+	if (!get3Floats(line[1], shape->basis.coord)) {
+		Logger::log(LogLevel::ERROR, shapename + ": invalid coordinates");
+		delete shape;
+		return false;
+	}
+
+	glsl::vec3 out_;
+	// Get normal
+	if (!get3Floats(line[2], out_)) {
+		Logger::log(LogLevel::ERROR, shapename + ": invalid coordinates");
+		delete shape;
+		return false;
+	}
+
+	// Get radius
+	float float_;
+	if (!getFloat(line[3], float_)) {
+		Logger::log(LogLevel::ERROR, shapename + ": invalid diameter");
+		delete shape;
+		return false;
+	}
+	shape->radius = float_ * 0.5f;
+
+	// Get height
+	if (!getFloat(line[4], float_)) {
+		Logger::log(LogLevel::ERROR, shapename + ": invalid diameter");
+		delete shape;
+		return false;
+	}
+	shape->height = float_;
+
+	// Get color
+	if (!get_Color(line[5], shape->color.rgba)) {
+		Logger::log(LogLevel::ERROR, shapename + ": invalid color");
+		delete shape;
+		return false;
+	}
+
+	world.shapes.push_back(shape);
+	Logger::log(DEBUG, "Create " +shapename + " shape - OK");
 	return true;
 }
 
