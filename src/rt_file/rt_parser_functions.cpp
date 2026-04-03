@@ -237,13 +237,14 @@ bool createCylinderShape(std::vector<std::string> line, World& world) {
 		return false;
 	}
 
-	glsl::vec3 out_;
+	glsl::vec3 vec3_;
 	// Get normal
-	if (!get3Floats(line[2], out_)) {
+	if (!get3Floats(line[2], vec3_)) {
 		Logger::log(LogLevel::ERROR, shapename + ": invalid coordinates");
 		delete shape;
 		return false;
 	}
+	shape->basis.CreateFromUp(vec3_);
 
 	// Get radius
 	float float_;
