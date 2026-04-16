@@ -1,81 +1,32 @@
-##### Identifiers for compatibility with miniRT files #####
+# New RT format demo scene
+# type    position    direction    scale    material
+# material can be RGB color
 
-# C		Camera
-# C		coordinates	normal	angle
-# C		-14,5,0		-1,0,0	70
+Camera   -14,5,0    -1,0,0    70
+Ambient  0.2        255,155,55
+Light    -10,7,0    0.3       255,255,255
 
-# A		Ambiance light
-# A		ratio	color
-# A		0.2		255,155,55
+# floor
+plane    0,0,0      0,1,0     -         104,104,104
 
-# L		Direct light
-# L		coordinates ratio	color
-# L		-10,7,0		0.3		255,255,255
+# spheres
+sphere   -1,1,0     -          0.6       125,25,25
+sphere   10,0,-5    -          2.1       140,140,140
+sphere   10,0,5     -          2.1       140,140,140
+sphere   -2,0,-5    -          2.1       140,140,140
+sphere   -2,0,5     -          2.1       140,140,140
+sphere   10,10,-5   -          2.1       140,140,140
+sphere   10,10,5    -          2.1       140,140,140
+sphere   -2,10,-5   -          2.1       140,140,140
+sphere   -2,10,5    -          2.1       140,140,140
 
-# pl	Plane
-# pl	point	normal	color
-# pl	0,10,0	0,0,0	128,0,0
+# pillars
+cylinder -2,0,-5    0,1,0      1.4,20    140,140,140
+cylinder 10,0,-5    0,1,0      1.4,20    140,140,140
+cylinder -2,0,5     0,1,0      1.4,20    140,140,140
+cylinder 10,0,5     0,1,0      1.4,20    140,140,140
 
-# sp	Sphere
-# sp	coordinates	diameter	color
-# sp	-1,1,0		1.2			125,25,25
-
-# cy	Cylinder
-# cy	coordinates normal	height	diameter	color
-# cy	-2,0,-5		0,0,0	2.8		20			140,140,140
-
-##### add identifiers for RT files #####
-
-# PL	Parallel light
-# PL	coordinates normal ratio diameter	color
-# PL	10,5,0		0,-1,0 0.6	 5.25		255,255,255
-
-# T		Texture
-# T		name	file_path
-# T		Wall	./textures/wall.bmp
-
-# MC	Material Constant
-# MC	name	albedo			emissive	metalness	roughness	opacity	ao	ior height
-# MC	Gold	1,0.8,0.1,1		0,0,0		1			0.2			1		1	1	0
-
-# MT	Material Texture
-# MT	name	albedoMap		emissiveMap			metalnessMap		roughnessMap		opacityMap			aoMap				iorMap				heightMap			normalMap
-# MT	Wall	earth/earth.bmp	earth/earth_e.bmp	earth/earth_m.bmp	earth/earth_r.bmp	earth/earth_o.bmp	earth/earth_ao.bmp	earth/earth_io.bmp	earth/earth_h.bmp	earth/earth_n.bmp
-
-# _pl_	Plane
-# _pl_	point	normal	material
-# _pl_	0,10,0	0,0,0	Wood
-
-# _sp_	Sphere
-# _sp_	coordinates normal		diameter	material
-# _sp_	-1,1,0		0.2,0.5,0	1.2			Gold
-
-# _cy_	Cylinder
-# _cy_	coordinates normal	height	diameter	material
-# _cy_	-2,0,-5		0,0,0	2.8		20			Wall
-
-C	-14,5,0 -1,0,0	70
-
-A	0.2 255,155,55
-L	-10,7,0	0.3	255,255,255
-# PL	10,5,0 0,-1,0 0.6 255,255,255
-
-sp	-1,1,0	1.2	125,25,25
-cy	-2,0,-5	0,0,0	2.8	20	140,140,140
-cy	10,0,-5	0,0,0	2.8	20	140,140,140
-cy	-2,0,5	0,0,0	2.8	20	140,140,140
-cy	10,0,5	0,0,0	2.8	20	140,140,140
-sp	10,0,-5	4.2	140,140,140
-sp	10,0,5	4.2	140,140,140
-sp	-2,0,-5	4.2	140,140,140
-sp	-2,0,5	4.2	140,140,140
-sp	10,10,-5	4.2	140,140,140
-sp	10,10,5	4.2	140,140,140
-sp	-2,10,-5	4.2	140,140,140
-sp	-2,10,5	4.2	140,140,140
-obj 	0,5,0 	0,1,0 1 	files.rt/star.obj
-obj 	0,10,0 	0,1,0 1 	files.rt/cube_quads.obj
-obj 	0,5,5 	0,1,0 1 	files.rt/cube_triangles.obj
-# pl	0,0,0	0,0,0	104,104,104
-# pl	16,0,0	0,0,0	0,0,0
-# pl	0,10,0	0,0,0	128,0,0
+# extra primitives from shape.lib
+cube     0,5,0      0,1,0      1,1,1     70,160,230
+cone     0,8,5      0,1,0      1,2       230,120,70
+torus    0,4,-6     0,1,0      1.2,1.2,1.2 200,200,80

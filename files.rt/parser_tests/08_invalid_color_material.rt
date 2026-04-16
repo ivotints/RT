@@ -1,0 +1,14 @@
+# Color/material failures
+
+Camera   -9,5,11    -0.5,-0.2,-1    70
+Ambient  0.2        255,255,255
+Light    -2,7,3     0.8             255,255,255
+
+# Invalid color: 300 out of range
+sphere   0,1,0      -               1.2       300,0,0
+
+# Unknown material name (placeholders are empty)
+cube     2,1,-2     0,1,0           1,1,1     glass
+
+# Valid color line
+cylinder -2,0,-2    0,1,0           0.6,2.4   120,200,255

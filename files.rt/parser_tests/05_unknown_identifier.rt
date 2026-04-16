@@ -1,0 +1,15 @@
+# Unknown identifiers should produce warnings and be skipped
+
+Camera   -8,4,10    -0.4,-0.2,-1    70
+Ambient  0.2        255,255,255
+Light    -3,6,1     0.7             255,255,255
+
+sphere   0,1,0      -               1.2       220,120,120
+
+# Unknown identifier examples
+triangle 0,0,0      -               1         255,0,0
+banana   0,0,0      -               1         255,255,0
+sphere_alt 1,1,1    -               1         100,100,255
+
+# Valid line after errors
+cube     2,1,-2     0,1,0           1,1,1     90,170,240

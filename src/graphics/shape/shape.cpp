@@ -106,8 +106,7 @@ Shape::~Shape()
 }
 
 void Shape::transform() {
-	if (this->type == ObjectType::PLANE ||
-		this->vertices.empty())
+	if (this->vertices.empty())
 		return;
 
 	glsl::mat4 m4;
