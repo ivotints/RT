@@ -131,7 +131,7 @@ int main(int argc, char* argv[])
 
 	const uint64_t freq = SDL_GetPerformanceFrequency();
 	uint64_t now, last = SDL_GetPerformanceCounter();
-	double accumulator = 0.0;
+	// double accumulator = 0.0;
 
 	while (AppWindow::running) {
 		while (SDL_PollEvent(&e)) {
@@ -166,7 +166,7 @@ int main(int argc, char* argv[])
 		now = SDL_GetPerformanceCounter();
 		appWin.dt = (double)(now - last) / (double)freq; // float в секундах
 		last = now;
-		accumulator += appWin.dt;
+		// accumulator += appWin.dt;
 
 		appWin.p_world->bvh.build(appWin.p_world->shapes, appWin.p_world->shapesIndices);
 		// while (accumulator >= appWin.fixedStep)
@@ -203,7 +203,7 @@ int main(int argc, char* argv[])
 					SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), default_location);
 				}
 			}
-			accumulator -= appWin.fixedStep;
+			// accumulator -= appWin.fixedStep;
 		}
 	}
 
