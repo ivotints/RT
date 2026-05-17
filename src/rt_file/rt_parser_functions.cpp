@@ -150,13 +150,18 @@ bool applyMaterialOrColor(Shape& shape, const std::string& token, World& world)
 
 void ensureMaterialPlaceholders(World& world)
 {
-	// Add known material names here later, for example: "glass", "metal", "wood".
-	static const std::array<const char*, 0> kPlaceholderMaterials = {};
-
-	for (const char* name : kPlaceholderMaterials)
+	if (world.materials.find("glass") == world.materials.end())
 	{
-		if (world.materials.find(name) == world.materials.end())
-			world.materials[name] = nullptr;
+		Material* glass = new Material();
+		glass->albedo = Colorf(0.98f, 0.99f, 1.0f, 1.0f);
+		glass->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
+		glass->metalness = 0.0f;
+		glass->roughness = 0.0f;
+		glass->opacity = 0.05f;
+		glass->ao = 1.0f;
+		glass->ior = 1.5f;
+		glass->height = 0.0f;
+		world.materials["glass"] = glass;
 	}
 }
 

@@ -7,7 +7,7 @@
 #include "material.hpp"
 #include "color.hpp"
 
-#define STEP 5.f
+#define STEP 0.2f // size of step in wasd
 
 // 2° in RAD
 #define ANGLE_STEP 0.03490658503988659f
