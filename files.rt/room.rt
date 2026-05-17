@@ -1,5 +1,5 @@
 # Camera 1: Original main room view
-Camera     0,5,-6     0,0,1     75
+Camera     0,5,0     0,0,1     75
 
 # Camera 2: Close-up focusing on the glass orb with the Christmas tree in the background
 # Camera     -0.5,3.5,11     -0.2,0,0.8     75
@@ -73,7 +73,7 @@ sphere     0,3.6,12       -       0.4         glass
 # ==========================================
 # Mirror on Wall
 # ==========================================
-cube       9.5,2,10       0,0,1    0.1,2,2.5   mirror
+cube       0,9,19       0,0.6,-0.3    8,0.1,2.5   mirror
 
 # ==========================================
 # Architectural Additions
