@@ -163,6 +163,20 @@ void ensureMaterialPlaceholders(World& world)
 		glass->height = 0.0f;
 		world.materials["glass"] = glass;
 	}
+
+	if (world.materials.find("mirror") == world.materials.end())
+	{
+		Material* mirror = new Material();
+		mirror->albedo = Colorf(0.95f, 0.95f, 0.95f, 1.0f);
+		mirror->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
+		mirror->metalness = 0.99f;
+		mirror->roughness = 0.0f;
+		mirror->opacity = 1.0f;
+		mirror->ao = 1.0f;
+		mirror->ior = 1.0f;
+		mirror->height = 0.0f;
+		world.materials["mirror"] = mirror;
+	}
 }
 
 bool createCamera(const Args& line, World& world)

@@ -328,6 +328,25 @@ glsl::vec3 traceColor(AppWindow& appWin, const Ray& ray, int depth)
 			+ refractionColor * (1.0f - fresnel) * transmission * albedo;
 	}
 
+	// Metallic / mirror reflection support
+	if (material->metalness > 0.001f)
+	{
+		const glsl::vec3 surfaceColor = shadeLocalLighting(appWin, hit, hitPos, normal);
+		const glsl::vec3 albedo = getAlbedo(hit.shape);
+
+		const glsl::vec3 reflectionDir = glsl::normalize(glsl::vec3(reflect(ray.direction, glsl::vec4(normal, 0.0f))));
+		const Ray reflectionRay(
+			glsl::vec4(hitPos + normal * kShadowBias, 1.0f),
+			glsl::vec4(reflectionDir, 0.0f),
+			kShadowBias
+		);
+
+		const glsl::vec3 reflectionColor = traceColor(appWin, reflectionRay, depth - 1);
+
+		// Mix local shading with reflection based on metalness. Metals tint reflections by albedo.
+		return surfaceColor * (1.0f - material->metalness) + reflectionColor * material->metalness * albedo;
+	}
+
 	return shadeLocalLighting(appWin, hit, hitPos, normal);
 }
 
