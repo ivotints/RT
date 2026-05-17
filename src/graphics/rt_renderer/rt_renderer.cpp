@@ -159,27 +159,40 @@ bool RT_Renderer::renderMesh(Shape* shape, size_t start, size_t count) {
 	return true;
 }
 
-// ------------------ only for debug
-Color lambertAmbient(
-    const glsl::vec3& normal,
-    const glsl::vec3& lightDir,
-    const glsl::vec3& lightColor,
-    const glsl::vec3& albedo,
-    const glsl::vec3& ambient
-)
-{
-    float NdotL = std::max(0.0f, dot(normal, lightDir));
-    glsl::vec3 diffuse = albedo * lightColor * NdotL;
-    glsl::vec3 color = diffuse + ambient * albedo;
+namespace {
 
-	return Color{
-        (Uint8)(std::clamp(color.x, 0.0f, 1.0f) * 255.0f),
-        (Uint8)(std::clamp(color.y, 0.0f, 1.0f) * 255.0f),
-        (Uint8)(std::clamp(color.z, 0.0f, 1.0f) * 255.0f),
-		0xFF
-    };
+constexpr float kShadowBias = 0.001f;
+
+glsl::vec3 colorToVec3(const Color& color) {
+	return glsl::vec3(
+		color.rgba.r / 255.0f,
+		color.rgba.g / 255.0f,
+		color.rgba.b / 255.0f
+	);
 }
-// ------------------
+
+Color vec3ToColor(const glsl::vec3& color) {
+	return Color(
+		static_cast<Uint8>(std::clamp(color.x, 0.0f, 1.0f) * 255.0f),
+		static_cast<Uint8>(std::clamp(color.y, 0.0f, 1.0f) * 255.0f),
+		static_cast<Uint8>(std::clamp(color.z, 0.0f, 1.0f) * 255.0f),
+		0xFF
+	);
+}
+
+glsl::vec3 getAlbedo(const Shape* shape) {
+	if (shape && shape->material)
+		return glsl::vec3(shape->material->albedo);
+	return colorToVec3(shape->color);
+}
+
+glsl::vec3 getEmissive(const Shape* shape) {
+	if (shape && shape->material)
+		return glsl::vec3(shape->material->emissive);
+	return glsl::vec3(0.0f);
+}
+
+} // namespace
 
 void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 {
@@ -196,7 +209,6 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 			Hit hit;
 			hit.t = FLT_MAX;
 			hit.ishited = false;
-			Colorf color(0.f,0.f,0.f,0.f);
 			Color pixelColor(0, 0, 0, 0);
 
 			if (x == 642 && y == 362)
@@ -204,11 +216,74 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 			appWin.p_world->bvh.intersectTLAS(ray, hit);
 			if (hit.ishited)
 			{
-				// Простая шейдинг функция (например Lambert)
-				// color = lambertShade(hit);
-				color = {1.f, 1.f, 1.f, 0.5f};
-				pixelColor = lambertAmbient(hit.normal, glsl::vec3(1.f, 1.f, 1.f), color, glsl::vec3(.6f, .6f, .6f), glsl::vec3(.2f, .2f, .2f));
-				
+				// Direct lighting with per-light shadow rays.
+				const glsl::vec3 hitPos = glsl::vec3(ray.origin) + glsl::vec3(ray.direction) * hit.t;
+				glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));
+				if (glsl::dot(normal, glsl::vec3(ray.direction)) > 0.0f)
+					normal = -normal;
+
+				const glsl::vec3 albedo = getAlbedo(hit.shape);
+				const glsl::vec3 emissive = getEmissive(hit.shape);
+				glsl::vec3 ambient(0.0f);
+				glsl::vec3 direct(0.0f);
+
+				for (Light* light : appWin.p_world->lights)
+				{
+					if (!light || light->ratio <= 0.0f)
+						continue;
+
+					const glsl::vec3 lightColor = colorToVec3(light->color) * light->ratio;
+
+					if (light->type == ObjectType::AMBIANCE)
+					{
+						ambient += lightColor;
+						continue;
+					}
+
+					glsl::vec3 lightDir(0.0f);
+					float maxDist = FLT_MAX;
+					float attenuation = 1.0f;
+
+					if (light->type == ObjectType::DIRECT)
+					{
+						const glsl::vec3 toLight = glsl::vec3(light->basis.coord) - hitPos;
+						const float dist = glsl::length(toLight);
+						if (dist <= kShadowBias)
+							continue;
+						lightDir = toLight / dist;
+						maxDist = dist;
+						attenuation = 1.0f / (1.0f + dist * dist);
+					}
+					else if (light->type == ObjectType::PARALLEL)
+					{
+						// Parallel light uses its "up" axis as the emission direction.
+						lightDir = -glsl::normalize(glsl::vec3(light->basis.j));
+					}
+					else
+					{
+						continue;
+					}
+
+					Ray shadowRay(
+						glsl::vec4(hitPos + normal * kShadowBias, 1.0f),
+						glsl::vec4(lightDir, 0.0f),
+						kShadowBias,
+						maxDist
+					);
+					Hit shadowHit;
+					shadowHit.t = maxDist;
+					shadowHit.ishited = false;
+					appWin.p_world->bvh.intersectTLAS(shadowRay, shadowHit);
+
+					if (shadowHit.ishited)
+						continue;
+
+					const float nDotL = std::max(0.0f, glsl::dot(normal, lightDir));
+					direct += albedo * lightColor * attenuation * nDotL;
+				}
+
+				const glsl::vec3 shaded = direct + albedo * ambient + emissive;
+				pixelColor = vec3ToColor(shaded);
 			}
 			// if (x == 642 && y == 362) {
 			// 	pixelColor = Color(0, 0, 0xFF, 0xFF);
