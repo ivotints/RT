@@ -177,6 +177,34 @@ void ensureMaterialPlaceholders(World& world)
 		mirror->height = 0.0f;
 		world.materials["mirror"] = mirror;
 	}
+
+	if (world.materials.find("gold") == world.materials.end())
+	{
+		Material* gold = new Material();
+		gold->albedo = Colorf(1.0f, 0.766f, 0.336f, 1.0f);
+		gold->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
+		gold->metalness = 1.0f;
+		gold->roughness = 0.2f;
+		gold->opacity = 1.0f;
+		gold->ao = 1.0f;
+		gold->ior = 1.0f;
+		gold->height = 0.0f;
+		world.materials["gold"] = gold;
+	}
+
+	if (world.materials.find("silver") == world.materials.end())
+	{
+		Material* silver = new Material();
+		silver->albedo = Colorf(0.972f, 0.960f, 0.915f, 1.0f);
+		silver->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
+		silver->metalness = 1.0f;
+		silver->roughness = 0.12f;
+		silver->opacity = 1.0f;
+		silver->ao = 1.0f;
+		silver->ior = 1.0f;
+		silver->height = 0.0f;
+		world.materials["silver"] = silver;
+	}
 }
 
 bool createCamera(const Args& line, World& world)
