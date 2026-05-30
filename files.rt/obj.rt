@@ -75,3 +75,6 @@ C	0,0,0	0,0,-1	50
 # obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
 # obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/torus_32.obj
 # obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
+
+# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender.large/cylinder.obj
+obj	0,0,-150	0,1,0	50	./files.obj/lib/blender.large/sphere.obj
