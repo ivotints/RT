@@ -77,6 +77,9 @@ BVHNode* buildBVH(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndice
 // }
 
 void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
+	if (!p_shape || !p_node || !appWin)
+		return;
+
 	FrustumResult result = appWin->getActiveCamera()->frustum.intersects(p_node->aabb);
 
 	switch (result)
@@ -119,6 +122,9 @@ void traverseBLAS(Shape* p_shape, const BVHNode* p_node, AppWindow* appWin) {
 }
 
 void traverseTLAS(const BVHNode* p_node, AppWindow* appWin) {
+	if (!p_node || !appWin || !appWin->p_world)
+		return;
+
 	// // disable BVH for debug (BEGIN)
 	// if (p_node->leaf)
 	// 	appWin->p_rt_renderer->renderMesh(
@@ -172,6 +178,9 @@ void BVH::build(std::vector<Shape*>& shapes, std::vector<size_t>& shapesIndices)
 }
 
 bool BVH::intersectTLAS(const Ray& ray, Hit& hit) {
+	if (!tlas)
+		return false;
+
 	return intersectTLASNode(*tlas, ray, hit);
 }
 

@@ -13,6 +13,7 @@ Cylinder::~Cylinder()
 bool Cylinder::build(shape_lib_element& sle) {
 	vertices = sle.vertices;
 	normals = sle.normals;
+	texture = sle.texture;
 	mesh = sle.mesh;
 	mesh_n = sle.mesh_n;
 	mesh_t = sle.mesh_t;

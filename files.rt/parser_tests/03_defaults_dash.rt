@@ -1,0 +1,10 @@
+# Check defaults: direction '-' and scale '-'
+
+Camera   -12,6,10   -0.5,-0.2,-1    70
+Ambient  0.25       230,230,230
+Light    2,7,4      0.7             255,255,255
+
+# direction defaults to 0,0,1, scale defaults to 1,1,1, material '-' defaults to white
+sphere   0,1,0      -               -         -
+cube     2,1,-2     -               -         80,180,240
+plane    0,0,0      0,1,0           -         -

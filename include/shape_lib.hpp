@@ -12,6 +12,7 @@ struct shape_lib_element
 {
 	std::vector<glsl::vec4> vertices;
 	std::vector<glsl::vec4> normals;
+	std::vector<glsl::vec4> texture;
 	std::vector<VectorI3> mesh;
 	std::vector<VectorI3> mesh_n;
 	std::vector<VectorI3> mesh_t;

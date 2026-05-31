@@ -1,101 +1,174 @@
 #include "rt_parser.hpp"
 
-using Args = std::vector<std::string>;
+#include <cctype>
+#include <fstream>
+#include <sstream>
+#include <unordered_map>
+
 using ParseFunction = std::function<bool(const Args &, World &)>;
-std::unordered_map<std::string, ParseFunction> createParserMapRT()
+
+namespace {
+
+struct TokenizedLine
 {
+	size_t lineNumber;
+	Args tokens;
+};
 
-	std::unordered_map<std::string, ParseFunction> RTparseFunctions;
-
-	// old rt file
-	RTparseFunctions["C"] = &createCamera;
-	RTparseFunctions["A"] = &createAmbianceLight;
-	RTparseFunctions["L"] = &createDirectLight;
-
-	RTparseFunctions["pl"] = &createPlane;
-	RTparseFunctions["sp"] = &createSphereShape;
-	RTparseFunctions["cy"] = &createCylinderShape;
-	RTparseFunctions["obj"] = &createObjMesh;
-
-	// parallel light – will parse the “PL” identifier
-	RTparseFunctions["PL"] = &createParallelLight;
-
-	// // new rt file
-	// RTparseFunctions["_co_"] = &createConeShape;
-	// RTparseFunctions["_cu_"] = &createCubeShape;
-	// RTparseFunctions["_py_"] = &createPyramidShape;
-	// RTparseFunctions["_hs_"] = &createHalfSphereShape;
-
-	return RTparseFunctions;
+std::string toLowerCopy(std::string value)
+{
+	for (char& c : value)
+		c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+	return value;
 }
 
-// Read file, return vector of vector of strings. Comments removed, blanks removed.
-std::vector<std::vector<std::string>> readFile(const char *path)
+std::vector<TokenizedLine> readTokenizedLines(const char *path)
 {
 	std::ifstream file(path);
 
 	if (!file)
 	{
 		Logger::log(LogLevel::ERROR, "cannot open RT file", path);
-		return {}; // signal failure by empty result
+		return {};
 	}
 
-	std::vector<std::vector<std::string>> result;
+	std::vector<TokenizedLine> result;
 	std::string line;
+	size_t lineNumber = 0;
 
-	// read line by line
 	while (std::getline(file, line))
 	{
-		// remove comment
-		if (auto pos = line.find('#'); pos != std::string::npos)
+		++lineNumber;
+
+		if (const auto pos = line.find('#'); pos != std::string::npos)
 			line.erase(pos);
 
-		// split by space, skip empty tokens
-		std::vector<std::string> tokens;
+		Args tokens;
 		std::istringstream iss(line);
 		std::string token;
-		while (iss >> token) // '>>' skips whitespace automatically
+		while (iss >> token)
 			tokens.push_back(token);
 
-		if (!tokens.empty()) // skip blank lines
-			result.push_back(tokens);
+		if (!tokens.empty())
+			result.push_back({lineNumber, tokens});
 	}
 
 	if (result.empty())
-	{
 		Logger::log(LogLevel::ERROR, "File contains no data", path);
-		return {};
-	}
 
 	return result;
 }
 
-// Read and store data from scene file
+struct ParserMaps
+{
+	std::unordered_map<std::string, ParseFunction> exact;
+	std::unordered_map<std::string, ParseFunction> lowercase;
+};
+
+ParserMaps createParserMapRT()
+{
+	ParserMaps maps;
+
+	// exact legacy ids
+	maps.exact["C"] = &createCamera;
+	maps.exact["A"] = &createAmbianceLight;
+	maps.exact["L"] = &createDirectLight;
+	maps.exact["PL"] = &createParallelLight;
+	maps.exact["obj"] = &createObjMesh;
+
+	// case-insensitive names
+	maps.lowercase["camera"] = &createCamera;
+	maps.lowercase["ambient"] = &createAmbianceLight;
+	maps.lowercase["light"] = &createDirectLight;
+	maps.lowercase["c"] = &createCamera;
+	maps.lowercase["a"] = &createAmbianceLight;
+	maps.lowercase["l"] = &createDirectLight;
+
+	// universal object declaration
+	maps.lowercase["plane"] = &createObject;
+	maps.lowercase["pl"] = &createObject;
+	maps.lowercase["sphere"] = &createObject;
+	maps.lowercase["sp"] = &createObject;
+	maps.lowercase["cylinder"] = &createObject;
+	maps.lowercase["cy"] = &createObject;
+	maps.lowercase["cone"] = &createObject;
+	maps.lowercase["co"] = &createObject;
+	maps.lowercase["cube"] = &createObject;
+	maps.lowercase["cu"] = &createObject;
+	maps.lowercase["pyramid"] = &createObject;
+	maps.lowercase["py"] = &createObject;
+	maps.lowercase["icosphere"] = &createObject;
+	maps.lowercase["is"] = &createObject;
+	maps.lowercase["cone_trunc"] = &createObject;
+	maps.lowercase["ct"] = &createObject;
+	maps.lowercase["pyramid_trunc"] = &createObject;
+	maps.lowercase["pt"] = &createObject;
+	maps.lowercase["torus"] = &createObject;
+	maps.lowercase["to"] = &createObject;
+	maps.lowercase["sphere_alt"] = &createObject;
+	maps.lowercase["sa"] = &createObject;
+
+	return maps;
+}
+
+} // namespace
+
 bool parseRT(const char *path, World &world)
 {
-	auto lines = readFile(path);
+	ensureMaterialPlaceholders(world);
+
+	auto lines = readTokenizedLines(path);
 	if (lines.empty())
 		return false;
 
-	// lookup table for parsing functions
-	auto functions_map = createParserMapRT();
+	auto parserMaps = createParserMapRT();
+	size_t warnings = 0;
 
-	for (auto &line : lines)
+	for (const auto& line : lines)
 	{
-		auto it = functions_map.find(line[0]);
-		if (it == functions_map.end())
+		const std::string& key = line.tokens[0];
+		ParseFunction fn = nullptr;
+
+		if (auto itExact = parserMaps.exact.find(key); itExact != parserMaps.exact.end())
+			fn = itExact->second;
+		else
 		{
-			Logger::log(LogLevel::WARNING, "Unknown identifier in RT file (skipping)", line[0]);
+			const std::string lowered = toLowerCopy(key);
+			if (auto itLower = parserMaps.lowercase.find(lowered); itLower != parserMaps.lowercase.end())
+				fn = itLower->second;
+		}
+
+		if (!fn)
+		{
+			Logger::log(
+				LogLevel::WARNING,
+				"Line " + std::to_string(line.lineNumber) + ": Unknown identifier (skipping)",
+				key
+			);
+			++warnings;
 			continue;
 		}
-		Logger::log(DEBUG, "Oject type is", line[0].c_str());
-		bool ok = it->second(line, world);
+
+		const bool ok = fn(line.tokens, world);
 		if (!ok)
 		{
-			Logger::log(LogLevel::ERROR, "Failed to parse line: ", line[0]);
-			return false;
+			Logger::log(
+				LogLevel::WARNING,
+				"Line " + std::to_string(line.lineNumber) + ": Invalid data (skipping)",
+				key
+			);
+			++warnings;
 		}
 	}
+
+	Logger::log(
+		LogLevel::INFO,
+		"Parsed scene summary",
+		"objects", world.shapes.size() + world.planes.size(),
+		"cameras", world.cameras.size(),
+		"lights", world.lights.size(),
+		"warnings", warnings
+	);
 
 	return true;
 }

@@ -1,0 +1,27 @@
+# Stress scene: many mixed valid/invalid lines
+
+Camera   -16,8,18   -0.6,-0.3,-1    72
+Ambient  0.2        255,255,255
+Light    -7,10,5    0.7             255,255,255
+
+# valid
+plane    0,0,0      0,1,0           -         110,110,110
+sphere   -4,1,-2    -               1.0       255,100,100
+cylinder 4,0,-2     0,1,0           0.7,2.8   100,200,255
+
+# invalid identifier
+whatisthis 0,0,0    -               1         0,0,0
+
+# invalid vector
+cube     0,1,3      1,0             1,1,1     100,255,100
+
+# invalid scale (negative)
+cone     2,0,4      0,1,0           -1,2      255,140,80
+
+# invalid material name (not in map)
+torus    -2,1,4     0,1,0           1.2,1.2,1.2 metal
+
+# valid lines after errors
+sp       6,1,2      -               1.0       200,200,80
+cy       -6,0,2     0,1,0           0.6,2.5   140,220,160
+obj      0,4,0      0,1,0           1.1       files.rt/star.obj

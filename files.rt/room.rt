@@ -1,81 +1,102 @@
-##### Identifiers for compatibility with miniRT files #####
+# Camera 1: Original main room view
+Camera     0,5,0     0,0,1     75
 
-# C		Camera
-# C		coordinates	normal	angle
-# C		-14,5,0		-1,0,0	70
+# Camera 2: Close-up focusing on the glass orb with the Christmas tree in the background
+# Camera     -0.5,3.5,11     -0.2,0,0.8     75
 
-# A		Ambiance light
-# A		ratio	color
-# A		0.2		255,155,55
+Ambient    0.1       255,255,255
 
-# L		Direct light
-# L		coordinates ratio	color
-# L		-10,7,0		0.3		255,255,255
+# Main bright overhead light (Center)
+Light      0,9.5,10   20       255,255,255
 
-# pl	Plane
-# pl	point	normal	color
-# pl	0,10,0	0,0,0	128,0,0
+# 4 Warm yellow lights evenly spaced into the four ceiling quadrants
+Light      -5,9.5,5   7       255,190,100   # Front-Left Quadrant
+Light      5,9.5,5    7       255,190,100   # Front-Right Quadrant
+Light      -5,9.5,15  7       255,190,100   # Back-Left Quadrant
+Light      5,9.5,15   7       255,190,100   # Back-Right Quadrant
 
-# sp	Sphere
-# sp	coordinates	diameter	color
-# sp	-1,1,0		1.2			125,25,25
+# Floor
+#type    position    direction    scale    material/color
+plane      0,0,0      0,1,0     -         150,150,150
+# Ceiling
+plane      0,10,0     0,-1,0    -         255,255,255
+# Back Wall 
+plane      0,0,20     0,0,-1    -         220,220,220
+# Left Wall
+plane      -10,0,0    1,0,0     -         200,50,50
+# Right Wall
+plane      10,0,0     -1,0,0    -         50,200,50
 
-# cy	Cylinder
-# cy	coordinates normal	height	diameter	color
-# cy	-2,0,-5		0,0,0	2.8		20			140,140,140
+# ==========================================
+# Furniture: Wooden Center Table
+# ==========================================
+# Table Top
+cube       0,3.1,12   0,0,1     4,0.2,5   130,80,50
+# Table Legs
+cube       -1.8,1.5,9.7   0,0,1   0.2,3,0.2   100,60,35  # Front-Left Leg
+cube       1.8,1.5,9.7    0,0,1   0.2,3,0.2   100,60,35  # Front-Right Leg
+cube       -1.8,1.5,14.3  0,0,1   0.2,3,0.2   100,60,35  # Back-Left Leg
+cube       1.8,1.5,14.3   0,0,1   0.2,3,0.2   100,60,35  # Back-Right Leg
 
-##### add identifiers for RT files #####
+# ==========================================
+# Tabletop Showcase
+# ==========================================
+cone_trunc    -1.4,3.35,10.8   1,0,0   0.35,0.45   gold
+icosphere      0.0,3.45,10.8   -       0.32       silver
+pyramid        1.4,3.35,10.8   1,0,0   0.35       gold
+pyramid_trunc -1.2,3.35,13.2   1,0,0   0.35,0.45  silver
+sphere     0.2,3.45,13.2   -       0.32       gold
+torus          1.4,3.35,13.2   -       0.38,0.18  silver
 
-# PL	Parallel light
-# PL	coordinates normal ratio diameter	color
-# PL	10,5,0		0,-1,0 0.6	 5.25		255,255,255
+# ==========================================
+# Furniture: Left Chair
+# ==========================================
+# Seat Cushion
+cube       -3.2,1.9,12    0,0,1   1.4,0.2,1.4 30,144,255
+# Backrest
+cube       -3.8,2.8,12    0,0,1   0.2,1.6,1.4 30,144,255
+# Chair Legs
+cube       -3.8,0.9,11.4  0,0,1   0.1,1.8,0.1 20,20,20
+cube       -2.6,0.9,11.4  0,0,1   0.1,1.8,0.1 20,20,20
+cube       -3.8,0.9,12.6  0,0,1   0.1,1.8,0.1 20,20,20
+cube       -2.6,0.9,12.6  0,0,1   0.1,1.8,0.1 20,20,20
 
-# T		Texture
-# T		name	file_path
-# T		Wall	./textures/wall.bmp
+# ==========================================
+# Furniture: Right Chair
+# ==========================================
+# Seat Cushion
+cube       3.2,1.9,12     0,0,1   1.4,0.2,1.4 30,144,255
+# Backrest
+cube       3.8,2.8,12     0,0,1   0.2,1.6,1.4 30,144,255
+# Chair Legs
+cube       2.6,0.9,11.4   0,0,1   0.1,1.8,0.1 20,20,20
+cube       3.8,0.9,11.4   0,0,1   0.1,1.8,0.1 20,20,20
+cube       2.6,0.9,12.6   0,0,1   0.1,1.8,0.1 20,20,20
+cube       3.8,0.9,12.6   0,0,1   0.1,1.8,0.1 20,20,20
 
-# MC	Material Constant
-# MC	name	albedo			emissive	metalness	roughness	opacity	ao	ior height
-# MC	Gold	1,0.8,0.1,1		0,0,0		1			0.2			1		1	1	0
+# ==========================================
+# Decorative Element
+# ==========================================
+# Centerpiece Orb
+sphere     0,3.6,12       -       0.4         glass
 
-# MT	Material Texture
-# MT	name	albedoMap		emissiveMap			metalnessMap		roughnessMap		opacityMap			aoMap				iorMap				heightMap			normalMap
-# MT	Wall	earth/earth.bmp	earth/earth_e.bmp	earth/earth_m.bmp	earth/earth_r.bmp	earth/earth_o.bmp	earth/earth_ao.bmp	earth/earth_io.bmp	earth/earth_h.bmp	earth/earth_n.bmp
+# ==========================================
+# Mirror on Wall
+# ==========================================
+cube       0,9,19       0,0.6,-0.3    8,0.1,2.5   mirror
 
-# _pl_	Plane
-# _pl_	point	normal	material
-# _pl_	0,10,0	0,0,0	Wood
+# ==========================================
+# Architectural Additions
+# ==========================================
+cylinder   -9.5,5,19.5    0,1,0   0.4,10      180,180,180
+cylinder   9.5,5,19.5     0,1,0   0.4,10      180,180,180
 
-# _sp_	Sphere
-# _sp_	coordinates normal		diameter	material
-# _sp_	-1,1,0		0.2,0.5,0	1.2			Gold
-
-# _cy_	Cylinder
-# _cy_	coordinates normal	height	diameter	material
-# _cy_	-2,0,-5		0,0,0	2.8		20			Wall
-
-C	-14,5,0 -1,0,0	70
-
-A	0.2 255,155,55
-L	-10,7,0	0.3	255,255,255
-# PL	10,5,0 0,-1,0 0.6 255,255,255
-
-sp	-1,1,0	1.2	125,25,25
-cy	-2,0,-5	0,1,0	2.8	20	140,140,140
-cy	10,0,-5	0,1,0	2.8	20	140,140,140
-cy	-2,0,5	0,1,0	2.8	20	140,140,140
-cy	10,0,5	0,0,1	2.8	20	140,140,140
-sp	10,0,-5	4.2	140,140,140
-sp	10,0,5	4.2	140,140,140
-sp	-2,0,-5	4.2	140,140,140
-sp	-2,0,5	4.2	140,140,140
-sp	10,10,-5	4.2	140,140,140
-sp	10,10,5	4.2	140,140,140
-sp	-2,10,-5	4.2	140,140,140
-sp	-2,10,5	4.2	140,140,140
-# obj 	0,5,0 	0,1,0 1 	files.rt/star.obj
-# obj 	0,10,0 	0,1,0 1 	files.rt/cube_quads.obj
-# obj 	0,5,5 	0,1,0 1 	files.rt/cube_triangles.obj
-# pl	0,0,0	0,0,0	104,104,104
-# pl	16,0,0	0,0,0	0,0,0
-# pl	0,10,0	0,0,0	128,0,0
+# ==========================================
+# Christmas Tree
+# ==========================================
+# Tier 1 — bottom
+cone       7,2,18        1,0,0   4,3     25,110,25
+# Tier 2 — middle 
+cone       7,3,18        1,0,0   3,2    34,139,34
+# Tier 3 — top 
+cone       7,4,18        1,0,0   2,1     50,180,60

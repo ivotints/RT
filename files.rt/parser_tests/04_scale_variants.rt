@@ -1,0 +1,16 @@
+# Check scale parsing: 1 value, 2 values, 3 values
+
+Camera   -14,7,12   -0.6,-0.25,-1   70
+Ambient  0.18       255,255,255
+Light    -3,8,5     0.9             255,255,255
+
+# one value -> uniform x,y,z
+sphere   -4,1,0     -               2.0       220,100,100
+
+# two values -> x=r, y=r, z=h
+cylinder 0,0,-3     0,1,0           0.8,3.2   100,220,180
+cone     3,0,0      0,1,0           1.1,2.6   220,180,100
+
+# three values -> x,y,z
+cube     0,1,3      0,1,0           1.0,2.0,0.8 120,140,240
+torus    4,1,-2     0,1,0           1.4,1.4,1.4 220,220,120

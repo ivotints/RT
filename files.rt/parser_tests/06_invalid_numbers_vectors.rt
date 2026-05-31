@@ -1,0 +1,17 @@
+# Invalid numbers/vectors should produce warnings and skip those lines
+
+Camera   -10,5,12   -0.5,-0.2,-1    70
+Ambient  0.2        255,255,255
+Light    0,8,3      0.8             255,255,255
+
+# Invalid vector (2 components)
+sphere   0,1,0      1,0             1.0       255,0,0
+
+# Invalid float in scale
+cube     -2,1,1     0,1,0           one,2,1   0,255,0
+
+# Zero direction vector (invalid after normalization check)
+cylinder 2,0,-2     0,0,0           0.7,2.2   0,0,255
+
+# Valid line should still parse
+torus    0,1,-4     0,1,0           1.2,1.2,1.2 200,200,120

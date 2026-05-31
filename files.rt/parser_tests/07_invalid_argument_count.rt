@@ -1,0 +1,17 @@
+# Wrong argument count tests
+
+Camera   -8,4,10    -0.4,-0.2,-1    70
+Ambient  0.2        255,255,255
+Light    -4,7,2     0.75            255,255,255
+
+# Missing material argument
+sphere   0,1,0      -               1.2
+
+# Too many arguments
+cube     2,1,-1     0,1,0           1,1,1     120,120,255   extra
+
+# Missing light color (legacy Light parser)
+Light    1,4,1      0.3
+
+# Valid line
+plane    0,0,0      0,1,0           -         100,100,100

@@ -106,8 +106,7 @@ Shape::~Shape()
 }
 
 void Shape::transform() {
-	if (this->type == ObjectType::PLANE ||
-		this->vertices.empty())
+	if (this->vertices.empty())
 		return;
 
 	glsl::mat4 m4;
@@ -276,17 +275,21 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 		hit.normal = glsl::vec4(faceNormal, 0.f);
 	}
 
-	// // -----------------------------
-	// // UV interpolation
-	// // -----------------------------
-	// if (!texcoords.empty())
-	// {
-	//	const glsl::vec2& uv0 = texcoords[tri.x];
-	//	const glsl::vec2& uv1 = texcoords[tri.y];
-	//	const glsl::vec2& uv2 = texcoords[tri.z];
+	// -----------------------------
+	// UV interpolation for triangle meshes
+	// -----------------------------
+	if (!texture.empty() && !mesh_t.empty())
+	{
+		const VectorI3& tri_tex = mesh_t[triIndices[triIdx]];
+		const glsl::vec2 uv0 = glsl::vec2(texture[tri_tex.x].x, texture[tri_tex.x].y);
+		const glsl::vec2 uv1 = glsl::vec2(texture[tri_tex.y].x, texture[tri_tex.y].y);
+		const glsl::vec2 uv2 = glsl::vec2(texture[tri_tex.z].x, texture[tri_tex.z].y);
+		hit.uv = uv0 * w + uv1 * u + uv2 * v;
+	}
 
-	//	hit.uv = uv0 * w + uv1 * u + uv2 * v;
-	// }
+	// save hit point for shading / secondary rays
+	hit.position = ray.origin + ray.direction * t;
+	hit.ho = HIT_SHAPE;
 
 	Logger::log(DEBUG, "Intersect triangle", hit.normal);
 	return true;

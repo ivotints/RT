@@ -1,13 +1,25 @@
 A	0.25 255,155,55
 C	0,0,0	0,0,-1	50
 
-obj	-150,50,-250	0,1,0	50	./files.obj/lib/blender/torus_32.obj
-obj	-75,50,-250	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
-obj	-0,50,-250	0,1,0	50	./files.obj/lib/blender/icosphere_2_flat.obj
-obj	75,50,-250	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
-obj	150,50,-250	0,1,0	50	./files.obj/lib/blender/cone_trunc_48x8.obj
-obj	-150,-50,-250	0,1,0	50	./files.obj/lib/blender/cone_48x4.obj
-obj	-75,-50,-250	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
-obj	-0,-50,-250	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
-obj	75,-50,-250	0,1,0	50	./files.obj/lib/blender/cube_8.obj
-obj	150,-50,-250	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
+# obj	-150,50,-250	0,1,0	50	./files.obj/lib/blender/torus_32.obj
+# obj	-75,50,-250	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
+# obj	-0,50,-250	0,1,0	50	./files.obj/lib/blender/icosphere_2_flat.obj
+# obj	75,50,-250	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
+# obj	150,50,-250	0,1,0	50	./files.obj/lib/blender/cone_trunc_48x8.obj
+# obj	-150,-50,-250	0,1,0	50	./files.obj/lib/blender/cone_48x4.obj
+# obj	-75,-50,-250	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
+# obj	-0,-50,-250	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
+# obj	75,-50,-250	0,1,0	50	./files.obj/lib/blender/cube_8.obj
+# obj	150,-50,-250	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
+
+
+to	-150,50,-250	-	50	-
+sa	-75,50,-250		-	50	-
+is	-0,50,-250		-	50	-
+sp	75,50,-250		-	50	-
+ct	150,50,-250		-	50	-
+co	-150,-50,-250	-	50	-
+cy -75,-50,-250		-	50	-
+py	-0,-50,-250		-	50	-
+cu	75,-50,-250		-	50	-
+pt	150,-50,-250	-	50	-
