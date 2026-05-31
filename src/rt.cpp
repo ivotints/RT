@@ -78,6 +78,15 @@ int main(int argc, char* argv[])
 	}
 	
 	// Shape_Lib::save(*world.shapes[0]);
+	// Shape_Lib::save(*world.shapes[1]);
+	// Shape_Lib::save(*world.shapes[2]);
+	// Shape_Lib::save(*world.shapes[3]);
+	// Shape_Lib::save(*world.shapes[4]);
+	// Shape_Lib::save(*world.shapes[5]);
+	// Shape_Lib::save(*world.shapes[6]);
+	// Shape_Lib::save(*world.shapes[7]);
+	// Shape_Lib::save(*world.shapes[8]);
+	// Shape_Lib::save(*world.shapes[9]);
 
 	// world.shapes[1]->vertices.clear();
 	// world.shapes[1]->vertices = world.shapes[1]->loadVector<glsl::vec4>("vertices.bin");

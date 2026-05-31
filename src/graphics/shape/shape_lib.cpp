@@ -24,7 +24,7 @@ std::string objectTypeFolder(ObjectType ot)
 		return "pyramid_trunc";
 	case TORUS:
 		return "torus";
-	case SPHERE_:
+	case SPHERE_ALT:
 		return "sphere_alt";
 	default:
 		return std::to_string(static_cast<int>(ot));
@@ -55,7 +55,7 @@ Shape_Lib::Shape_Lib()
 	load(CONE_TRUNC);
 	load(PYRAMID_TRUNC);
 	load(TORUS);
-	load(SPHERE_);
+	load(SPHERE_ALT);
 }
 
 Shape_Lib::~Shape_Lib()  
@@ -66,10 +66,11 @@ bool Shape_Lib::save(Shape& shape) {
 	path.append(objectTypeFolder(shape.type));
 
 	saveVector(shape.vertices, path + "/shape.v");
-	saveVector(shape.normals, path + "/shape.n");
+	saveVector(shape.normals, path + "/shape.vn");
+	saveVector(shape.texture, path + "/shape.vt");
 	saveVector(shape.mesh, path + "/shape.f");
-	saveVector(shape.mesh_n, path + "/shape.vn");
-	saveVector(shape.mesh_t, path + "/shape.vt");
+	saveVector(shape.mesh_n, path + "/shape.n");
+	saveVector(shape.mesh_t, path + "/shape.t");
 
 	return true;
 }
@@ -85,10 +86,11 @@ bool Shape_Lib::load(ObjectType ot) {
 	}
 
 	loadVector(lib[ot].vertices, path + "/shape.v");
-	loadVector(lib[ot].normals, path + "/shape.n");
+	loadVector(lib[ot].normals, path + "/shape.vn");
+	loadVector(lib[ot].texture, path + "/shape.vt");
 	loadVector(lib[ot].mesh, path + "/shape.f");
-	loadVector(lib[ot].mesh_n, path + "/shape.vn");
-	loadVector(lib[ot].mesh_t, path + "/shape.vt");
+	loadVector(lib[ot].mesh_n, path + "/shape.n");
+	loadVector(lib[ot].mesh_t, path + "/shape.t");
 
 	return true;
 }

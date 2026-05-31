@@ -44,7 +44,7 @@ bool parseDirectionToken(const std::string& token, glsl::vec3& out)
 {
 	if (token == "-")
 	{
-		out = glsl::vec3(0.f, 0.f, 1.f);
+		out = glsl::vec3(0.f, 1.f, 0.f);
 		return true;
 	}
 
@@ -73,7 +73,7 @@ bool parseScaleToken(const std::string& token, glsl::vec3& out)
 	if (values.size() == 1)
 		out = glsl::vec3(values[0], values[0], values[0]);
 	else if (values.size() == 2)
-		out = glsl::vec3(values[0], values[0], values[1]);
+		out = glsl::vec3(values[0], values[1], values[0]);
 	else if (values.size() == 3)
 		out = glsl::vec3(values[0], values[1], values[2]);
 	else
@@ -85,24 +85,28 @@ bool parseScaleToken(const std::string& token, glsl::vec3& out)
 bool resolveObjectType(const std::string& token, ObjectType& out)
 {
 	static const std::unordered_map<std::string, ObjectType> kTypeMap = {
-		{"sphere", SPHERE},
-		{"sp", SPHERE},
 		{"plane", PLANE},
 		{"pl", PLANE},
+		{"sphere", SPHERE},
+		{"sp", SPHERE},
 		{"cylinder", CYLINDER},
 		{"cy", CYLINDER},
 		{"cone", CONE},
+		{"co", CONE},
 		{"cube", CUBE},
+		{"cu", CUBE},
 		{"pyramid", PYRAMID},
+		{"py", PYRAMID},
 		{"icosphere", ICOSPHERE},
+		{"is", ICOSPHERE},
 		{"cone_trunc", CONE_TRUNC},
 		{"ct", CONE_TRUNC},
 		{"pyramid_trunc", PYRAMID_TRUNC},
 		{"pt", PYRAMID_TRUNC},
 		{"torus", TORUS},
 		{"to", TORUS},
-		{"sphere_", SPHERE_},
-		{"sphere_alt", SPHERE_}
+		{"sphere_alt", SPHERE_ALT},
+		{"sa", SPHERE_ALT},
 	};
 
 	const std::string key = toLowerCopy(token);
@@ -392,17 +396,17 @@ bool createObject(const Args& line, World& world)
 	glsl::vec3 objectPosition = position;
 	glsl::vec3 objectScale = scale;
 
-	if (objectType == CYLINDER)
-	{
-		// Cylinder source mesh uses a doubled local height range.
-		// Interpret parsed height as full height value.
-		const float fullHeight = objectScale.z;
-		objectScale.z = fullHeight * 0.5f;
-		objectPosition += direction * (objectScale.z * 0.5f);
-	}
+	// if (objectType == CYLINDER)
+	// {
+	// 	// Cylinder source mesh uses a doubled local height range.
+	// 	// Interpret parsed height as full height value.
+	// 	const float fullHeight = objectScale.z;
+	// 	objectScale.z = fullHeight * 0.5f;
+	// 	objectPosition += direction * (objectScale.z * 0.5f);
+	// }
 
 	shape->basis.coord = objectPosition;
-	shape->basis.CreateFromForward(glsl::vec4(direction, 0.f));
+	shape->basis.CreateFromUp(glsl::vec4(direction, 0.f));
 	shape->scale = objectScale;
 
 	if (!applyMaterialOrColor(*shape, line[4], world))

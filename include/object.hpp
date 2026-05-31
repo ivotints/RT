@@ -34,7 +34,7 @@ CHANGED - basis of this object was changed
 
 enum ObjectType { CAMERA = 0, PLANE = 10,
 					SPHERE = 20, CYLINDER = 21, CONE = 22, CUBE = 23, PYRAMID = 24,
-					ICOSPHERE = 25, CONE_TRUNC= 26, PYRAMID_TRUNC = 27, TORUS = 28, SPHERE_ = 29,
+					ICOSPHERE = 25, CONE_TRUNC= 26, PYRAMID_TRUNC = 27, TORUS = 28, SPHERE_ALT = 29,
 					AMBIANCE = 30, DIRECT = 31, PARALLEL = 32, MESH_OBJ = 99 };
 
 class Object

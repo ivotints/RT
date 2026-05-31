@@ -23,7 +23,7 @@ public:
 
 	std::vector<glsl::vec4> normals;
 	std::vector<glsl::vec4> normals_w;
-	std::vector<glsl::vec4> texture_coordinates;
+	std::vector<glsl::vec4> texture;
 	
 	std::vector<glsl::vec3> tangents;
 	std::vector<glsl::vec3> bitangent;

@@ -26,7 +26,7 @@ bool Mesh::loadObj()
     std::string line;
     std::vector<glsl::vec4> temp_vertices;
     std::vector<glsl::vec4> temp_normals;
-	std::vector<glsl::vec4> temp_texture_coordinates;
+	std::vector<glsl::vec4> temp_texture;
 
 	std::map<std::string, int> elems = {
 		{"v", 1},
@@ -62,7 +62,7 @@ bool Mesh::loadObj()
 			case 3:
 				z = 0.f;
 				iss >> x >> y >> z;
-				temp_texture_coordinates.push_back(glsl::vec4(x, y, z, 0.0f));
+				temp_texture.push_back(glsl::vec4(x, y, z, 0.0f));
 				break;
 			case 4:
 			{
@@ -162,7 +162,7 @@ bool Mesh::loadObj()
 
     this->vertices = temp_vertices;
     this->normals = temp_normals;
-	this->texture_coordinates = temp_texture_coordinates;
+	this->texture = temp_texture;
 
     return true;
 }

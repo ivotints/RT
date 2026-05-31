@@ -85,20 +85,28 @@ ParserMaps createParserMapRT()
 	maps.lowercase["l"] = &createDirectLight;
 
 	// universal object declaration
-	maps.lowercase["sphere"] = &createObject;
-	maps.lowercase["sp"] = &createObject;
 	maps.lowercase["plane"] = &createObject;
 	maps.lowercase["pl"] = &createObject;
+	maps.lowercase["sphere"] = &createObject;
+	maps.lowercase["sp"] = &createObject;
 	maps.lowercase["cylinder"] = &createObject;
 	maps.lowercase["cy"] = &createObject;
 	maps.lowercase["cone"] = &createObject;
+	maps.lowercase["co"] = &createObject;
 	maps.lowercase["cube"] = &createObject;
+	maps.lowercase["cu"] = &createObject;
 	maps.lowercase["pyramid"] = &createObject;
+	maps.lowercase["py"] = &createObject;
 	maps.lowercase["icosphere"] = &createObject;
+	maps.lowercase["is"] = &createObject;
 	maps.lowercase["cone_trunc"] = &createObject;
+	maps.lowercase["ct"] = &createObject;
 	maps.lowercase["pyramid_trunc"] = &createObject;
+	maps.lowercase["pt"] = &createObject;
 	maps.lowercase["torus"] = &createObject;
-	maps.lowercase["sphere_"] = &createObject;
+	maps.lowercase["to"] = &createObject;
+	maps.lowercase["sphere_alt"] = &createObject;
+	maps.lowercase["sa"] = &createObject;
 
 	return maps;
 }
