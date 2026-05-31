@@ -85,9 +85,11 @@ bool Mesh::loadObj()
 				while (iss >> vertexStr) {
 					std::vector<int> vtn = parseVertex(vertexStr);
 					faceV.push_back(vtn[0]);
-					if (vtn.size() > 2)
+					if (vtn.size() > 2) {
 						faceVT.push_back(vtn[1]);
-					faceVN.push_back(vtn[2]);
+						faceVN.push_back(vtn[2]);
+					} else 
+						faceVN.push_back(vtn[1]);
 				}
 
 				// Triangulate using fan triangulation
