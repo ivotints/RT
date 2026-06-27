@@ -22,7 +22,7 @@ RT_Renderer::~RT_Renderer()
 	if (meshFrameTexture)
 		SDL_DestroyTexture(meshFrameTexture);
 	if (rtFrameTexture)
-		SDL_DestroyTexture(meshFrameTexture);
+		SDL_DestroyTexture(rtFrameTexture);
 	if (finalFrameTexture)
 		SDL_DestroyTexture(finalFrameTexture);
 	if (camera)
