@@ -184,14 +184,16 @@ Color vec3ToColor(const glsl::vec3& color) {
 }
 
 glsl::vec3 getAlbedo(const Shape* shape) {
-	if (shape && shape->material)
-		return glsl::vec3(shape->material->albedo);
+	(void)shape;
+	// if (shape && shape->material)
+	// 	return glsl::vec3(shape->material->albedo);
 	return colorToVec3(shape->color);
 }
 
 glsl::vec3 getEmissive(const Shape* shape) {
-	if (shape && shape->material)
-		return glsl::vec3(shape->material->emissive);
+	(void)shape;
+	// if (shape && shape->material)
+	// 	return glsl::vec3(shape->material->emissive);
 	return glsl::vec3(0.0f);
 }
 
@@ -253,7 +255,7 @@ glsl::vec3 shadeLocalLighting(AppWindow& appWin, const Hit& hit, const glsl::vec
 		if (shadowHit.ishited)
 		{
 			// Check if the blocking object is transparent (glass/dielectric)
-			Material* hitMaterial = shadowHit.shape->material;
+			Material* hitMaterial = appWin.p_world->materials[shadowHit.shape->materialIndices[hit.meshIndex]];
 			if (hitMaterial && (hitMaterial->opacity < 0.999f || hitMaterial->ior > 1.0f))
 			{
 				// Light diffracts through glass: transmission = 1 - opacity
@@ -290,7 +292,7 @@ glsl::vec3 traceColor(AppWindow& appWin, const Ray& ray, int depth)
 	if (glsl::dot(normal, glsl::vec3(ray.direction)) > 0.0f)
 		normal = -normal;
 
-	Material* material = hit.shape->material;
+	Material* material = appWin.p_world->materials[hit.shape->materialIndices[hit.meshIndex]];
 	if (!material)
 		return shadeLocalLighting(appWin, hit, hitPos, normal);
 

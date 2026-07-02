@@ -113,13 +113,65 @@ Transmission → thin translucency (glass, thin plastic).
 
 typedef glsl::vec4 Colorf;
 
+struct NewMtl
+{
+    std::string name;
+
+    glsl::vec3 Ka;
+    glsl::vec3 Kd;
+    glsl::vec3 Ks;
+    glsl::vec3 Tf;
+
+    float Ns;
+    float Ni;
+    float d;
+    
+	int illum;
+
+    std::string map_Ka;
+    std::string map_Kd;
+    std::string map_Ks;
+    std::string map_d;
+    
+	std::string bump;
+	std::string map_Bump;
+
+    void reset()
+    {
+        name.clear();
+
+        Ka = {0.0f, 0.0f, 0.0f};
+        Kd = {1.0f, 1.0f, 1.0f};
+        Ks = {0.0f, 0.0f, 0.0f};
+        Tf = {1.0f, 1.0f, 1.0f};
+
+        Ns = 0.0f;
+        Ni = 1.0f;
+        d = 1.0f;
+        
+		illum = 2;
+
+        map_Ka.clear();
+        map_Kd.clear();
+        map_Ks.clear();
+        map_d.clear();
+        
+		bump.clear();
+		map_Bump.clear();
+    }
+};
+
 class Material
 {
 private:
 public:
 	Colorf albedo {1.f,1.f,1.f,1.f};	// linear RGBA, A = opacity optionally;
 	Colorf emissive {0.f,0.f,0.f,1.f};
-	
+
+	Colorf specular {0.04f, 0.04f, 0.04f, 1.f};	// F0 / specular color
+	Colorf transmission {0.f, 0.f, 0.f, 1.f};	// from Tf, optional
+	int illum = 2;								// optional
+
 	float metalness	= 0.f;	// [0..1]
 	float roughness	= .5f;	// [0..1]
 	float opacity	= 1.f;	// [0..1]
@@ -144,5 +196,6 @@ public:
 	Texture* normalMap		= nullptr;
 
 	Material();
+	Material(const NewMtl&);
 	virtual ~Material();
 };

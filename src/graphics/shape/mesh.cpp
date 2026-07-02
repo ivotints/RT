@@ -14,14 +14,17 @@ Mesh::Mesh(size_t& id_) : Shape(id_)
 Mesh::~Mesh()
 {}
 
-bool Mesh::loadObj()
+bool Mesh::loadOBJ(std::vector<Material*>* materials, std::map<std::string, size_t>* materialName2Idx)
 {
-    std::ifstream file(filepath);
+    std::ifstream file(fileOBJ);
     if (!file.is_open())
     {
-        Logger::log(LogLevel::ERROR, "Failed to open OBJ file: " + filepath);
+        Logger::log(LogLevel::ERROR, "Failed to open OBJ file: " + fileOBJ);
         return false;
     }
+	std::filesystem::path objPath = fileOBJ;
+	dir = objPath.parent_path();
+	// dir += std::filesystem::path::preferred_separator;
 
     std::string line;
     std::vector<glsl::vec4> temp_vertices;
@@ -34,6 +37,7 @@ bool Mesh::loadObj()
 		{"vt", 3},
 		{"f", 4},
 		{"mtllib", 5},
+		{"usemtl", 6}
 	};
 
     while (std::getline(file, line))
@@ -46,7 +50,7 @@ bool Mesh::loadObj()
 		std::vector<size_t> faceV;
 		std::vector<size_t> faceVT;
 		std::vector<size_t> faceVN;
-		std::string vertexStr;
+		std::string vertexStr, tmpStr;
 				
 		switch (elems[prefix])
 		{
@@ -97,12 +101,14 @@ bool Mesh::loadObj()
 				// Create triangles: (v0, v1, v2), (v0, v2, v3), ..., (v0, vN-1, vN)
 				if (faceV.size() == 3) {
 					this->mesh.push_back(VectorI3(faceV[0], faceV[1], faceV[2]));
+					this->materialIndices.push_back(this->currentMaterilIdx);
 					if (faceVT.size() > 0)
 						this->mesh_t.push_back(VectorI3(faceVT[0], faceVT[1], faceVT[2]));
 					this->mesh_n.push_back(VectorI3(faceVN[0], faceVN[1], faceVN[2]));
 			 	} else {
 					for (size_t i = 1; i + 1 < faceV.size(); ++i) {
 						this->mesh.push_back(VectorI3(faceV[0], faceV[i], faceV[i + 1]));
+						this->materialIndices.push_back(this->currentMaterilIdx);
 						if (faceVT.size() > 0)
 							this->mesh_t.push_back(VectorI3(faceVT[0], faceVT[i], faceVT[i + 1]));
 						this->mesh_n.push_back(VectorI3(faceVN[0], faceVN[i], faceVN[i + 1]));
@@ -111,8 +117,18 @@ bool Mesh::loadObj()
 				break;
 			}
 			case 5:
-				// TODO сделать парсинк mtllib файла
+				iss >> this->fileMTL;
+				this->loadMTL(materials, materialName2Idx);
 				break;
+			case 6:
+				{
+					iss >> tmpStr;
+					auto it = materialName2Idx->find(tmpStr);
+					this->currentMaterilIdx = (it != materialName2Idx->end())
+						? it->second
+						: 0;
+					break;
+				}
 			default:
 				break;
 		}
@@ -167,6 +183,132 @@ bool Mesh::loadObj()
 	this->texture = temp_texture;
 
     return true;
+}
+
+bool Mesh::loadMTL(std::vector<Material*>* materials, std::map<std::string, size_t>* materialName2Idx)
+{
+    std::ifstream file = dir / fileMTL;
+    if (!file.is_open())
+    {
+        Logger::log(LogLevel::ERROR, "Failed to open MTL file: " + fileMTL);
+        return false;
+    }
+
+    std::string line;
+	std::map<std::string, int> elems = {
+		{"newmtl", 1},
+
+		{"Ka", 2},
+		{"Kd", 3},
+		{"Ks", 4},
+		{"Tf", 5},
+		
+		{"Ns", 6},
+		{"Ni", 7},
+		{"d", 8},
+		
+		{"illum", 9},
+		
+		{"map_Ka", 10},
+		{"map_Kd", 11},
+		{"map_Ks", 12},
+		{"map_d", 13},
+		
+		{"bump", 14},
+		{"map_Bump", 15},
+	};
+
+	NewMtl newMtl;
+	float x, y, z, w;
+
+	while (std::getline(file, line))
+    {
+        std::istringstream iss(line);
+        std::string prefix;
+        iss >> prefix;
+
+		x = y = z = w =0.f;
+		auto it = elems.find(prefix);
+		if (it == elems.end())
+			continue;
+
+		switch (it->second)
+		{
+			case 1:
+					if (!newMtl.name.empty()) {
+						Material* newMaterial = new Material(newMtl);
+						(*materialName2Idx)[newMtl.name] = materials->size();
+						materials->push_back(newMaterial);
+					}
+					newMtl.reset();
+					iss >> newMtl.name;
+				break;
+			case 2:
+					iss >> x;
+					if (!(iss >> y)) y = x;
+					if (!(iss >> z)) z = x;
+					newMtl.Ka = glsl::vec3 (x, y, z);
+				break;
+			case 3:
+					iss >> x;
+					if (!(iss >> y)) y = x;
+					if (!(iss >> z)) z = x;
+					newMtl.Kd = glsl::vec3 (x, y, z);
+				break;
+			case 4:
+					iss >> x;
+					if (!(iss >> y)) y = x;
+					if (!(iss >> z)) z = x;
+					newMtl.Ks = glsl::vec3 (x, y, z);
+				break;
+			case 5:
+					iss >> x;
+					if (!(iss >> y)) y = x;
+					if (!(iss >> z)) z = x;
+					newMtl.Tf = glsl::vec3 (x, y, z);
+				break;
+			case 6:
+					iss >> newMtl.Ns;
+				break;
+			case 7:
+					iss >> newMtl.Ni;
+				break;
+			case 8:
+					iss >> newMtl.d;
+				break;
+			case 9:
+					iss >> newMtl.illum;
+				break;
+			case 10:
+					iss >> newMtl.map_Ka;
+				break;
+			case 11:
+					iss >> newMtl.map_Kd;
+				break;
+			case 12:
+					iss >> newMtl.map_Ks;
+				break;
+			case 13:
+					iss >> newMtl.map_d;
+				break;
+			case 14:
+					iss >> newMtl.bump;
+				break;
+			case 15:
+					iss >> newMtl.map_Bump;
+				break;
+			default:
+				break;
+		}
+	}
+
+	if (!newMtl.name.empty()) {
+		Material* newMaterial = new Material(newMtl);
+		(*materialName2Idx)[newMtl.name] = materials->size();
+		materials->push_back(newMaterial);
+	}
+	
+	return true;
 }
 
 bool Mesh::build(shape_lib_element& sle)

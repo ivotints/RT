@@ -2,56 +2,49 @@
 #include <string>
 #include <memory>
 #include <cstdint>
+#include <vector>
 #include "GLSL/glsl.hpp"
 
-enum class TextureType {
-	Albedo,
-	Normal,
-	Roughness,
-	Metalness,
-	Emissive,
-	Opacity,
-	AmbientOcclusion,
-	Height,
-	Unknown
+// enum class TextureType {
+// 	Albedo,
+// 	Normal,
+// 	Roughness,
+// 	Metalness,
+// 	Emissive,
+// 	Opacity,
+// 	AmbientOcclusion,
+// 	Height,
+// 	Unknown
+// };
+
+struct Bitmap {
+    int width = 0;
+    int height = 0;
+    int channels = 0;
+
+    std::vector<uint8_t> pixels;
+
+    bool loadFromFile(const std::string& filePath);
+
+    bool isValid() const {
+        return width > 0 && height > 0 && !pixels.empty();
+    }
 };
 
-class Texture {
+class Texture
+{
 public:
-	Texture();
-	Texture(const std::string& filePath, TextureType type);
-	virtual ~Texture();
+    Texture() = default;
+    explicit Texture(const std::string& filePath);
 
-	// load from file
-	bool loadFromFile(const std::string& filePath, TextureType type);
+    bool loadFromFile(const std::string& filePath);
 
-	// free memory
-	void free();
-
-	// getters
-	inline int getWidth() const { return width; }
-	inline int getHeight() const { return height; }
-	inline int getChannels() const { return channels; }
-	inline TextureType getType() const { return texType; }
-	inline const std::string& getPath() const { return path; }
-	inline const uint8_t* getData() const { return data.get(); }
-	inline bool isValid() const { return data != nullptr; }
-
-	// Заглушка sample: всегда возвращает белый цвет
-	inline glsl::vec4 sample(const glsl::vec2&) const
-	{
-		return glsl::vec4(1.f); // RGB=1, A=1
-	}
+    bool isValid() const
+    {
+        return bitmap && bitmap->isValid();
+    }
 
 private:
-	std::string path;
-	TextureType texType = TextureType::Unknown;
-
-	int width = 0;
-	int height = 0;
-	int channels = 0; // 1 = grayscale, 3 = RGB, 4 = RGBA
-
-	// smart-pointer to raw image data
-	std::unique_ptr<uint8_t[]> data;
+    std::string path;
+    std::shared_ptr<Bitmap> bitmap;
 };
-

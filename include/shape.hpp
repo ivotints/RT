@@ -4,6 +4,8 @@
 #include "GLSL/glsl.hpp"
 #include "graphics.hpp"
 #include "object.hpp"
+// #include "material.hpp"
+#include "mtl.hpp"
 #include "vector_i.hpp"
 #include "bvh.hpp"
 
@@ -28,8 +30,9 @@ public:
 	std::vector<glsl::vec3> tangents;
 	std::vector<glsl::vec3> bitangent;
 
-	std::string material_name;
-	Material* material = nullptr;
+	// std::string material_name;
+	// Material* material = nullptr;
+	std::vector<size_t> materialIndices;
 
 	Shape(size_t&);
 	virtual ~Shape();

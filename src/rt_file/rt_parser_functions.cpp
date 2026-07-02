@@ -123,8 +123,8 @@ bool applyMaterialOrColor(Shape& shape, const std::string& token, World& world)
 	if (token == "-")
 	{
 		shape.color = Color(255, 255, 255, 255);
-		shape.material_name.clear();
-		shape.material = nullptr;
+		// shape.material_name.clear();
+		// shape.material = nullptr;
 		return true;
 	}
 
@@ -132,21 +132,19 @@ bool applyMaterialOrColor(Shape& shape, const std::string& token, World& world)
 	if (get_Color(token, rgb))
 	{
 		shape.color.rgba = rgb;
-		shape.material_name.clear();
-		shape.material = nullptr;
+		// shape.material_name.clear();
+		// shape.material = nullptr;
 		return true;
 	}
 
 	const std::string materialName = toLowerCopy(token);
-	const auto it = world.materials.find(materialName);
-	if (it == world.materials.end())
+	const auto it = world.materialName2Idx.find(materialName);
+	if (it == world.materialName2Idx.end())
 	{
 		Logger::log(LogLevel::ERROR, "Object: unknown material", token);
 		return false;
 	}
-
-	shape.material_name = materialName;
-	shape.material = it->second;
+	shape.materialIndices.assign(shape.mesh.size(), it->second);
 	return true;
 }
 
@@ -154,7 +152,7 @@ bool applyMaterialOrColor(Shape& shape, const std::string& token, World& world)
 
 void ensureMaterialPlaceholders(World& world)
 {
-	if (world.materials.find("glass") == world.materials.end())
+	if (world.materialName2Idx.find("glass") == world.materialName2Idx.end())
 	{
 		Material* glass = new Material();
 		glass->albedo = Colorf(0.98f, 0.99f, 1.0f, 1.0f);
@@ -165,10 +163,12 @@ void ensureMaterialPlaceholders(World& world)
 		glass->ao = 1.0f;
 		glass->ior = 1.5f;
 		glass->height = 0.0f;
-		world.materials["glass"] = glass;
+		
+		world.materialName2Idx["glass"] = world.materials.size();
+		world.materials.push_back(glass);
 	}
 
-	if (world.materials.find("mirror") == world.materials.end())
+	if (world.materialName2Idx.find("mirror") == world.materialName2Idx.end())
 	{
 		Material* mirror = new Material();
 		mirror->albedo = Colorf(0.95f, 0.95f, 0.95f, 1.0f);
@@ -179,10 +179,12 @@ void ensureMaterialPlaceholders(World& world)
 		mirror->ao = 1.0f;
 		mirror->ior = 1.0f;
 		mirror->height = 0.0f;
-		world.materials["mirror"] = mirror;
+		
+		world.materialName2Idx["mirror"] = world.materials.size();
+		world.materials.push_back(mirror);
 	}
 
-	if (world.materials.find("gold") == world.materials.end())
+	if (world.materialName2Idx.find("gold") == world.materialName2Idx.end())
 	{
 		Material* gold = new Material();
 		gold->albedo = Colorf(1.0f, 0.766f, 0.336f, 1.0f);
@@ -193,10 +195,12 @@ void ensureMaterialPlaceholders(World& world)
 		gold->ao = 1.0f;
 		gold->ior = 1.0f;
 		gold->height = 0.0f;
-		world.materials["gold"] = gold;
+
+		world.materialName2Idx["gold"] = world.materials.size();
+		world.materials.push_back(gold);
 	}
 
-	if (world.materials.find("silver") == world.materials.end())
+	if (world.materialName2Idx.find("silver") == world.materialName2Idx.end())
 	{
 		Material* silver = new Material();
 		silver->albedo = Colorf(0.972f, 0.960f, 0.915f, 1.0f);
@@ -207,7 +211,9 @@ void ensureMaterialPlaceholders(World& world)
 		silver->ao = 1.0f;
 		silver->ior = 1.0f;
 		silver->height = 0.0f;
-		world.materials["silver"] = silver;
+
+		world.materialName2Idx["silver"] = world.materials.size();
+		world.materials.push_back(silver);
 	}
 }
 
@@ -503,8 +509,8 @@ bool createObjMesh(const Args& line, World& world)
 		return false;
 	}
 
-	mesh->filepath = line[4];
-	if (!mesh->loadObj())
+	mesh->fileOBJ = line[4];
+	if (!mesh->loadOBJ(&world.materials, &world.materialName2Idx))
 	{
 		delete mesh;
 		return false;

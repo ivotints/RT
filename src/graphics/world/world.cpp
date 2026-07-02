@@ -17,7 +17,7 @@ World::~World()
 	deleteVElements(lights);
 	deleteVElements(shapes);
 	deleteVElements(planes);
-	deleteMElements(materials);
+	deleteVElements(materials);
 }
 
 

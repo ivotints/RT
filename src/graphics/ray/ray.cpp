@@ -24,33 +24,34 @@ glsl::vec4 traceRay(
 		if (!bvh || !bvh->tlas || !bvh->intersectTLAS(currentRay, hit))
 			break; // луч ушёл в бесконечность или проблемы с BVH
 
-		Material* mat = hit.shape->material;
+		// ERROR LEAK !!!!!
+		Material* material = new Material(); // p_world->materials[hit.shape->materialIndices[hit.meshIndex]];
 
 		// Эмиссия (с текстурой)
-		glsl::vec4 emission = mat->emissive;
-		if (mat->emissiveMap)
-			emission *= mat->emissiveMap->sample(hit.uv);
+		glsl::vec4 emission = material->emissive;
+		// if (material->emissiveMap)
+		// 	emission *= material->emissiveMap->sample(hit.uv);
 		radiance += state.throughput * emission;
 
 		// Цвет поверхности (с текстурой)
-		glsl::vec4 albedo = mat->albedo;
-		if (mat->albedoMap)
-			albedo *= mat->albedoMap->sample(hit.uv);
+		glsl::vec4 albedo = material->albedo;
+		// if (material->albedoMap)
+		// 	albedo *= material->albedoMap->sample(hit.uv);
 
 		glsl::vec4 newDir;
 
 		// Тип материала
-		if (mat->metalness > 0.99f) // MIRROR
+		if (material->metalness > 0.99f) // MIRROR
 		{
 			newDir = reflect(currentRay.direction, hit.normal);
 			state.throughput *= albedo;
 		}
-		else if (mat->opacity < 1.0f) // DIELECTRIC
+		else if (material->opacity < 1.0f) // DIELECTRIC
 		{
 			bool tir = false;
-			glsl::vec4 refrDir = refract(currentRay.direction, hit.normal, mat->ior, tir);
+			glsl::vec4 refrDir = refract(currentRay.direction, hit.normal, material->ior, tir);
 
-			float R0 = powf((1.0f - mat->ior)/(1.0f + mat->ior), 2.0f);
+			float R0 = powf((1.0f - material->ior)/(1.0f + material->ior), 2.0f);
 			float cosi = glsl::clamp(glsl::dot(currentRay.direction, hit.normal), -1.f, 1.f);
 			float R = R0 + (1-R0)*powf(1-cosi,5.f);
 

@@ -22,7 +22,8 @@ public:
 	std::vector<Shape*> shapes;
 	std::vector<size_t> shapesIndices;
 	std::vector<Shape*> planes;
-	std::map<std::string, Material*> materials;
+	std::vector<Material*> materials;
+	std::map<std::string, size_t> materialName2Idx;
 	BVH bvh;
 	std::map<ObjectGroup, size_t> objectCounters;
 
