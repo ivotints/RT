@@ -107,6 +107,8 @@ bool resolveObjectType(const std::string& token, ObjectType& out)
 		{"to", TORUS},
 		{"sphere_alt", SPHERE_ALT},
 		{"sa", SPHERE_ALT},
+		{"sl", SQUARE_LIGHT},
+		{"cl", CIRCLE_LIGHT},
 	};
 
 	const std::string key = toLowerCopy(token);

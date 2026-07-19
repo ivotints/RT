@@ -115,50 +115,50 @@ typedef glsl::vec4 Colorf;
 
 struct NewMtl
 {
-    std::string name;
+	std::string name;
 
-    glsl::vec3 Ka;
-    glsl::vec3 Kd;
-    glsl::vec3 Ks;
-    glsl::vec3 Tf;
+	glsl::vec3 Ka;
+	glsl::vec3 Kd;
+	glsl::vec3 Ks;
+	glsl::vec3 Tf;
 
-    float Ns;
-    float Ni;
-    float d;
-    
+	float Ns;
+	float Ni;
+	float d;
+	
 	int illum;
 
-    std::string map_Ka;
-    std::string map_Kd;
-    std::string map_Ks;
-    std::string map_d;
-    
+	std::string map_Ka;
+	std::string map_Kd;
+	std::string map_Ks;
+	std::string map_d;
+	
 	std::string bump;
 	std::string map_Bump;
 
-    void reset()
-    {
-        name.clear();
+	void reset()
+	{
+		name.clear();
 
-        Ka = {0.0f, 0.0f, 0.0f};
-        Kd = {1.0f, 1.0f, 1.0f};
-        Ks = {0.0f, 0.0f, 0.0f};
-        Tf = {1.0f, 1.0f, 1.0f};
+		Ka = {0.0f, 0.0f, 0.0f};
+		Kd = {1.0f, 1.0f, 1.0f};
+		Ks = {0.0f, 0.0f, 0.0f};
+		Tf = {1.0f, 1.0f, 1.0f};
 
-        Ns = 0.0f;
-        Ni = 1.0f;
-        d = 1.0f;
-        
+		Ns = 0.0f;
+		Ni = 1.0f;
+		d = 1.0f;
+		
 		illum = 2;
 
-        map_Ka.clear();
-        map_Kd.clear();
-        map_Ks.clear();
-        map_d.clear();
-        
+		map_Ka.clear();
+		map_Kd.clear();
+		map_Ks.clear();
+		map_d.clear();
+		
 		bump.clear();
 		map_Bump.clear();
-    }
+	}
 };
 
 class Material
@@ -196,6 +196,6 @@ public:
 	Texture* normalMap		= nullptr;
 
 	Material();
-	Material(const NewMtl&);
+	Material(const NewMtl&, const std::filesystem::path);
 	virtual ~Material();
 };

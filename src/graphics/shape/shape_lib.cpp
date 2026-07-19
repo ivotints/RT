@@ -26,6 +26,10 @@ std::string objectTypeFolder(ObjectType ot)
 		return "torus";
 	case SPHERE_ALT:
 		return "sphere_alt";
+	case SQUARE_LIGHT:
+		return "square_light";
+	case CIRCLE_LIGHT:
+		return "circle_light";
 	default:
 		return std::to_string(static_cast<int>(ot));
 	}
@@ -56,6 +60,8 @@ Shape_Lib::Shape_Lib()
 	load(PYRAMID_TRUNC);
 	load(TORUS);
 	load(SPHERE_ALT);
+	load(SQUARE_LIGHT);
+	load(CIRCLE_LIGHT);
 }
 
 Shape_Lib::~Shape_Lib()  

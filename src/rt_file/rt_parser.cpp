@@ -107,7 +107,8 @@ ParserMaps createParserMapRT()
 	maps.lowercase["to"] = &createObject;
 	maps.lowercase["sphere_alt"] = &createObject;
 	maps.lowercase["sa"] = &createObject;
-
+	maps.lowercase["sl"] = &createObject;
+	maps.lowercase["cl"] = &createObject;
 	return maps;
 }
 

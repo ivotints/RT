@@ -197,10 +197,94 @@ glsl::vec3 getEmissive(const Shape* shape) {
 	return glsl::vec3(0.0f);
 }
 
-glsl::vec3 shadeLocalLighting(AppWindow& appWin, const Hit& hit, const glsl::vec3& hitPos, const glsl::vec3& normal)
+// glsl::vec3 shadeLocalLighting(AppWindow& appWin, const Hit& hit, const glsl::vec3& hitPos, const glsl::vec3& normal)
+// {
+// 	const glsl::vec3 albedo = getAlbedo(hit.shape);
+// 	const glsl::vec3 emissive = getEmissive(hit.shape);
+// 	glsl::vec3 ambient(0.0f);
+// 	glsl::vec3 direct(0.0f);
+
+// 	for (Light* light : appWin.p_world->lights)
+// 	{
+// 		if (!light || light->ratio <= 0.0f)
+// 			continue;
+
+// 		const glsl::vec3 lightColor = colorToVec3(light->color) * light->ratio;
+
+// 		if (light->type == ObjectType::AMBIANCE)
+// 		{
+// 			ambient += lightColor;
+// 			continue;
+// 		}
+
+// 		glsl::vec3 lightDir(0.0f);
+// 		float maxDist = FLT_MAX;
+// 		float attenuation = 1.0f;
+
+// 		if (light->type == ObjectType::DIRECT)
+// 		{
+// 			const glsl::vec3 toLight = glsl::vec3(light->basis.coord) - hitPos;
+// 			const float dist = glsl::length(toLight);
+// 			if (dist <= kShadowBias)
+// 				continue;
+// 			lightDir = toLight / dist;
+// 			maxDist = dist;
+// 			attenuation = 1.0f / (1.0f + dist * dist);
+// 		}
+// 		else if (light->type == ObjectType::PARALLEL)
+// 		{
+// 			lightDir = -glsl::normalize(glsl::vec3(light->basis.j));
+// 		}
+// 		else
+// 		{
+// 			continue;
+// 		}
+
+// 		Ray shadowRay(
+// 			glsl::vec4(hitPos + normal * kShadowBias, 1.0f),
+// 			glsl::vec4(lightDir, 0.0f),
+// 			kShadowBias,
+// 			maxDist
+// 		);
+// 		Hit shadowHit;
+// 		shadowHit.t = maxDist;
+// 		shadowHit.ishited = false;
+// 		appWin.p_world->bvh.intersectTLAS(shadowRay, shadowHit);
+
+// 		float transmission = 1.0f;  // Assume full light transmission by default
+// 		if (shadowHit.ishited)
+// 		{
+// 			// Check if the blocking object is transparent (glass/dielectric)
+// 			Material* hitMaterial = appWin.p_world->materials[shadowHit.shape->materialIndices[shadowHit.meshIndex]];
+// 			if (hitMaterial && (hitMaterial->opacity < 0.999f || hitMaterial->ior > 1.0f))
+// 			{
+// 				// Light diffracts through glass: transmission = 1 - opacity
+// 				transmission = 1.0f - std::clamp(hitMaterial->opacity, 0.0f, 1.0f);
+// 			}
+// 			else
+// 			{
+// 				// Opaque object completely blocks light
+// 				continue;
+// 			}
+// 		}
+
+// 		const float nDotL = std::max(0.0f, glsl::dot(normal, lightDir));
+// 		direct += albedo * lightColor * attenuation * nDotL * transmission;
+// 	}
+
+// 	return direct + albedo * ambient + emissive;
+// }
+
+glsl::vec3 shadeLocalLighting(
+	AppWindow& appWin,
+	const Hit& hit,
+	const glsl::vec3& hitPos,
+	const glsl::vec3& normal
+)
 {
 	const glsl::vec3 albedo = getAlbedo(hit.shape);
 	const glsl::vec3 emissive = getEmissive(hit.shape);
+
 	glsl::vec3 ambient(0.0f);
 	glsl::vec3 direct(0.0f);
 
@@ -209,7 +293,8 @@ glsl::vec3 shadeLocalLighting(AppWindow& appWin, const Hit& hit, const glsl::vec
 		if (!light || light->ratio <= 0.0f)
 			continue;
 
-		const glsl::vec3 lightColor = colorToVec3(light->color) * light->ratio;
+		const glsl::vec3 lightColor =
+			colorToVec3(light->color) * light->ratio;
 
 		if (light->type == ObjectType::AMBIANCE)
 		{
@@ -223,13 +308,21 @@ glsl::vec3 shadeLocalLighting(AppWindow& appWin, const Hit& hit, const glsl::vec
 
 		if (light->type == ObjectType::DIRECT)
 		{
-			const glsl::vec3 toLight = glsl::vec3(light->basis.coord) - hitPos;
+			const glsl::vec3 toLight =
+				glsl::vec3(light->basis.coord) - hitPos;
+
 			const float dist = glsl::length(toLight);
+
 			if (dist <= kShadowBias)
 				continue;
+
 			lightDir = toLight / dist;
 			maxDist = dist;
-			attenuation = 1.0f / (1.0f + dist * dist);
+
+			// Для дебага лучше оставить 1.0f.
+			// Потом можно вернуть физическое затухание.
+			attenuation = 1.0f;
+			// attenuation = 1.0f / (1.0f + dist * dist);
 		}
 		else if (light->type == ObjectType::PARALLEL)
 		{
@@ -240,40 +333,134 @@ glsl::vec3 shadeLocalLighting(AppWindow& appWin, const Hit& hit, const glsl::vec
 			continue;
 		}
 
+		const float nDotL =
+			std::max(0.0f, glsl::dot(normal, lightDir));
+
+		if (nDotL <= 0.0f)
+			continue;
+
 		Ray shadowRay(
 			glsl::vec4(hitPos + normal * kShadowBias, 1.0f),
 			glsl::vec4(lightDir, 0.0f),
 			kShadowBias,
 			maxDist
 		);
+
 		Hit shadowHit;
 		shadowHit.t = maxDist;
 		shadowHit.ishited = false;
+
 		appWin.p_world->bvh.intersectTLAS(shadowRay, shadowHit);
 
-		float transmission = 1.0f;  // Assume full light transmission by default
+		float transmission = 1.0f;
+
 		if (shadowHit.ishited)
 		{
-			// Check if the blocking object is transparent (glass/dielectric)
-			Material* hitMaterial = appWin.p_world->materials[shadowHit.shape->materialIndices[hit.meshIndex]];
-			if (hitMaterial && (hitMaterial->opacity < 0.999f || hitMaterial->ior > 1.0f))
+			Material* shadowMaterial = nullptr;
+
+			if (shadowHit.shape &&
+				shadowHit.meshIndex < shadowHit.shape->materialIndices.size())
 			{
-				// Light diffracts through glass: transmission = 1 - opacity
-				transmission = 1.0f - std::clamp(hitMaterial->opacity, 0.0f, 1.0f);
+				size_t matIdx =
+					shadowHit.shape->materialIndices[shadowHit.meshIndex];
+
+				if (matIdx < appWin.p_world->materials.size())
+					shadowMaterial = appWin.p_world->materials[matIdx];
+			}
+
+			if (shadowMaterial && shadowMaterial->opacity < 0.999f)
+			{
+				transmission =
+					1.0f - std::clamp(shadowMaterial->opacity, 0.0f, 1.0f);
 			}
 			else
 			{
-				// Opaque object completely blocks light
 				continue;
 			}
 		}
 
-		const float nDotL = std::max(0.0f, glsl::dot(normal, lightDir));
 		direct += albedo * lightColor * attenuation * nDotL * transmission;
 	}
 
 	return direct + albedo * ambient + emissive;
 }
+
+// glsl::vec3 traceColor(AppWindow& appWin, const Ray& ray, int depth)
+// {
+// 	if (depth <= 0)
+// 		return glsl::vec3(0.0f);
+
+// 	Hit hit;
+// 	hit.t = FLT_MAX;
+// 	hit.ishited = false;
+// 	appWin.p_world->bvh.intersectTLAS(ray, hit);
+// 	if (!hit.ishited || !hit.shape)
+// 		return glsl::vec3(0.0f);
+
+// 	const glsl::vec3 hitPos = glsl::vec3(ray.origin) + glsl::vec3(ray.direction) * hit.t;
+// 	glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));
+// 	if (glsl::dot(normal, glsl::vec3(ray.direction)) > 0.0f)
+// 		normal = -normal;
+
+// 	Material* material = appWin.p_world->materials[hit.shape->materialIndices[hit.meshIndex]];
+// 	if (!material)
+// 		return shadeLocalLighting(appWin, hit, hitPos, normal);
+
+// 	if (material->opacity < 0.999f || material->ior > 1.0f)
+// 	{
+// 		const glsl::vec3 surfaceColor = shadeLocalLighting(appWin, hit, hitPos, normal);
+// 		const glsl::vec3 albedo = getAlbedo(hit.shape);
+// 		const float ior = std::max(1.0f, material->ior);
+// 		const float cosTheta = std::clamp(-glsl::dot(glsl::vec3(ray.direction), normal), 0.0f, 1.0f);
+// 		const float r0 = std::pow((1.0f - ior) / (1.0f + ior), 2.0f);
+// 		const float fresnel = r0 + (1.0f - r0) * std::pow(1.0f - cosTheta, 5.0f);
+
+// 		const glsl::vec3 reflectionDir = glsl::normalize(glsl::vec3(reflect(ray.direction, glsl::vec4(normal, 0.0f))));
+// 		const Ray reflectionRay(
+// 			glsl::vec4(hitPos + normal * kShadowBias, 1.0f),
+// 			glsl::vec4(reflectionDir, 0.0f),
+// 			kShadowBias
+// 		);
+
+// 		bool tir = false;
+// 		const glsl::vec4 refractionDir4 = refract(ray.direction, glsl::vec4(normal, 0.0f), ior, tir);
+// 		const glsl::vec3 refractionDir = glsl::normalize(glsl::vec3(refractionDir4));
+// 		const Ray refractionRay(
+// 			glsl::vec4(hitPos - normal * kShadowBias, 1.0f),
+// 			glsl::vec4(refractionDir, 0.0f),
+// 			kShadowBias
+// 		);
+
+// 		const glsl::vec3 reflectionColor = traceColor(appWin, reflectionRay, depth - 1);
+// 		const glsl::vec3 refractionColor = tir ? glsl::vec3(0.0f) : traceColor(appWin, refractionRay, depth - 1);
+// 		const float transmission = 1.0f - std::clamp(material->opacity, 0.0f, 1.0f);
+
+// 		return surfaceColor * material->opacity * 0.25f
+// 			+ reflectionColor * fresnel
+// 			+ refractionColor * (1.0f - fresnel) * transmission * albedo;
+// 	}
+
+// 	// Metallic / mirror reflection support
+// 	if (material->metalness > 0.001f)
+// 	{
+// 		const glsl::vec3 surfaceColor = shadeLocalLighting(appWin, hit, hitPos, normal);
+// 		const glsl::vec3 albedo = getAlbedo(hit.shape);
+
+// 		const glsl::vec3 reflectionDir = glsl::normalize(glsl::vec3(reflect(ray.direction, glsl::vec4(normal, 0.0f))));
+// 		const Ray reflectionRay(
+// 			glsl::vec4(hitPos + normal * kShadowBias, 1.0f),
+// 			glsl::vec4(reflectionDir, 0.0f),
+// 			kShadowBias
+// 		);
+
+// 		const glsl::vec3 reflectionColor = traceColor(appWin, reflectionRay, depth - 1);
+
+// 		// Mix local shading with reflection based on metalness. Metals tint reflections by albedo.
+// 		return surfaceColor * (1.0f - material->metalness) + reflectionColor * material->metalness * albedo;
+// 	}
+
+// 	return shadeLocalLighting(appWin, hit, hitPos, normal);
+// }
 
 glsl::vec3 traceColor(AppWindow& appWin, const Ray& ray, int depth)
 {
@@ -283,76 +470,172 @@ glsl::vec3 traceColor(AppWindow& appWin, const Ray& ray, int depth)
 	Hit hit;
 	hit.t = FLT_MAX;
 	hit.ishited = false;
-	appWin.p_world->bvh.intersectTLAS(ray, hit);
-	if (!hit.ishited || !hit.shape)
-		return glsl::vec3(0.0f);
 
-	const glsl::vec3 hitPos = glsl::vec3(ray.origin) + glsl::vec3(ray.direction) * hit.t;
+	appWin.p_world->bvh.intersectTLAS(ray, hit);
+
+	if (!hit.ishited || !hit.shape) {
+		return glsl::vec3(0.0f);
+	}
+
+	const glsl::vec3 hitPos =
+		glsl::vec3(ray.origin) + glsl::vec3(ray.direction) * hit.t;
+
 	glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));
+
 	if (glsl::dot(normal, glsl::vec3(ray.direction)) > 0.0f)
 		normal = -normal;
 
-	Material* material = appWin.p_world->materials[hit.shape->materialIndices[hit.meshIndex]];
+	Material* material =
+		appWin.p_world->materials[hit.shape->materialIndices[hit.meshIndex]];
+
 	if (!material)
 		return shadeLocalLighting(appWin, hit, hitPos, normal);
 
-	if (material->opacity < 0.999f || material->ior > 1.0f)
-	{
-		const glsl::vec3 surfaceColor = shadeLocalLighting(appWin, hit, hitPos, normal);
-		const glsl::vec3 albedo = getAlbedo(hit.shape);
-		const float ior = std::max(1.0f, material->ior);
-		const float cosTheta = std::clamp(-glsl::dot(glsl::vec3(ray.direction), normal), 0.0f, 1.0f);
-		const float r0 = std::pow((1.0f - ior) / (1.0f + ior), 2.0f);
-		const float fresnel = r0 + (1.0f - r0) * std::pow(1.0f - cosTheta, 5.0f);
+	const glsl::vec3 localColor =
+		shadeLocalLighting(appWin, hit, hitPos, normal);
 
-		const glsl::vec3 reflectionDir = glsl::normalize(glsl::vec3(reflect(ray.direction, glsl::vec4(normal, 0.0f))));
-		const Ray reflectionRay(
+	const glsl::vec3 albedo = getAlbedo(hit.shape);
+
+	const bool isTransparent = material->opacity < 0.999f;
+	const bool isMetal = material->metalness > 0.001f;
+
+	if (isTransparent)
+	{
+		const float opacity =
+			std::clamp(material->opacity, 0.0f, 1.0f);
+
+		const float transmission = 1.0f - opacity;
+
+		const float ior =
+			std::max(1.0f, material->ior);
+
+		const float cosTheta =
+			std::clamp(-glsl::dot(glsl::vec3(ray.direction), normal), 0.0f, 1.0f);
+
+		const float r0 =
+			std::pow((1.0f - ior) / (1.0f + ior), 2.0f);
+
+		const float fresnel =
+			r0 + (1.0f - r0) * std::pow(1.0f - cosTheta, 5.0f);
+
+		const glsl::vec3 reflectionDir =
+			glsl::normalize(glsl::vec3(reflect(ray.direction, glsl::vec4(normal, 0.0f))));
+
+		Ray reflectionRay(
 			glsl::vec4(hitPos + normal * kShadowBias, 1.0f),
 			glsl::vec4(reflectionDir, 0.0f),
 			kShadowBias
 		);
 
 		bool tir = false;
-		const glsl::vec4 refractionDir4 = refract(ray.direction, glsl::vec4(normal, 0.0f), ior, tir);
-		const glsl::vec3 refractionDir = glsl::normalize(glsl::vec3(refractionDir4));
-		const Ray refractionRay(
-			glsl::vec4(hitPos - normal * kShadowBias, 1.0f),
-			glsl::vec4(refractionDir, 0.0f),
-			kShadowBias
-		);
 
-		const glsl::vec3 reflectionColor = traceColor(appWin, reflectionRay, depth - 1);
-		const glsl::vec3 refractionColor = tir ? glsl::vec3(0.0f) : traceColor(appWin, refractionRay, depth - 1);
-		const float transmission = 1.0f - std::clamp(material->opacity, 0.0f, 1.0f);
+		const glsl::vec4 refractionDir4 =
+			refract(ray.direction, glsl::vec4(normal, 0.0f), ior, tir);
 
-		return surfaceColor * material->opacity * 0.25f
-			+ reflectionColor * fresnel
-			+ refractionColor * (1.0f - fresnel) * transmission * albedo;
+		const glsl::vec3 reflectionColor =
+			traceColor(appWin, reflectionRay, depth - 1);
+
+		glsl::vec3 refractionColor{0.0f};
+
+		if (!tir)
+		{
+			const glsl::vec3 refractionDir =
+				glsl::normalize(glsl::vec3(refractionDir4));
+
+			Ray refractionRay(
+				glsl::vec4(hitPos - normal * kShadowBias, 1.0f),
+				glsl::vec4(refractionDir, 0.0f),
+				kShadowBias
+			);
+
+			refractionColor = traceColor(appWin, refractionRay, depth - 1);
+		}
+
+		return localColor * opacity
+			 + reflectionColor * fresnel
+			 + refractionColor * (1.0f - fresnel) * transmission;
 	}
 
-	// Metallic / mirror reflection support
-	if (material->metalness > 0.001f)
+	if (isMetal)
 	{
-		const glsl::vec3 surfaceColor = shadeLocalLighting(appWin, hit, hitPos, normal);
-		const glsl::vec3 albedo = getAlbedo(hit.shape);
+		const glsl::vec3 reflectionDir =
+			glsl::normalize(glsl::vec3(reflect(ray.direction, glsl::vec4(normal, 0.0f))));
 
-		const glsl::vec3 reflectionDir = glsl::normalize(glsl::vec3(reflect(ray.direction, glsl::vec4(normal, 0.0f))));
-		const Ray reflectionRay(
+		Ray reflectionRay(
 			glsl::vec4(hitPos + normal * kShadowBias, 1.0f),
 			glsl::vec4(reflectionDir, 0.0f),
 			kShadowBias
 		);
 
-		const glsl::vec3 reflectionColor = traceColor(appWin, reflectionRay, depth - 1);
+		const glsl::vec3 reflectionColor =
+			traceColor(appWin, reflectionRay, depth - 1);
 
-		// Mix local shading with reflection based on metalness. Metals tint reflections by albedo.
-		return surfaceColor * (1.0f - material->metalness) + reflectionColor * material->metalness * albedo;
+		return localColor * (1.0f - material->metalness)
+			 + reflectionColor * material->metalness * albedo;
 	}
 
-	return shadeLocalLighting(appWin, hit, hitPos, normal);
+	return localColor;
 }
 
 } // namespace
+
+// ------------------ only for debug
+Color lambertAmbient(
+	const glsl::vec3& normal,
+	const glsl::vec3& lightDir,
+	const glsl::vec3& lightColor,
+	const glsl::vec3& albedo,
+	const glsl::vec3& ambient
+)
+{
+	float NdotL = std::max(0.0f, dot(normal, lightDir));
+	glsl::vec3 diffuse = albedo * lightColor * NdotL;
+	glsl::vec3 color = diffuse + ambient * albedo;
+
+	return vec3ToColor(color);
+	// return Color{
+	//	 (Uint8)(std::clamp(color.x, 0.0f, 1.0f) * 255.0f),
+	//	 (Uint8)(std::clamp(color.y, 0.0f, 1.0f) * 255.0f),
+	//	 (Uint8)(std::clamp(color.z, 0.0f, 1.0f) * 255.0f),
+	// 	0xFF
+	// };
+}
+// ------------------
+
+Color getHitColor(AppWindow& appWin, const Ray& ray, const Hit& hit)
+{
+	// const glsl::vec3 hitPos =
+	//	 glsl::vec3(ray.origin) + glsl::vec3(ray.direction) * hit.t;
+
+	glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));
+
+	if (glsl::dot(normal, glsl::vec3(ray.direction)) > 0.0f)
+		normal = -normal;
+
+	Material* material = nullptr;
+
+	if (hit.shape && hit.meshIndex < hit.shape->materialIndices.size())
+	{
+		size_t materialIdx = hit.shape->materialIndices[hit.meshIndex];
+
+		if (materialIdx < appWin.p_world->materials.size())
+			material = appWin.p_world->materials[materialIdx];
+	}
+
+	Colorf color(1.f, 1.f, 1.f, 1.f);
+
+	if (material)
+		color = material->albedoMap->sampleF(hit.uv);
+
+	// return material->albedoMap->sample8(hit.uv);
+	return lambertAmbient(
+		normal,
+		glsl::vec3(1.f, 1.f, 1.f),
+		color,
+		glsl::vec3(.6f, .6f, .6f),
+		glsl::vec3(.2f, .2f, .2f)
+	);
+}
 
 void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 {
@@ -366,10 +649,30 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 		for (int x = x0; x < x0 + w; ++x)
 		{
 			Ray ray = camera->generateRay(x, y, appWin.width, appWin.height);
-			const glsl::vec3 shaded = traceColor(appWin, ray, kMaxRayDepth);
-			Color pixelColor = vec3ToColor(shaded);
+			Hit hit;
+			hit.t = FLT_MAX;
+			hit.ishited = false;
+			Colorf color(0.f,0.f,0.f,0.f);
+			Color pixelColor(0, 0, 0, 0);
+
+			if (x == 642 && y == 362)
+				Logger::log(INFO, "640 - 360");
+			appWin.p_world->bvh.intersectTLAS(ray, hit);
+			if (hit.ishited)
+			{
+				// Простая шейдинг функция (например Lambert)
+				// color = lambertShade(hit);
+				// color = {1.f, 1.f, 1.f, 0.5f};
+				// pixelColor = lambertAmbient(hit.normal, glsl::vec3(1.f, 1.f, 1.f), color, glsl::vec3(.6f, .6f, .6f), glsl::vec3(.2f, .2f, .2f));
+				pixelColor = getHitColor(appWin, ray, hit);
+			}
 
 			rtFrameBuffer.setPixel(x, y, pixelColor);
+			// Ray ray = camera->generateRay(x, y, appWin.width, appWin.height);
+			// const glsl::vec3 shaded = traceColor(appWin, ray, kMaxRayDepth);
+			// Color pixelColor = vec3ToColor(shaded);
+
+			// rtFrameBuffer.setPixel(x, y, pixelColor);
 		}
 	}
 	// Logger::log(INFO, "Stop thread", str);

@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
 		break;
 	}
 	
-	// Shape_Lib::save(*world.shapes[0]);
+	Shape_Lib::save(*world.shapes[0]);
 	// Shape_Lib::save(*world.shapes[1]);
 	// Shape_Lib::save(*world.shapes[2]);
 	// Shape_Lib::save(*world.shapes[3]);

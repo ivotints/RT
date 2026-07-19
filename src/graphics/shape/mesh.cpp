@@ -8,7 +8,7 @@
 
 Mesh::Mesh(size_t& id_) : Shape(id_)
 {
-    this->type = ObjectType::MESH_OBJ;
+	this->type = ObjectType::MESH_OBJ;
 }
 
 Mesh::~Mesh()
@@ -16,19 +16,19 @@ Mesh::~Mesh()
 
 bool Mesh::loadOBJ(std::vector<Material*>* materials, std::map<std::string, size_t>* materialName2Idx)
 {
-    std::ifstream file(fileOBJ);
-    if (!file.is_open())
-    {
-        Logger::log(LogLevel::ERROR, "Failed to open OBJ file: " + fileOBJ);
-        return false;
-    }
+	std::ifstream file(fileOBJ);
+	if (!file.is_open())
+	{
+		Logger::log(LogLevel::ERROR, "Failed to open OBJ file: " + fileOBJ);
+		return false;
+	}
 	std::filesystem::path objPath = fileOBJ;
 	dir = objPath.parent_path();
 	// dir += std::filesystem::path::preferred_separator;
 
-    std::string line;
-    std::vector<glsl::vec4> temp_vertices;
-    std::vector<glsl::vec4> temp_normals;
+	std::string line;
+	std::vector<glsl::vec4> temp_vertices;
+	std::vector<glsl::vec4> temp_normals;
 	std::vector<glsl::vec4> temp_texture;
 
 	std::map<std::string, int> elems = {
@@ -40,11 +40,11 @@ bool Mesh::loadOBJ(std::vector<Material*>* materials, std::map<std::string, size
 		{"usemtl", 6}
 	};
 
-    while (std::getline(file, line))
-    {
-        std::istringstream iss(line);
-        std::string prefix;
-        iss >> prefix;
+	while (std::getline(file, line))
+	{
+		std::istringstream iss(line);
+		std::string prefix;
+		iss >> prefix;
 
 		float x, y, z, w;
 		std::vector<size_t> faceV;
@@ -133,68 +133,68 @@ bool Mesh::loadOBJ(std::vector<Material*>* materials, std::map<std::string, size
 				break;
 		}
 
-        /*if (prefix == "v")
-        {
-            float x, y, z;
-            iss >> x >> y >> z;
-            temp_vertices.push_back(glsl::vec4(x, y, z, 1.0f));
-        }
-        else if (prefix == "vn")
-        {
-            float x, y, z;
-            iss >> x >> y >> z;
-            temp_normals.push_back(glsl::vec4(x, y, z, 0.0f));
-        }
+		/*if (prefix == "v")
+		{
+			float x, y, z;
+			iss >> x >> y >> z;
+			temp_vertices.push_back(glsl::vec4(x, y, z, 1.0f));
+		}
+		else if (prefix == "vn")
+		{
+			float x, y, z;
+			iss >> x >> y >> z;
+			temp_normals.push_back(glsl::vec4(x, y, z, 0.0f));
+		}
 		else if (prefix == "vt")
-        {
-            float x, y, z;
-            iss >> x >> y >> z;
-            temp_texture_coordinates.push_back(glsl::vec4(x, y, z, 0.0f));
-        }
-        else if (prefix == "f")
-        {
-            auto parseVertex = [&](const std::string& v) -> int {
-                std::istringstream viss(v);
-                std::string token;
-                std::getline(viss, token, '/');
-                return std::stoi(token) - 1; // OBJ indices start at 1
-            };
+		{
+			float x, y, z;
+			iss >> x >> y >> z;
+			temp_texture_coordinates.push_back(glsl::vec4(x, y, z, 0.0f));
+		}
+		else if (prefix == "f")
+		{
+			auto parseVertex = [&](const std::string& v) -> int {
+				std::istringstream viss(v);
+				std::string token;
+				std::getline(viss, token, '/');
+				return std::stoi(token) - 1; // OBJ indices start at 1
+			};
 
-            // Read all vertex indices from the face
-            std::vector<int> faceIndices;
-            std::string vertexStr;
-            while (iss >> vertexStr) {
-                faceIndices.push_back(parseVertex(vertexStr));
-            }
+			// Read all vertex indices from the face
+			std::vector<int> faceIndices;
+			std::string vertexStr;
+			while (iss >> vertexStr) {
+				faceIndices.push_back(parseVertex(vertexStr));
+			}
 
-            // Triangulate using fan triangulation
-            // For a polygon with vertices v0, v1, v2, ..., vN
-            // Create triangles: (v0, v1, v2), (v0, v2, v3), ..., (v0, vN-1, vN)
-            if (faceIndices.size() >= 3) {
-                for (size_t i = 1; i + 1 < faceIndices.size(); ++i) {
-                    this->mesh.push_back(VectorI3(faceIndices[0], faceIndices[i], faceIndices[i + 1]));
-                }
-            }
-        }*/
-    }
+			// Triangulate using fan triangulation
+			// For a polygon with vertices v0, v1, v2, ..., vN
+			// Create triangles: (v0, v1, v2), (v0, v2, v3), ..., (v0, vN-1, vN)
+			if (faceIndices.size() >= 3) {
+				for (size_t i = 1; i + 1 < faceIndices.size(); ++i) {
+					this->mesh.push_back(VectorI3(faceIndices[0], faceIndices[i], faceIndices[i + 1]));
+				}
+			}
+		}*/
+	}
 
-    this->vertices = temp_vertices;
-    this->normals = temp_normals;
+	this->vertices = temp_vertices;
+	this->normals = temp_normals;
 	this->texture = temp_texture;
 
-    return true;
+	return true;
 }
 
 bool Mesh::loadMTL(std::vector<Material*>* materials, std::map<std::string, size_t>* materialName2Idx)
 {
-    std::ifstream file = dir / fileMTL;
-    if (!file.is_open())
-    {
-        Logger::log(LogLevel::ERROR, "Failed to open MTL file: " + fileMTL);
-        return false;
-    }
+	std::ifstream file = dir / fileMTL;
+	if (!file.is_open())
+	{
+		Logger::log(LogLevel::ERROR, "Failed to open MTL file: " + fileMTL);
+		return false;
+	}
 
-    std::string line;
+	std::string line;
 	std::map<std::string, int> elems = {
 		{"newmtl", 1},
 
@@ -222,10 +222,10 @@ bool Mesh::loadMTL(std::vector<Material*>* materials, std::map<std::string, size
 	float x, y, z, w;
 
 	while (std::getline(file, line))
-    {
-        std::istringstream iss(line);
-        std::string prefix;
-        iss >> prefix;
+	{
+		std::istringstream iss(line);
+		std::string prefix;
+		iss >> prefix;
 
 		x = y = z = w =0.f;
 		auto it = elems.find(prefix);
@@ -236,7 +236,7 @@ bool Mesh::loadMTL(std::vector<Material*>* materials, std::map<std::string, size
 		{
 			case 1:
 					if (!newMtl.name.empty()) {
-						Material* newMaterial = new Material(newMtl);
+						Material* newMaterial = new Material(newMtl, dir);
 						(*materialName2Idx)[newMtl.name] = materials->size();
 						materials->push_back(newMaterial);
 					}
@@ -303,7 +303,7 @@ bool Mesh::loadMTL(std::vector<Material*>* materials, std::map<std::string, size
 	}
 
 	if (!newMtl.name.empty()) {
-		Material* newMaterial = new Material(newMtl);
+		Material* newMaterial = new Material(newMtl, dir);
 		(*materialName2Idx)[newMtl.name] = materials->size();
 		materials->push_back(newMaterial);
 	}
@@ -313,7 +313,7 @@ bool Mesh::loadMTL(std::vector<Material*>* materials, std::map<std::string, size
 
 bool Mesh::build(shape_lib_element& sle)
 {
-    (void)sle;
-    this->transform();
-    return true;
+	(void)sle;
+	this->transform();
+	return true;
 }

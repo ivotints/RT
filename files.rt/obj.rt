@@ -65,14 +65,16 @@ C	0,0,0	0,0,-1	50
 # obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/cube_8.obj
 # obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
 
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/Untitled.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cone_48x4.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cube_8.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/icosphere_2_flat.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cone_trunc_48x8.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/torus_32.obj
-obj	0,0,0	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
+# # obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/Untitled.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cone_48x4.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cube_8.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/icosphere_2_flat.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cone_trunc_48x8.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/torus_32.obj
+# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
+
+obj	0,0,0	0,1,0	1	./files.obj/lib/blender/circle_light_8.obj

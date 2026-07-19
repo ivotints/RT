@@ -74,6 +74,7 @@ WORLD_SRC := $(addprefix $(WORLD_DIR)/, $(WORLD_CPP))
 OBJECT_DIR := $(GRATH_DIR)/object
 OBJECT_CPP :=	object.cpp \
 				material.cpp \
+				texture.cpp \
 				information.cpp
 OBJECT_SRC := $(addprefix $(OBJECT_DIR)/, $(OBJECT_CPP))
 

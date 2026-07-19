@@ -1,55 +1,57 @@
-#include "material.hpp"
 #include <algorithm>
+#include <filesystem>
+#include "material.hpp"
 
 Material::Material() {};
 
-Material::Material(const NewMtl& m)
+Material::Material(const NewMtl& m, const std::filesystem::path dir)
 {
-    albedo = {
-        m.Kd.x,
-        m.Kd.y,
-        m.Kd.z,
-        m.d
-    };
+	albedo = {
+		m.Kd.x,
+		m.Kd.y,
+		m.Kd.z,
+		m.d
+	};
 
-    emissive = {0.f, 0.f, 0.f, 1.f};
+	emissive = {0.f, 0.f, 0.f, 1.f};
 
-    specular = {
-        m.Ks.x,
-        m.Ks.y,
-        m.Ks.z,
-        1.f
-    };
+	specular = {
+		m.Ks.x,
+		m.Ks.y,
+		m.Ks.z,
+		1.f
+	};
 
-    transmission = {
-        m.Tf.x,
-        m.Tf.y,
-        m.Tf.z,
-        1.f
-    };
+	transmission = {
+		m.Tf.x,
+		m.Tf.y,
+		m.Tf.z,
+		1.f
+	};
 
-    opacity = m.d;
-    ior = m.Ni;
-    illum = m.illum;
+	opacity = m.d;
+	ior = m.Ni;
+	illum = m.illum;
 
-    metalness = 0.f;
-    ao = 1.f;
+	metalness = 0.f;
+	ao = 1.f;
 
-    roughness = std::sqrt(2.f / (m.Ns + 2.f));
-    roughness = std::clamp(roughness, 0.02f, 1.f);
+	roughness = std::sqrt(2.f / (m.Ns + 2.f));
+	roughness = std::clamp(roughness, 0.02f, 1.f);
 
-    height = 0.f;
+	height = 0.f;
 
-    albedoMap = nullptr;    // map_Kd
-    opacityMap = nullptr;   // map_d
-    normalMap = nullptr;    // bump / map_Bump
+	std::filesystem::path filePath = dir / m.map_Kd;
+	albedoMap = new Texture(filePath.c_str());	// map_Kd
+	opacityMap = nullptr;   // map_d
+	normalMap = nullptr;	// bump / map_Bump
 
-    emissiveMap = nullptr;
-    metalnessMap = nullptr;
-    roughnessMap = nullptr;
-    aoMap = nullptr;
-    iorMap = nullptr;
-    heightMap = nullptr;
+	emissiveMap = nullptr;
+	metalnessMap = nullptr;
+	roughnessMap = nullptr;
+	aoMap = nullptr;
+	iorMap = nullptr;
+	heightMap = nullptr;
 }
 
 Material::~Material()
