@@ -8,7 +8,6 @@ World::World() : bvh(BVH(this))
 	objectCounters[ObjectGroup::LIGHTS] = 0;
 	objectCounters[ObjectGroup::SHAPES] = 0;
 	objectCounters[ObjectGroup::PLANES] = 0;
-
 }
 
 World::~World()

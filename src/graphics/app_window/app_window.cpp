@@ -71,54 +71,54 @@ bool AppWindow::toggleFlag(Uint16 flag) {
 }
 
 bool AppWindow::setActiveCamera(int i) {
-	if (i > 0 && active_camera == p_world->cameras.size() - 1)
-		active_camera = 0;
-	else if (i < 0 && active_camera == 0)
-		active_camera = p_world->cameras.size() - 1;
+	if (i > 0 && p_world->active_camera == p_world->cameras.size() - 1)
+		p_world->active_camera = 0;
+	else if (i < 0 && p_world->active_camera == 0)
+		p_world->active_camera = p_world->cameras.size() - 1;
 	else
-		active_camera = active_camera + i;
+		p_world->active_camera = p_world->active_camera + i;
 	return true;
 }
 
 bool AppWindow::setActiveShapeIdx(size_t idx) {
-	active_shape = idx;
+	p_world->active_shape = idx;
 	return true;
 }
 
 bool AppWindow::setActiveShape(int i) {
-	if (i > 0 && active_shape == p_world->shapes.size() - 1)
-		active_shape = 0;
-	else if (i < 0 && active_shape == 0)
-		active_shape = p_world->shapes.size() - 1;
+	if (i > 0 && p_world->active_shape == p_world->shapes.size() - 1)
+		p_world->active_shape = 0;
+	else if (i < 0 && p_world->active_shape == 0)
+		p_world->active_shape = p_world->shapes.size() - 1;
 	else
-		active_shape = active_shape + i;
+		p_world->active_shape = p_world->active_shape + i;
 	return true;
 }
 
 bool AppWindow::setActiveLight(int i) {
-	if (i > 0 && active_light == p_world->lights.size() - 1)
-		active_light = 0;
-	else if (i < 0 && active_light == 0)
-		active_light = p_world->lights.size() - 1;
+	if (i > 0 && p_world->active_light == p_world->lights.size() - 1)
+		p_world->active_light = 0;
+	else if (i < 0 && p_world->active_light == 0)
+		p_world->active_light = p_world->lights.size() - 1;
 	else
-		active_light = active_light + i;
+		p_world->active_light = p_world->active_light + i;
 	return true;
 }
 
 Camera* AppWindow::getActiveCamera() {
-	return p_world->cameras[active_camera];
+	return p_world->cameras[p_world->active_camera];
 }
 
 Shape* AppWindow::getActiveShape() {
-	return p_world->shapes[active_shape];
+	return p_world->shapes[p_world->active_shape];
 }
 
 size_t AppWindow::getActiveShapeIdx() {
-	return active_shape;
+	return p_world->active_shape;
 }
 
 Light* AppWindow::getActiveLight() {
-	return p_world->lights[active_light];
+	return p_world->lights[p_world->active_light];
 }
 
 void AppWindow::quit() {

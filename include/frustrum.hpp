@@ -18,7 +18,7 @@ struct Frustum {
 		Far
 	};
 
-	struct Plane {
+	struct FrustumPlane {
 		glsl::vec3 normal;
 		float d;
 
@@ -27,19 +27,19 @@ struct Frustum {
 		}
 	};
 
-	Plane planes[6];
+	FrustumPlane planes[6];
 
-	inline Plane fromPointNormal(const glsl::vec3& point, const glsl::vec3& normal)
+	inline FrustumPlane fromPointNormal(const glsl::vec3& point, const glsl::vec3& normal)
 	{
-		Plane p;
+		FrustumPlane p;
 		p.normal = glsl::normalize(normal);
 		p.d = -glsl::dot(p.normal, point);
 		return p;
 	}
 
-	inline Plane fromPoints(const glsl::vec3& a, const glsl::vec3& b, const glsl::vec3& c)
+	inline FrustumPlane fromPoints(const glsl::vec3& a, const glsl::vec3& b, const glsl::vec3& c)
 	{
-		Plane p;
+		FrustumPlane p;
 
 		glsl::vec3 ab = b - a;
 		glsl::vec3 ac = c - a;
@@ -50,7 +50,7 @@ struct Frustum {
 		return p;
 	}
 
-	inline void fixPlaneOrientation(Plane& p, const glsl::vec3& insidePoint)
+	inline void fixPlaneOrientation(FrustumPlane& p, const glsl::vec3& insidePoint)
 	{
 		if (p.distance(insidePoint) < 0.0f) {
 			p.normal = -p.normal;
@@ -141,7 +141,7 @@ struct Frustum {
 		float pf,nf;
 
 		for (size_t i = 0; i < 6; ++i) {
-			const Plane& p = planes[i];
+			const FrustumPlane& p = planes[i];
 
 			// positive/negative vertex
 			glsl::vec3 pVertex = box.min;

@@ -21,7 +21,8 @@ bool createAmbianceLight(const Args& line, World& world);
 bool createDirectLight(const Args& line, World& world);
 
 bool createObject(const Args& line, World& world);
-bool createParallelLight(const Args& line, World& world);
+bool createPlane(const Args& line, World& world);
+// bool createEmitterLight(const Args& line, World& world);
 bool createObjMesh(const Args& line, World& world);
 
 bool getFloat(const std::string &token, float &out);

@@ -111,7 +111,7 @@ Transmission → thin translucency (glass, thin plastic).
 #include "GLSL/glsl.hpp"
 #include "color.hpp"
 
-typedef glsl::vec4 Colorf;
+enum HitObject {HIT_INFINITY, HIT_PLANE, HIT_SHAPE, HIT_LIGHT};
 
 struct NewMtl
 {
@@ -161,10 +161,159 @@ struct NewMtl
 	}
 };
 
+enum MaterialType {DIFFUSE, METAL, MIRROR, GLASS, EMISSIVE};
+
+inline MaterialType classify(const NewMtl& m)
+{
+    float kd = glsl::length(m.Kd);
+    float ks = glsl::length(m.Ks);
+
+    // Прозрачность
+    if (m.d < 0.99f || m.Ni > 1.01f || glsl::length(m.Tf - glsl::vec3(1.0f)) > 0.01f)
+    {
+        return MaterialType::GLASS;
+    }
+
+    // Очень сильный specular + очень высокий Ns
+    if (ks > 1.0f && m.Ns > 500.0f)
+    {
+        return MaterialType::MIRROR;
+    }
+
+    // Сильный specular, мало diffuse
+    if (ks > kd && ks > 0.5f)
+    {
+        return MaterialType::METAL;
+    }
+
+    return MaterialType::DIFFUSE;
+}
+
+/**
+ * @class Material
+ * @brief Describes the optical and physical properties of a surface.
+ *
+ * A Material defines how a surface interacts with light after a ray-object
+ * intersection. Depending on its type, a material may reflect, absorb,
+ * transmit or emit light. The renderer uses these parameters to evaluate
+ * the corresponding BRDF/BTDF model and to continue path tracing.
+ *
+ * The class supports the following material models:
+ *   - Diffuse (Lambertian reflection)
+ *   - Mirror (ideal specular reflection)
+ *   - Metal (conductive reflection)
+ *   - Glass (refraction and Fresnel reflection)
+ *
+ * In addition to surface properties, a material may be self-emissive,
+ * allowing any object to act as an area light source without requiring
+ * a dedicated light object.
+ *
+ * Emissive materials distinguish between:
+ *   - visibleIntensity  : brightness when the material is viewed directly;
+ *   - lightingIntensity : energy emitted into the scene during global
+ *                         illumination calculations.
+ *
+ * This separation makes it possible to create visually bright materials
+ * (e.g. LED displays or fluorescent paint) without forcing them to emit
+ * the same amount of physical light into the scene.
+ *
+ * Most material parameters may optionally be overridden by texture maps,
+ * allowing spatial variation of surface properties such as albedo,
+ * roughness, metalness, opacity and normals.
+ *
+ * Material instances can be constructed directly or loaded from a
+ * Wavefront MTL file. During import, legacy Phong parameters are converted
+ * into the renderer's physically based representation whenever possible.
+ *
+ * All color values are stored in linear color space.
+ */
+class Material
+{
+public:
+	//------------------------------------------------------------------------
+	// Material type
+	//------------------------------------------------------------------------
+
+	MaterialType materialType = DIFFUSE;        // Shading model (Diffuse, Mirror, Metal, Glass...)
+
+	//------------------------------------------------------------------------
+	// Surface properties
+	//------------------------------------------------------------------------
+
+	Colorf albedo {1.f, 1.f, 1.f, 1.f};         // Base color (linear RGB), alpha ignored
+	Colorf specular {0.04f, 0.04f, 0.04f, 1.f}; // Specular reflectance (F0)
+	Colorf transmission {0.f, 0.f, 0.f, 1.f};  // Transmission tint
+
+	//------------------------------------------------------------------------
+	// Light emission
+	//------------------------------------------------------------------------
+
+	Colorf visibleEmission {0.f, 0.f, 0.f, 1.f};   // Visible when the camera ray hits the light source
+	Colorf lightingEmission {0.f, 0.f, 0.f, 1.f};  // Emitted into the scene during light transport
+
+	float emissionIntensity = 1.f;                 // Intensity multiplier
+	float emissionExponent = 1.f;                  // Angular falloff (1 = Lambert, >1 = directional)
+
+	//------------------------------------------------------------------------
+	// Physically Based Rendering (PBR)
+	//------------------------------------------------------------------------
+
+	float metalness = 0.f;                      // [0..1] Metalness
+	float roughness = 0.5f;                     // [0..1] Surface roughness
+	float opacity = 1.f;                        // [0..1] Opacity
+	float ambientOcclusion = 1.f;               // Ambient occlusion multiplier
+
+	float indexOfRefraction = 1.5f;             // Index of refraction (IOR)
+
+	//------------------------------------------------------------------------
+	// Geometry
+	//------------------------------------------------------------------------
+
+	float heightScale = 0.f;                    // Height / displacement scale
+
+	//------------------------------------------------------------------------
+	// Rendering
+	//------------------------------------------------------------------------
+
+	bool doubleSided = false;                   // Render both sides of the surface
+
+	int illumModel = 2;                         // OBJ/MTL illumination model (legacy)
+
+	//------------------------------------------------------------------------
+	// Reserved
+	//------------------------------------------------------------------------
+
+	float reserved0 = 0.f;
+	float reserved1 = 0.f;
+
+	//------------------------------------------------------------------------
+	// Texture maps
+	//------------------------------------------------------------------------
+
+	Texture* albedoMap = nullptr;               // Base color
+	Texture* emissionMap = nullptr;             // Emission
+
+	Texture* metalnessMap = nullptr;            // Metalness
+	Texture* roughnessMap = nullptr;            // Roughness
+	Texture* opacityMap = nullptr;              // Opacity
+	Texture* ambientOcclusionMap = nullptr;     // Ambient occlusion
+
+	Texture* indexOfRefractionMap = nullptr;    // IOR
+	Texture* heightMap = nullptr;               // Height / displacement
+	Texture* normalMap = nullptr;               // Tangent-space normal map
+
+public:
+    Material();
+    Material(const NewMtl&, const std::filesystem::path&);
+    virtual ~Material();
+};
+
+/*
 class Material
 {
 private:
 public:
+	MaterialType materialType = DIFFUSE;
 	Colorf albedo {1.f,1.f,1.f,1.f};	// linear RGBA, A = opacity optionally;
 	Colorf emissive {0.f,0.f,0.f,1.f};
 
@@ -199,3 +348,4 @@ public:
 	Material(const NewMtl&, const std::filesystem::path);
 	virtual ~Material();
 };
+*/

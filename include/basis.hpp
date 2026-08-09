@@ -7,6 +7,11 @@ class Basis
 {
 private:
 public:
+	// union {
+	// 	struct { glsl::vec3 coord, i, j, k; };
+	// 	struct { glsl::vec3 eye, right, up, forward; };
+	// };
+	
 	glsl::vec3 coord;
 	glsl::vec3 i;
 	glsl::vec3 j;

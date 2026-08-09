@@ -233,7 +233,8 @@ bool BVH::intersectBLASNode(Shape* shape, const BVHNode& node, const Ray& ray, H
 		for (size_t i = 0; i < leaf.count; ++i)
 		{
 			size_t triIdx = leaf.start + i;
-			hitAnything = shape->intersectTriangle(triIdx, ray, hit);
+			if (shape->intersectTriangle(triIdx, ray, hit))
+				hitAnything = true;
 		}
 		return hitAnything;
 	}

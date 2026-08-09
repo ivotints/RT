@@ -6,11 +6,10 @@
 #include <unordered_map>
 
 #include "mesh.hpp"
-#include "parallel_light.hpp"
 #include "plane.hpp"
 #include "primitive_shape.hpp"
 
-namespace {
+// namespace {
 
 std::string toLowerCopy(std::string value)
 {
@@ -107,7 +106,9 @@ bool resolveObjectType(const std::string& token, ObjectType& out)
 		{"to", TORUS},
 		{"sphere_alt", SPHERE_ALT},
 		{"sa", SPHERE_ALT},
+		{"square_light", SQUARE_LIGHT},
 		{"sl", SQUARE_LIGHT},
+		{"circle_light", CIRCLE_LIGHT},
 		{"cl", CIRCLE_LIGHT},
 	};
 
@@ -120,104 +121,113 @@ bool resolveObjectType(const std::string& token, ObjectType& out)
 	return true;
 }
 
-bool applyMaterialOrColor(Shape& shape, const std::string& token, World& world)
+bool applyMaterial(Object& object, const std::string& token, World& world)
 {
+	Color color = Color(255, 255, 255, 255);
+	bool new_material  = false;
+
 	if (token == "-")
-	{
-		shape.color = Color(255, 255, 255, 255);
-		// shape.material_name.clear();
-		// shape.material = nullptr;
-		return true;
-	}
+		new_material = true;
 
 	_Color rgb;
 	if (get_Color(token, rgb))
 	{
-		shape.color.rgba = rgb;
-		// shape.material_name.clear();
-		// shape.material = nullptr;
-		return true;
+		color.rgba = rgb;
+		new_material = true;
 	}
 
-	const std::string materialName = toLowerCopy(token);
-	const auto it = world.materialName2Idx.find(materialName);
-	if (it == world.materialName2Idx.end())
-	{
-		Logger::log(LogLevel::ERROR, "Object: unknown material", token);
-		return false;
+	size_t idx;
+	if (new_material) {
+		Material* material = new Material();
+		material->albedo = Colorf(Color::Color2Colorf(color));
+		
+		idx = world.materials.size();
+		std::string materialName = std::to_string(object.type).append("_").append(std::to_string(idx));
+		world.materialName2Idx[materialName] = idx;
+		world.materials.push_back(material);
+	} else {
+		const std::string materialName = toLowerCopy(token);
+		const auto it = world.materialName2Idx.find(materialName);
+		if (it == world.materialName2Idx.end())
+		{
+			Logger::log(LogLevel::ERROR, "Object: unknown material", token);
+			return false;
+		}
+		idx = it->second;
 	}
-	shape.materialIndices.assign(shape.mesh.size(), it->second);
+	object.materialIdx = idx;
+	// shape.materialIndices.assign(shape.mesh.size(), idx);
 	return true;
 }
 
-} // namespace
+// } // namespace
 
-void ensureMaterialPlaceholders(World& world)
-{
-	if (world.materialName2Idx.find("glass") == world.materialName2Idx.end())
-	{
-		Material* glass = new Material();
-		glass->albedo = Colorf(0.98f, 0.99f, 1.0f, 1.0f);
-		glass->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
-		glass->metalness = 0.0f;
-		glass->roughness = 0.0f;
-		glass->opacity = 0.05f;
-		glass->ao = 1.0f;
-		glass->ior = 1.5f;
-		glass->height = 0.0f;
+// void ensureMaterialPlaceholders(World& world)
+// {
+// 	if (world.materialName2Idx.find("glass") == world.materialName2Idx.end())
+// 	{
+// 		Material* glass = new Material();
+// 		glass->albedo = Colorf(0.98f, 0.99f, 1.0f, 1.0f);
+// 		glass->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
+// 		glass->metalness = 0.0f;
+// 		glass->roughness = 0.0f;
+// 		glass->opacity = 0.05f;
+// 		glass->ao = 1.0f;
+// 		glass->ior = 1.5f;
+// 		glass->height = 0.0f;
 		
-		world.materialName2Idx["glass"] = world.materials.size();
-		world.materials.push_back(glass);
-	}
+// 		world.materialName2Idx["glass"] = world.materials.size();
+// 		world.materials.push_back(glass);
+// 	}
 
-	if (world.materialName2Idx.find("mirror") == world.materialName2Idx.end())
-	{
-		Material* mirror = new Material();
-		mirror->albedo = Colorf(0.95f, 0.95f, 0.95f, 1.0f);
-		mirror->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
-		mirror->metalness = 0.99f;
-		mirror->roughness = 0.0f;
-		mirror->opacity = 1.0f;
-		mirror->ao = 1.0f;
-		mirror->ior = 1.0f;
-		mirror->height = 0.0f;
+// 	if (world.materialName2Idx.find("mirror") == world.materialName2Idx.end())
+// 	{
+// 		Material* mirror = new Material();
+// 		mirror->albedo = Colorf(0.95f, 0.95f, 0.95f, 1.0f);
+// 		mirror->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
+// 		mirror->metalness = 0.99f;
+// 		mirror->roughness = 0.0f;
+// 		mirror->opacity = 1.0f;
+// 		mirror->ao = 1.0f;
+// 		mirror->ior = 1.0f;
+// 		mirror->height = 0.0f;
 		
-		world.materialName2Idx["mirror"] = world.materials.size();
-		world.materials.push_back(mirror);
-	}
+// 		world.materialName2Idx["mirror"] = world.materials.size();
+// 		world.materials.push_back(mirror);
+// 	}
 
-	if (world.materialName2Idx.find("gold") == world.materialName2Idx.end())
-	{
-		Material* gold = new Material();
-		gold->albedo = Colorf(1.0f, 0.766f, 0.336f, 1.0f);
-		gold->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
-		gold->metalness = 1.0f;
-		gold->roughness = 0.2f;
-		gold->opacity = 1.0f;
-		gold->ao = 1.0f;
-		gold->ior = 1.0f;
-		gold->height = 0.0f;
+// 	if (world.materialName2Idx.find("gold") == world.materialName2Idx.end())
+// 	{
+// 		Material* gold = new Material();
+// 		gold->albedo = Colorf(1.0f, 0.766f, 0.336f, 1.0f);
+// 		gold->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
+// 		gold->metalness = 1.0f;
+// 		gold->roughness = 0.2f;
+// 		gold->opacity = 1.0f;
+// 		gold->ao = 1.0f;
+// 		gold->ior = 1.0f;
+// 		gold->height = 0.0f;
 
-		world.materialName2Idx["gold"] = world.materials.size();
-		world.materials.push_back(gold);
-	}
+// 		world.materialName2Idx["gold"] = world.materials.size();
+// 		world.materials.push_back(gold);
+// 	}
 
-	if (world.materialName2Idx.find("silver") == world.materialName2Idx.end())
-	{
-		Material* silver = new Material();
-		silver->albedo = Colorf(0.972f, 0.960f, 0.915f, 1.0f);
-		silver->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
-		silver->metalness = 1.0f;
-		silver->roughness = 0.12f;
-		silver->opacity = 1.0f;
-		silver->ao = 1.0f;
-		silver->ior = 1.0f;
-		silver->height = 0.0f;
+// 	if (world.materialName2Idx.find("silver") == world.materialName2Idx.end())
+// 	{
+// 		Material* silver = new Material();
+// 		silver->albedo = Colorf(0.972f, 0.960f, 0.915f, 1.0f);
+// 		silver->emissive = Colorf(0.0f, 0.0f, 0.0f, 1.0f);
+// 		silver->metalness = 1.0f;
+// 		silver->roughness = 0.12f;
+// 		silver->opacity = 1.0f;
+// 		silver->ao = 1.0f;
+// 		silver->ior = 1.0f;
+// 		silver->height = 0.0f;
 
-		world.materialName2Idx["silver"] = world.materials.size();
-		world.materials.push_back(silver);
-	}
-}
+// 		world.materialName2Idx["silver"] = world.materials.size();
+// 		world.materials.push_back(silver);
+// 	}
+// }
 
 bool createCamera(const Args& line, World& world)
 {
@@ -280,30 +290,32 @@ bool createCamera(const Args& line, World& world)
 bool createAmbianceLight(const Args& line, World& world)
 {
 	Logger::log(DEBUG, "Create ambiance light");
-	AmbianceLight* light = new AmbianceLight(world.objectCounters[LIGHTS]);
+	// AmbianceLight* light = new AmbianceLight(world.objectCounters[LIGHTS]);
 
 	if (line.size() != 3)
 	{
 		Logger::log(LogLevel::ERROR, "AmbianceLight: wrong number of arguments");
-		delete light;
+		// delete light;
 		return false;
 	}
 
-	if (!getFloat(line[1], light->ratio))
+	if (!getFloat(line[1], world.ambientStrength))
 	{
 		Logger::log(LogLevel::ERROR, "AmbianceLight: invalid ratio");
-		delete light;
+		// delete light;
 		return false;
 	}
 
-	if (!get_Color(line[2], light->color.rgba))
+	Color tmpColor = Color();
+	if (!get_Color(line[2], tmpColor.rgba))
 	{
 		Logger::log(LogLevel::ERROR, "AmbianceLight: invalid color");
-		delete light;
+		// delete light;
 		return false;
 	}
 
-	world.lights.push_back(light);
+	world.ambientColor = Color::Color2Colorf(tmpColor);
+	// world.lights.push_back(light);
 	Logger::log(DEBUG, "Create ambiance light - OK");
 	return true;
 }
@@ -355,7 +367,7 @@ bool createObject(const Args& line, World& world)
 		return false;
 	}
 
-	if (line.size() != 5)
+	if (line.size() != 5 && line.size() != 7)
 	{
 		Logger::log(LogLevel::ERROR, "Object: wrong number of arguments", line[0]);
 		return false;
@@ -382,45 +394,46 @@ bool createObject(const Args& line, World& world)
 		return false;
 	}
 
-	if (objectType == PLANE)
-	{
-		Plane* plane = new Plane(world.objectCounters[PLANES]);
-		plane->basis.coord = position;
-		plane->basis.CreateFromUp(glsl::vec4(direction, 0.f));
-		plane->halfSize = glsl::vec2(50.f * scale.x, 50.f * scale.z);
-
-		if (!applyMaterialOrColor(*plane, line[4], world))
-		{
-			delete plane;
-			return false;
-		}
-
-		world.shapes.push_back(plane);
-		Logger::log(DEBUG, "Create plane - OK");
-		return true;
-	}
-
 	PrimitiveShape* shape = new PrimitiveShape(world.objectCounters[SHAPES], objectType);
 	glsl::vec3 objectPosition = position;
 	glsl::vec3 objectScale = scale;
-
-	// if (objectType == CYLINDER)
-	// {
-	// 	// Cylinder source mesh uses a doubled local height range.
-	// 	// Interpret parsed height as full height value.
-	// 	const float fullHeight = objectScale.z;
-	// 	objectScale.z = fullHeight * 0.5f;
-	// 	objectPosition += direction * (objectScale.z * 0.5f);
-	// }
 
 	shape->basis.coord = objectPosition;
 	shape->basis.CreateFromUp(glsl::vec4(direction, 0.f));
 	shape->scale = objectScale;
 
-	if (!applyMaterialOrColor(*shape, line[4], world))
+	if (!applyMaterial(*shape, line[4], world))
 	{
 		delete shape;
 		return false;
+	}
+
+	if (line.size() > 5) {
+		shape->ho = HIT_LIGHT;
+
+		if (!getFloat(line[5], shape->emissiveStrength))
+		{
+			Logger::log(LogLevel::ERROR, "Object: invalid ratio");
+			delete shape;
+			return false;
+		}
+
+		if (!getFloat(line[6], shape->emissiveAngle))
+		{
+			Logger::log(LogLevel::ERROR, "Object: invalid maxAngle");
+			delete shape;
+			return false;
+		}
+		
+		shape->emissiveAngle = std::clamp(shape->emissiveAngle, 0.0f, 90.0f);
+		shape->cosEmissionAngle = std::cos(shape->emissiveAngle * M_PIf / 180.f);
+
+		Material *material = world.materials[shape->materialIdx];
+		material->visibleEmission = material->albedo;
+		material->lightingEmission = material->albedo;
+		material->emissionIntensity = shape->emissiveStrength;
+
+		world.emissionShapes.push_back(shape);
 	}
 
 	world.shapes.push_back(shape);
@@ -428,52 +441,173 @@ bool createObject(const Args& line, World& world)
 	return true;
 }
 
-bool createParallelLight(const Args& line, World& world)
+bool createPlane(const Args& line, World& world)
 {
-	Logger::log(DEBUG, "Create parallel light");
-	ParallelLight* light = new ParallelLight(world.objectCounters[LIGHTS]);
+	ObjectType objectType;
+	if (!resolveObjectType(line[0], objectType))
+	{
+		Logger::log(LogLevel::ERROR, "Plane: unknown type", line[0]);
+		return false;
+	}
 
 	if (line.size() != 5)
 	{
-		Logger::log(LogLevel::ERROR, "ParallelLight: wrong number of arguments");
-		delete light;
+		Logger::log(LogLevel::ERROR, "Plane: wrong number of arguments", line[0]);
 		return false;
 	}
 
-	if (!get3Floats(line[1], light->basis.coord))
+	glsl::vec3 position;
+	if (!get3Floats(line[1], position))
 	{
-		Logger::log(LogLevel::ERROR, "ParallelLight: invalid coordinates");
-		delete light;
+		Logger::log(LogLevel::ERROR, "Plane: invalid position", line[1]);
 		return false;
 	}
 
-	glsl::vec3 norm;
-	if (!get3Floats(line[2], norm) || glsl::length(norm) < EPS_GEOM)
+	glsl::vec3 normal;
+	if (!parseDirectionToken(line[2], normal))
 	{
-		Logger::log(LogLevel::ERROR, "ParallelLight: invalid normal");
-		delete light;
+		Logger::log(LogLevel::ERROR, "Plane: invalid normal", line[2]);
 		return false;
 	}
-	light->basis.CreateFromUp(glsl::vec4(glsl::normalize(norm), 0.f));
 
-	if (!getFloat(line[3], light->ratio))
+	glsl::vec3 scale;
+	if (!parseScaleToken(line[3], scale))
 	{
-		Logger::log(LogLevel::ERROR, "ParallelLight: invalid ratio");
-		delete light;
+		Logger::log(LogLevel::ERROR, "Object: invalid scale", line[3]);
 		return false;
 	}
 
-	if (!get_Color(line[4], light->color.rgba))
+	Plane* plane = new Plane(world.objectCounters[PLANES]);
+	plane->basis.coord = position;
+	plane->basis.CreateFromUp(glsl::vec4(normal, 0.f));
+
+	glsl::vec3 mtpV3 = plane->basis.j;
+	plane->basis.j = plane->basis.k;
+	plane->basis.k = mtpV3; 
+
+	plane->basis.i = plane->basis.i * scale;
+	plane->basis.j = plane->basis.j * scale;
+
+	if (!applyMaterial(*plane, line[4], world))
 	{
-		Logger::log(LogLevel::ERROR, "ParallelLight: invalid color");
-		delete light;
+		delete plane;
 		return false;
 	}
 
-	world.lights.push_back(light);
-	Logger::log(DEBUG, "Create parallel light - OK");
+	world.planes.push_back(plane);
+	Logger::log(DEBUG, "Create plane - OK", line[0]);
 	return true;
 }
+
+// bool createEmitterLight(const Args& line, World& world)
+// {
+// 	ObjectType objectType;
+// 	if (!resolveObjectType(line[0], objectType))
+// 	{
+// 		Logger::log(LogLevel::ERROR, "Object: unknown type", line[0]);
+// 		return false;
+// 	}
+
+// 	if (line.size() != 6)
+// 	{
+// 		Logger::log(LogLevel::ERROR, "Object: wrong number of arguments", line[0]);
+// 		return false;
+// 	}
+
+// 	glsl::vec3 position;
+// 	if (!get3Floats(line[1], position))
+// 	{
+// 		Logger::log(LogLevel::ERROR, "Object: invalid position", line[1]);
+// 		return false;
+// 	}
+
+// 	glsl::vec3 direction;
+// 	if (!parseDirectionToken(line[2], direction))
+// 	{
+// 		Logger::log(LogLevel::ERROR, "Object: invalid direction", line[2]);
+// 		return false;
+// 	}
+
+// 	glsl::vec3 scale;
+// 	if (!parseScaleToken(line[3], scale))
+// 	{
+// 		Logger::log(LogLevel::ERROR, "Object: invalid scale", line[3]);
+// 		return false;
+// 	}
+
+// 	EmitterLight* light = new EmitterLight(world.objectCounters[SHAPES], objectType);
+// 	light->ho = HIT_LIGHT;
+// 	glsl::vec3 objectPosition = position;
+// 	glsl::vec3 objectScale = scale;
+
+// 	light->basis.coord = objectPosition;
+// 	light->basis.CreateFromUp(glsl::vec4(direction, 0.f));
+// 	light->scale = objectScale;
+
+// 	if (!applyMaterial(*light, line[4], world))
+// 	{
+// 		delete light;
+// 		return false;
+// 	}
+
+// 	if (!getFloat(line[5], light->ratio))
+// 	{
+// 		Logger::log(LogLevel::ERROR, "AmbianceLight: invalid ratio");
+// 		delete light;
+// 		return false;
+// 	}
+
+// 	world.shapes.push_back(light);
+// 	Logger::log(DEBUG, "Create emitter light - OK", line[0]);
+// 	return true;
+// }
+
+// bool createParallelLight(const Args& line, World& world)
+// {
+// 	Logger::log(DEBUG, "Create parallel light");
+// 	ParallelLight* light = new ParallelLight(world.objectCounters[LIGHTS]);
+
+// 	if (line.size() != 5)
+// 	{
+// 		Logger::log(LogLevel::ERROR, "ParallelLight: wrong number of arguments");
+// 		delete light;
+// 		return false;
+// 	}
+
+// 	if (!get3Floats(line[1], light->basis.coord))
+// 	{
+// 		Logger::log(LogLevel::ERROR, "ParallelLight: invalid coordinates");
+// 		delete light;
+// 		return false;
+// 	}
+
+// 	glsl::vec3 norm;
+// 	if (!get3Floats(line[2], norm) || glsl::length(norm) < EPS_GEOM)
+// 	{
+// 		Logger::log(LogLevel::ERROR, "ParallelLight: invalid normal");
+// 		delete light;
+// 		return false;
+// 	}
+// 	light->basis.CreateFromUp(glsl::vec4(glsl::normalize(norm), 0.f));
+
+// 	if (!getFloat(line[3], light->ratio))
+// 	{
+// 		Logger::log(LogLevel::ERROR, "ParallelLight: invalid ratio");
+// 		delete light;
+// 		return false;
+// 	}
+
+// 	if (!get_Color(line[4], light->color.rgba))
+// 	{
+// 		Logger::log(LogLevel::ERROR, "ParallelLight: invalid color");
+// 		delete light;
+// 		return false;
+// 	}
+
+// 	world.lights.push_back(light);
+// 	Logger::log(DEBUG, "Create parallel light - OK");
+// 	return true;
+// }
 
 bool createObjMesh(const Args& line, World& world)
 {

@@ -1,7 +1,6 @@
 #include <cstdlib>
 #include <iostream>
 #include <chrono>
-#include <algorithm>
 #include <thread>
 #include "rt.hpp"
 #include "process.hpp"
@@ -44,7 +43,7 @@ int main(int argc, char* argv[])
 			return EXIT_FAILURE;
 		}
 
-		if (world.lights.size() == 0) {
+		if (world.lights.size() == 0 && (world.ambientStrength <= 0.f) ) {
 			Logger::log(WARNING, "It's too dark! Turn on the light, please");
 			return EXIT_FAILURE;
 		}
@@ -77,7 +76,7 @@ int main(int argc, char* argv[])
 		break;
 	}
 	
-	Shape_Lib::save(*world.shapes[0]);
+	// Shape_Lib::save(*world.shapes[0]);
 	// Shape_Lib::save(*world.shapes[1]);
 	// Shape_Lib::save(*world.shapes[2]);
 	// Shape_Lib::save(*world.shapes[3]);
@@ -171,7 +170,7 @@ int main(int argc, char* argv[])
 				break;
 			}
 		}
-		
+
 		now = SDL_GetPerformanceCounter();
 		appWin.dt = (double)(now - last) / (double)freq; // float в секундах
 		last = now;
@@ -201,7 +200,7 @@ int main(int argc, char* argv[])
 
 			
 			SDL_RenderTexture(appWin.p_renderer, appWin.p_rt_renderer->getFrameTexture(), NULL, NULL);
-			appWin.p_main_menu->draw();
+			// appWin.p_main_menu->draw();
 			SDL_RenderPresent(appWin.p_renderer);
 
 			if (appWin.isFlagSet(AW_SHOW_FSAVE)) {

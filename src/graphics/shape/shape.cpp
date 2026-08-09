@@ -98,6 +98,7 @@ void refitMeshBVH(
 
 Shape::Shape(size_t& id_) : Object(id_)
 {
+	ho = HIT_SHAPE;
 }
 
 Shape::~Shape()
@@ -246,7 +247,7 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 	hit.u = u;
 	hit.v = v;
 	hit.shape = this;
-	hit.meshIndex = triIdx;
+	hit.triIdx = triIdx;
 
 	// 🔹 Барицентрические веса
 	const float w = 1.f - u - v;
@@ -289,7 +290,7 @@ bool Shape::intersectTriangle(size_t triIdx, const Ray& ray, Hit& hit)
 
 	// save hit point for shading / secondary rays
 	hit.position = ray.origin + ray.direction * t;
-	hit.ho = HIT_SHAPE;
+	hit.ho = hit.shape->ho;
 
 	Logger::log(DEBUG, "Intersect triangle", hit.normal);
 	return true;

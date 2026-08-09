@@ -6,6 +6,7 @@
 #include "camera.hpp"
 #include "light.hpp"
 #include "shape.hpp"
+#include "plane.hpp"
 #include "material.hpp"
 
 class BVH;
@@ -20,12 +21,19 @@ public:
 	std::vector<Camera*> cameras;
 	std::vector<Light*> lights;
 	std::vector<Shape*> shapes;
+	std::vector<Shape*> emissionShapes;
 	std::vector<size_t> shapesIndices;
-	std::vector<Shape*> planes;
+	std::vector<Plane*> planes;
 	std::vector<Material*> materials;
 	std::map<std::string, size_t> materialName2Idx;
 	BVH bvh;
 	std::map<ObjectGroup, size_t> objectCounters;
+
+	std::size_t active_camera = 0;
+	std::size_t active_shape = 0;
+	std::size_t active_light = 0;
+	glsl::vec4 ambientColor = glsl::vec4(0.f);
+	float ambientStrength = 0.f;
 
 	World();
 	virtual ~World();

@@ -47,10 +47,14 @@ public:
 	ObjectType type;
 	Basis basis;
 	// Basis basis_c;
-	Color color;
+	// Color color;
 
 	Object(size_t&);
 	virtual ~Object();
+
+	HitObject ho;
+	size_t materialIdx;
+	std::vector<size_t> materialIndices;
 
 	void setFlag(Uint16);
 	void resetFlag(Uint16);

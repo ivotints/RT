@@ -22,5 +22,6 @@ bool PrimitiveShape::build(shape_lib_element& sle)
 	basis.j = basis.j * scale.y;
 	basis.k = basis.k * scale.z;
 	this->transform();
+	materialIndices.assign(mesh.size(), materialIdx);
 	return true;
 }

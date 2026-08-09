@@ -100,8 +100,6 @@ SHAPE_CPP :=	shape.cpp \
 				shape_lib.cpp \
 				primitive_shape.cpp \
 				plane.cpp \
-				sphere.cpp \
-				cylinder.cpp \
 				mesh.cpp
 SHAPE_SRC := $(addprefix $(SHAPE_DIR)/, $(SHAPE_CPP))
 
@@ -113,6 +111,9 @@ BVH_SRC := $(addprefix $(BVH_DIR)/, $(BVH_CPP))
 ## ===== Ray =====
 RAY_DIR := $(GRATH_DIR)/ray
 RAY_CPP :=	ray.cpp \
+			RNG.cpp \
+			plane_check.cpp\
+			light_check.cpp\
 			sampling.cpp
 RAY_SRC := $(addprefix $(RAY_DIR)/, $(RAY_CPP))
 
@@ -120,8 +121,7 @@ RAY_SRC := $(addprefix $(RAY_DIR)/, $(RAY_CPP))
 LIGHT_DIR := $(GRATH_DIR)/light
 LIGHT_CPP :=	light.cpp \
 				ambiance_light.cpp \
-				direct_light.cpp \
-				parallel_light.cpp
+				direct_light.cpp
 LIGHT_SRC := $(addprefix $(LIGHT_DIR)/, $(LIGHT_CPP))
 
 ## ===== RT file =====

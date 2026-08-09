@@ -10,6 +10,10 @@ Color::Color(_Color _rgba) :
 Color::Color(Uint32 _c) : rgba(_Color(_c))
 {}
 
+Color::Color(Uint8 c) :
+	rgba(_Color(c, c, c, c))
+{}
+
 Color::Color(Uint8 _r, Uint8 _g, Uint8 _b, Uint8 _a) :
 	rgba(_Color(_r, _g, _b, _a))
 {}

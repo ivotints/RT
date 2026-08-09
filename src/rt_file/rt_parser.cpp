@@ -73,7 +73,7 @@ ParserMaps createParserMapRT()
 	maps.exact["C"] = &createCamera;
 	maps.exact["A"] = &createAmbianceLight;
 	maps.exact["L"] = &createDirectLight;
-	maps.exact["PL"] = &createParallelLight;
+	// maps.exact["PL"] = &createParallelLight;
 	maps.exact["obj"] = &createObjMesh;
 
 	// case-insensitive names
@@ -85,8 +85,8 @@ ParserMaps createParserMapRT()
 	maps.lowercase["l"] = &createDirectLight;
 
 	// universal object declaration
-	maps.lowercase["plane"] = &createObject;
-	maps.lowercase["pl"] = &createObject;
+	maps.lowercase["plane"] = &createPlane;
+	maps.lowercase["pl"] = &createPlane;
 	maps.lowercase["sphere"] = &createObject;
 	maps.lowercase["sp"] = &createObject;
 	maps.lowercase["cylinder"] = &createObject;
@@ -116,7 +116,7 @@ ParserMaps createParserMapRT()
 
 bool parseRT(const char *path, World &world)
 {
-	ensureMaterialPlaceholders(world);
+	// ensureMaterialPlaceholders(world);
 
 	auto lines = readTokenizedLines(path);
 	if (lines.empty())

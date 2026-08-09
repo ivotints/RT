@@ -24,9 +24,9 @@ private:
 	const char* title;
 	Uint16 flags;
 	Uint32 sdl_window_flags;
-	std::size_t active_camera = 0;
-	std::size_t active_shape = 0;
-	std::size_t active_light = 0;
+	// std::size_t active_camera = 0;
+	// std::size_t active_shape = 0;
+	// std::size_t active_light = 0;
 	Information* p_info = nullptr;
 public:
 	static bool running;

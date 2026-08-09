@@ -41,8 +41,6 @@
 // 	Color getPixel(int x, int y) const;
 // };
 
-typedef glsl::vec4 Colorf;
-
 class Texture
 {
 public:

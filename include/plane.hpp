@@ -2,14 +2,13 @@
 
 #include "shape.hpp"
 
-class Plane : public Shape
+class Plane : public Object
 {
 private:
 public:
-	glsl::vec2 halfSize = glsl::vec2(50.f, 50.f);
+	Basis basis_w;
+	// Material* material = nullptr;
 
 	Plane(size_t&);
 	virtual ~Plane();
-
-	bool build(shape_lib_element&);
 };

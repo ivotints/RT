@@ -4,7 +4,6 @@
 #include "GLSL/glsl.hpp"
 #include "graphics.hpp"
 #include "object.hpp"
-// #include "material.hpp"
 #include "mtl.hpp"
 #include "vector_i.hpp"
 #include "bvh.hpp"
@@ -27,12 +26,17 @@ public:
 	std::vector<glsl::vec4> normals_w;
 	std::vector<glsl::vec4> texture;
 	
-	std::vector<glsl::vec3> tangents;
-	std::vector<glsl::vec3> bitangent;
+	// std::vector<glsl::vec3> tangents;
+	// std::vector<glsl::vec3> bitangent;
 
 	// std::string material_name;
 	// Material* material = nullptr;
-	std::vector<size_t> materialIndices;
+	// size_t materialIdx;
+	// std::vector<size_t> materialIndices;
+	// HitObject ho = HIT_SHAPE;
+	float emissiveStrength = 0.f;
+	float emissiveAngle = 0.f;
+	float cosEmissionAngle = 0.f;
 
 	Shape(size_t&);
 	virtual ~Shape();

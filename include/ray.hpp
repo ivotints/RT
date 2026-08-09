@@ -3,10 +3,13 @@
 #include <array>
 #include <limits>
 #include "GLSL/glsl.hpp"
+#include "color.hpp"
+#include "material.hpp"
+#include "RNG.hpp"
 
 class Shape;
-
-enum HitObject {HIT_INFINITY, HIT_SHAPE, HIT_PLANE};
+class Plane;
+class World;
 
 // Результат пересечения
 struct Hit
@@ -19,15 +22,17 @@ struct Hit
 	glsl::vec4 normal;		// нормаль в точке пересечения
 	glsl::vec2 uv;			// текстурные координаты (0..1)
 
-	size_t meshIndex;		// индекс треугольника в этом объекте
+	size_t triIdx;			// индекс треугольника в этом объектеINFINITY
 	Shape* shape = nullptr;	// указатель на объект/модель, где произошло пересечение
+	Plane* plane = nullptr; // указатель на плосксть, где произошло пересечение
+	// Light* light = nullptr; // указатель на источнрик света, где произошло пересечение
 };
 
 struct Ray
 {
 	alignas(16) glsl::vec4 origin {};
 	alignas(16) glsl::vec4 direction {};	// must be normalized
-	alignas(16) glsl::vec4 invDirection {};	// 1.0 / direction
+	alignas(16) glsl::vec4 invDirection {};	// 1.0 / direction`
 	std::array<int, 3> sign {};				// for AABB traversal
 
 	float tMin { 0.001f };
@@ -57,11 +62,51 @@ struct Ray
 	}
 };
 
+bool intersectPlanes(const Ray&, Hit&, const std::vector<Plane*>&);
+float planeHorizonFade(const glsl::vec4&, const glsl::vec4&);
+glsl::vec4 calculateDirectLighting(Hit &, glsl::vec4 &, World *);
+
+// Color getHitColor(AppWindow& appWin, const Ray& ray, const Hit& hit)
+// {
+// 	// const glsl::vec3 hitPos =
+// 	//	 glsl::vec3(ray.origin) + glsl::vec3(ray.direction) * hit.t;
+
+// 	glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));`
+// `
+// 	if (glsl::dot(normal, glsl::vec3(ray.direction)) > 0.0f)
+// 		normal = -normal;
+
+// 	Material* material = nullptr;
+
+// 	if (hit.shape && hit.meshIndex < hit.shape->materialIndices.size())
+// 	{
+// 		size_t materialIdx = hit.shape->materialIndices[hit.meshIndex];
+
+// 		if (materialIdx < appWin.p_world->materials.size())
+// 			material = appWin.p_world->materials[materialIdx];
+// 	}
+
+// 	Colorf color(1.f, 1.f, 1.f, 1.f);
+
+// 	if (material)
+// 		color = material->albedoMap->sampleF(hit.uv);World
+
+// 	// return material->albedoMap->sample8(hit.uv);
+// 	return lambertAmbient(
+// 		normal,
+// 		glsl::vec3(1.f, 1.f, 1.f),
+// 		color,
+// 		glsl::vec3(.6f, .6f, .6f),
+// 		glsl::vec3(.2f, .2f, .2f)
+// 	);
+// }
+
 // Отдельная структура состояния пути для Monte Carlo
 struct PathState
 {
-	alignas(16) glsl::vec4 throughput { 1.0f, 1.0f, 1.0f, 0.0f };	// RGB + padding
+	alignas(16) glsl::vec4 throughput { 1.0f, 1.0f, 1.0f, 1.0f };	// RGB + padding
 	int depth {0};
+	RNG rng;
 
 	PathState() = default;
 	PathState(const glsl::vec4& t, int d = 0) : throughput(t), depth(d) {}
