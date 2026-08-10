@@ -358,6 +358,52 @@ bool createDirectLight(const Args& line, World& world)
 	return true;
 }
 
+
+namespace EmissionSamples
+{
+    inline constexpr float EPSILON = 0.001f;
+
+    inline const std::array<glsl::vec2, 9> SQUARE = {
+        // углы
+		glsl::vec2(EPSILON,        EPSILON),
+		glsl::vec2(1.0f - EPSILON, EPSILON),
+		glsl::vec2(EPSILON,        1.0f - EPSILON),
+		glsl::vec2(1.0f - EPSILON, 1.0f - EPSILON),
+
+		// внутренний ромб
+		glsl::vec2(0.5f,  0.25f),
+		glsl::vec2(0.25f, 0.5f),
+		glsl::vec2(0.75f, 0.5f),
+		glsl::vec2(0.5f,  0.75f),
+
+		// центр
+		glsl::vec2(0.5f, 0.5f)
+    };
+
+	inline const std::array<glsl::vec2, 9> CIRCLE = {
+		// outer
+		glsl::vec2(0.5f,   EPSILON),
+
+		// inner
+		glsl::vec2(0.264298f, 0.264298f),
+		glsl::vec2(0.735702f, 0.264298f),
+
+		// outer + center + outer
+		glsl::vec2(EPSILON,        0.5f),
+		glsl::vec2(0.5f,           0.5f),
+		glsl::vec2(1.f - EPSILON,  0.5f),
+
+		// inner
+		glsl::vec2(0.264298f, 0.735702f),
+		glsl::vec2(0.735702f, 0.735702f),
+
+		// outer
+		glsl::vec2(0.5f, 1.f - EPSILON)
+	};
+}
+
+
+
 bool createObject(const Args& line, World& world)
 {
 	ObjectType objectType;
@@ -423,6 +469,17 @@ bool createObject(const Args& line, World& world)
 			Logger::log(LogLevel::ERROR, "Object: invalid maxAngle");
 			delete shape;
 			return false;
+		}
+		
+		switch (objectType) {
+			case ObjectType::CIRCLE_LIGHT:
+				shape->emissionSamplePoints = EmissionSamples::CIRCLE;
+				break;
+			case ObjectType::SQUARE_LIGHT:
+				shape->emissionSamplePoints = EmissionSamples::SQUARE;
+				break;
+			defaul:
+				break;
 		}
 		
 		shape->emissiveAngle = std::clamp(shape->emissiveAngle, 0.0f, 90.0f);

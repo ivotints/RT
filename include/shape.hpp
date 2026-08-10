@@ -37,6 +37,7 @@ public:
 	float emissiveStrength = 0.f;
 	float emissiveAngle = 0.f;
 	float cosEmissionAngle = 0.f;
+	std::array<glsl::vec2, 9> emissionSamplePoints;
 
 	Shape(size_t&);
 	virtual ~Shape();

@@ -61,8 +61,18 @@ glsl::vec4 calculateDirectLighting(
 
             if (!blocked)
 			{
+				float referenceDistance = 150.0f;
+
 				float attenuation =
-					1.0f / (lightDistance * lightDistance);
+					(referenceDistance * referenceDistance) /
+					(lightDistance * lightDistance);
+
+				attenuation = std::min(
+					attenuation,
+					1.0f
+				);
+				// float attenuation =
+				// 	1.0f / (lightDistance * lightDistance);
 
 				
 				glsl::vec4 lightEnergy =
