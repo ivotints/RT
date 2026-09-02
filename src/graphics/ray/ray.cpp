@@ -75,7 +75,7 @@ glsl::vec4 traceRay(
 	PathState path,
 	int maxDepth)
 {
-	constexpr float RAY_EPSILON = 1e-4f;
+	// constexpr float RAY_EPSILON = 1e-4f;
 	Ray currentRay = ray;
 	glsl::vec4 radiance(0.f);
 
@@ -99,26 +99,27 @@ glsl::vec4 traceRay(
 
 		if (hit.shape && hit.shape->ho == HIT_LIGHT)
 		{
-			glsl::vec4 outgoingDirection = -currentRay.direction;
+			glsl::vec3 outgoingDirection =
+				-glsl::vec3(currentRay.direction);
+
+			float cosTheta = glsl::dot(
+				glsl::vec3(hit.normal),
+				outgoingDirection
+			);
+
+			// Попали в тыльную сторону излучателя
+			if (cosTheta <= 0.0f)
+				break;
 
 			if (bounce == 0)
 			{
-				// То, как источник выглядит при прямом наблюдении камерой.
+				// Источник виден камерой только с лицевой стороны
 				radiance +=
 					material->visibleEmission *
 					material->emissionIntensity;
 			}
 			else
 			{
-				float cosTheta = std::max(
-					0.f,
-					glsl::dot(
-						glsl::vec3(hit.normal),
-						glsl::vec3(outgoingDirection)
-					)
-				);
-
-				// Направленность реального излучения в сцену.
 				float emissionFalloff = std::pow(
 					cosTheta,
 					material->emissionExponent
@@ -163,17 +164,17 @@ glsl::vec4 traceRay(
 		{
 		case DIFFUSE:
 		{
-			glsl::vec4 normal = hit.normal;
+			// glsl::vec4 normal = hit.normal;
 
-			if (glsl::dot(normal, currentRay.direction) > 0.0f)
-				normal = -normal;
+			// if (glsl::dot(normal, currentRay.direction) > 0.0f)
+			// 	normal = -normal;
 
-			path.throughput *= albedo;
-            glsl::vec4 newDirection =
-                sampleCosineHemisphere(normal, path.rng);
+			// path.throughput *= albedo;
+            // glsl::vec4 newDirection =
+            //     sampleCosineHemisphere(normal, path.rng);
 
-            currentRay.origin = hit.position + normal * RAY_EPSILON;
-            currentRay.direction = newDirection;
+            // currentRay.origin = hit.position + normal * RAY_EPSILON;
+            // currentRay.direction = newDirection;
             break;
 		}
 		case METAL:

@@ -562,7 +562,7 @@ bool RT_Renderer::renderMesh(Shape* shape, size_t start, size_t count) {
 
 // } // namespace
 
-constexpr int MAX_DEPTH = 3;
+constexpr int MAX_DEPTH = 1;
 glsl::vec4 traceRay(const Ray&, World*, PathState, int);
 
 void RT_Renderer::renderTile(int x0, int y0, int w, int h)

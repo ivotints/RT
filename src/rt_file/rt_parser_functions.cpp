@@ -361,48 +361,93 @@ bool createDirectLight(const Args& line, World& world)
 
 namespace EmissionSamples
 {
-    inline constexpr float EPSILON = 0.001f;
+    inline constexpr float HALF_SIZE = 0.5f;
+    inline constexpr float SAMPLE_MARGIN = 0.001f;
 
-    inline const std::array<glsl::vec2, 9> SQUARE = {
+    inline const std::vector<glsl::vec4> SQUARE = {
         // углы
-		glsl::vec2(EPSILON,        EPSILON),
-		glsl::vec2(1.0f - EPSILON, EPSILON),
-		glsl::vec2(EPSILON,        1.0f - EPSILON),
-		glsl::vec2(1.0f - EPSILON, 1.0f - EPSILON),
+        glsl::vec4(-HALF_SIZE + SAMPLE_MARGIN, -HALF_SIZE + SAMPLE_MARGIN, 0.f, 1.f),
+        glsl::vec4( HALF_SIZE - SAMPLE_MARGIN, -HALF_SIZE + SAMPLE_MARGIN, 0.f, 1.f),
+        glsl::vec4(-HALF_SIZE + SAMPLE_MARGIN,  HALF_SIZE - SAMPLE_MARGIN, 0.f, 1.f),
+        glsl::vec4( HALF_SIZE - SAMPLE_MARGIN,  HALF_SIZE - SAMPLE_MARGIN, 0.f, 1.f),
 
-		// внутренний ромб
-		glsl::vec2(0.5f,  0.25f),
-		glsl::vec2(0.25f, 0.5f),
-		glsl::vec2(0.75f, 0.5f),
-		glsl::vec2(0.5f,  0.75f),
+        // внутренний ромб
+        glsl::vec4( 0.f,              -HALF_SIZE * 0.5f, 0.f, 1.f),
+        glsl::vec4(-HALF_SIZE * 0.5f,  0.f,              0.f, 1.f),
+        glsl::vec4( HALF_SIZE * 0.5f,  0.f,              0.f, 1.f),
+        glsl::vec4( 0.f,               HALF_SIZE * 0.5f, 0.f, 1.f),
 
-		// центр
-		glsl::vec2(0.5f, 0.5f)
+        // центр
+        glsl::vec4(0.f, 0.f, 0.f, 1.f)
     };
 
-	inline const std::array<glsl::vec2, 9> CIRCLE = {
-		// outer
-		glsl::vec2(0.5f,   EPSILON),
+	inline constexpr float R = .999f;
 
-		// inner
-		glsl::vec2(0.264298f, 0.264298f),
-		glsl::vec2(0.735702f, 0.264298f),
+	// cos/sin 22.5°
+	inline constexpr float C22 = 0.92387953f * R;
+	inline constexpr float S22 = 0.38268343f * R;
 
-		// outer + center + outer
-		glsl::vec2(EPSILON,        0.5f),
-		glsl::vec2(0.5f,           0.5f),
-		glsl::vec2(1.f - EPSILON,  0.5f),
+	// cos/sin 45°
+	inline constexpr float C45 = 0.70710678f * R;
 
-		// inner
-		glsl::vec2(0.264298f, 0.735702f),
-		glsl::vec2(0.735702f, 0.735702f),
+	inline const std::vector<glsl::vec4> CIRCLE = {
+		// 16 точек равномерно по периметру
 
-		// outer
-		glsl::vec2(0.5f, 1.f - EPSILON)
+		glsl::vec4( 0.f, -R,   0.f, 1.f),
+
+		glsl::vec4( S22, -C22, 0.f, 1.f),
+		glsl::vec4( C45, -C45, 0.f, 1.f),
+		glsl::vec4( C22, -S22, 0.f, 1.f),
+
+		glsl::vec4( R,    0.f, 0.f, 1.f),
+
+		glsl::vec4( C22,  S22, 0.f, 1.f),
+		glsl::vec4( C45,  C45, 0.f, 1.f),
+		glsl::vec4( S22,  C22, 0.f, 1.f),
+
+		glsl::vec4( 0.f,  R,   0.f, 1.f),
+
+		glsl::vec4(-S22,  C22, 0.f, 1.f),
+		glsl::vec4(-C45,  C45, 0.f, 1.f),
+		glsl::vec4(-C22,  S22, 0.f, 1.f),
+
+		glsl::vec4(-R,    0.f, 0.f, 1.f),
+
+		glsl::vec4(-C22, -S22, 0.f, 1.f),
+		glsl::vec4(-C45, -C45, 0.f, 1.f),
+		glsl::vec4(-S22, -C22, 0.f, 1.f),
+
+		// Центр
+		glsl::vec4(0.f, 0.f, 0.f, 1.f)
 	};
+
+	// inline constexpr float OUTER_RADIUS =
+    //     HALF_SIZE - SAMPLE_MARGIN;
+
+    // inline constexpr float INNER_OFFSET =
+    //     HALF_SIZE * (2.0f / 3.0f) * 0.70710678f;
+
+    // inline const std::vector<glsl::vec4> CIRCLE = {
+    //     // outer
+    //     glsl::vec4(0.f, -OUTER_RADIUS, 0.f, 1.f),
+
+    //     // inner
+    //     glsl::vec4(-INNER_OFFSET, -INNER_OFFSET, 0.f, 1.f),
+    //     glsl::vec4( INNER_OFFSET, -INNER_OFFSET, 0.f, 1.f),
+
+    //     // outer + center + outer
+    //     glsl::vec4(-OUTER_RADIUS, 0.f, 0.f, 1.f),
+    //     glsl::vec4(0.f,          0.f, 0.f, 1.f),
+    //     glsl::vec4( OUTER_RADIUS, 0.f, 0.f, 1.f),
+
+    //     // inner
+    //     glsl::vec4(-INNER_OFFSET, INNER_OFFSET, 0.f, 1.f),
+    //     glsl::vec4( INNER_OFFSET, INNER_OFFSET, 0.f, 1.f),
+
+    //     // outer
+    //     glsl::vec4(0.f, OUTER_RADIUS, 0.f, 1.f)
+    // };
 }
-
-
 
 bool createObject(const Args& line, World& world)
 {
@@ -457,6 +502,11 @@ bool createObject(const Args& line, World& world)
 	if (line.size() > 5) {
 		shape->ho = HIT_LIGHT;
 
+		shape->basis.CreateFromForward(glsl::vec4(direction, 0.f));
+		// glsl::vec3 tmpVec3 = shape->basis.k;
+		// shape->basis.k = shape->basis.i;
+		// shape->basis.i = tmpVec3;
+
 		if (!getFloat(line[5], shape->emissiveStrength))
 		{
 			Logger::log(LogLevel::ERROR, "Object: invalid ratio");
@@ -478,7 +528,7 @@ bool createObject(const Args& line, World& world)
 			case ObjectType::SQUARE_LIGHT:
 				shape->emissionSamplePoints = EmissionSamples::SQUARE;
 				break;
-			defaul:
+			default:
 				break;
 		}
 		

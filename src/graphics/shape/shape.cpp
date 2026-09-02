@@ -116,6 +116,7 @@ void Shape::transform() {
 	m4[2] = glsl::vec4(basis.k, 0.f);		// forward
 	m4[3] = glsl::vec4(basis.coord, 1.f);	// position
 
+	vec_vec4_transform(m4, this->emissionSamplePoints, this->emissionSamplePoints_w);
 	vec_vec4_transform(m4, this->vertices, this->vertices_w);
 	vec_vec4_transform(m4, this->normals, this->normals_w);
 	if (this->blas)
