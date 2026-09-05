@@ -87,8 +87,6 @@ glsl::vec4 calculateDirectLighting(
 
 	result.w = 1.f;
 
-	// for (Shape* shape : p_w
-	
 	for (Shape* shape : p_world->emissionShapes)
 	{
 		Material* material =
@@ -100,89 +98,118 @@ glsl::vec4 calculateDirectLighting(
 			glsl::vec3(hit.position) +
 			glsl::vec3(hit.normal) * RAY_EPSILON;
 
-
-		// ============================================================
-		// 1. ПРОВЕРКА ДИАГРАММЫ ИЗЛУЧЕНИЯ
-		//
-		// Проверяется относительно ЦЕНТРА источника.
-		// Это принципиально: sample-точки не должны размывать
-		// границу emissiveAngle.
-		// ============================================================
-
-		glsl::vec3 lightCenter =
-			glsl::vec3(shape->basis.coord);
-
-		// Направление ОТ источника К освещаемой поверхности.
-		glsl::vec3 lightToSurface =
-			glsl::normalize(o - lightCenter);
-
 		// Нормаль / центральное направление излучения источника.
 		glsl::vec3 emissionDirection =
 			glsl::normalize(glsl::vec3(shape->basis.k));
 
-		float cosEmission =
-			glsl::dot(
-				emissionDirection,
-				lightToSurface
-			);
+		bool isLighted = false;
 
-		// Например для 45 градусов:
-		//
-		// cosEmissionAngle = cos(45°) = 0.7071
-		//
-		// Всё, что дальше 45° от k, источник не освещает.
-		if (cosEmission < shape->cosEmissionAngle)
-			continue;
+		// for (const glsl::vec4& sample4 : shape->vertices_w)
+		// {
+		// 	glsl::vec3 sample =
+		// 		glsl::vec3(sample4);
 
+		// 	// Направление ОТ излучателя К конкретной точке источника.
+		// 	glsl::vec3 toSample =
+		// 		sample - o;
 
-		// ============================================================
-		// 2. ИНТЕГРИРОВАНИЕ ПЛОЩАДИ ИСТОЧНИКА
-		// ============================================================
+		// 	float sampleDistance =
+		// 		glsl::length(toSample);
 
-		glsl::vec4 lightContribution(0.f);
+		// 	if (sampleDistance <= RAY_EPSILON)
+		// 		continue;
+
+		// 	toSample = toSample / sampleDistance;
+
+		// 	float cosEmission =
+		// 		glsl::dot(
+		// 			emissionDirection,
+		// 			toSample
+		// 		);
+
+		// 	if (cosEmission <= shape->cosEmissionAngle)
+		// 		continue;
+
+		// 	Ray shadowRay(
+		// 		glsl::vec4(o, 1.f),
+		// 		glsl::vec4(toSample, 0.f)
+		// 	);
+
+		// 	Hit shadowHit;
+		// 	// shadowHit.t = FLT_MAX;
+		// 	// shadowHit.ishited = false;
+
+		// 	bool hitShape =
+		// 		p_world->bvh.intersectTLAS(
+		// 			shadowRay,
+		// 			shadowHit
+		// 		);
+
+		// 	bool hitPlane =
+		// 		intersectPlanes(
+		// 			shadowRay,
+		// 			shadowHit,
+		// 			p_world->planes
+		// 		);
+
+		// 	bool blocked =
+		// 		(hitShape || hitPlane) &&
+		// 		shadowHit.t <
+		// 			sampleDistance - RAY_EPSILON;
+
+		// 	if (blocked)
+		// 		continue;
+
+		// 	isLighted = true;
+		// 	break;
+		// }
 
 		for (const glsl::vec4& sample4 : shape->vertices_w)
 		{
 			glsl::vec3 sample =
 				glsl::vec3(sample4);
 
-			// Направление ОТ поверхности К конкретной точке источника.
-			glsl::vec3 toSample =
+			// От поверхности К точке источника.
+			glsl::vec3 surfaceToLight =
 				sample - o;
 
-			float sampleDistance =
-				glsl::length(toSample);
+			float lightDistance =
+				glsl::length(surfaceToLight);
 
-			if (sampleDistance <= RAY_EPSILON)
+			if (lightDistance <= RAY_EPSILON)
 				continue;
 
-			toSample = toSample / sampleDistance;
+			surfaceToLight = surfaceToLight / lightDistance;
 
-			// ============================================================
-			// 1. LAMBERT
+			// ------------------------------------------------------------
+			// ПРОЖЕКТОР
 			//
-			// Каждая точка круглого источника имеет своё направление
-			// относительно принимающей поверхности.
-			// ============================================================
+			// Для диаграммы нужен вектор в обратную сторону:
+			// ОТ источника К поверхности.
+			// ------------------------------------------------------------
 
-			float surfaceCosine =
+			glsl::vec3 lightToSurface =
+				-surfaceToLight;
+
+			float cosEmission =
 				glsl::dot(
-					glsl::vec3(hit.normal),
-					toSample
+					emissionDirection,
+					lightToSurface
 				);
 
-			if (surfaceCosine <= 0.f)
+			if (cosEmission <= shape->cosEmissionAngle)
 				continue;
 
-			// ============================================================
-			// 2. SHADOW RAY
+
+			// ------------------------------------------------------------
+			// SHADOW RAY
 			//
-			// Проверяем видимость именно этой точки окружности.
-			// ============================================================
+			// Луч идёт ОТ поверхности К источнику.
+			// ------------------------------------------------------------
 
 			Ray shadowRay(
 				glsl::vec4(o, 1.f),
-				glsl::vec4(toSample, 0.f)
+				glsl::vec4(surfaceToLight, 0.f)
 			);
 
 			Hit shadowHit;
@@ -205,62 +232,42 @@ glsl::vec4 calculateDirectLighting(
 			bool blocked =
 				(hitShape || hitPlane) &&
 				shadowHit.t <
-					sampleDistance - RAY_EPSILON;
+					lightDistance - RAY_EPSILON;
 
 			if (blocked)
 				continue;
 
-			// ============================================================
-			// 3. ВКЛАД ЭТОЙ ТОЧКИ
-			// ============================================================
-
-			glsl::vec4 sampleContribution =
-				material->lightingEmission *
-				shape->emissiveStrength *
-				surfaceCosine;
-
-			// ============================================================
-			// 4. БЕРЁМ МАКСИМАЛЬНЫЙ ВКЛАД
-			//
-			// Не суммируем.
-			// Не усредняем.
-			//
-			// Если хотя бы одна точка окружности даёт сильный свет,
-			// используем именно этот вклад.
-			// ============================================================
-
-			lightContribution.x =
-				std::max(
-					lightContribution.x,
-					sampleContribution.x
-				);
-
-			lightContribution.y =
-				std::max(
-					lightContribution.y,
-					sampleContribution.y
-				);
-
-			lightContribution.z =
-				std::max(
-					lightContribution.z,
-					sampleContribution.z
-				);
-
-			lightContribution.w =
-				std::max(
-					lightContribution.w,
-					sampleContribution.w
-				);
+			isLighted = true;
+			break;
 		}
 
-		// ============================================================
-		// 5. МАТЕРИАЛ ПРИНИМАЮЩЕЙ ПОВЕРХНОСТИ
-		// ============================================================
+		if (isLighted) {
+			glsl::vec3 toLight =
+				glsl::vec3(shape->basis.coord - o);
 
-		result +=
-			albedo *
-			lightContribution;
+			float lightDistance =
+				glsl::length(toLight);
+
+			float referenceDistance = 150.0f;
+
+			float attenuation =
+				(referenceDistance * referenceDistance) /
+				(lightDistance * lightDistance);
+
+			attenuation = std::min(
+				attenuation,
+				1.0f
+			);
+
+			glsl::vec4 lightEnergy =
+				material->albedo *
+				shape->emissiveStrength *
+				attenuation;
+
+			result +=
+				albedo *
+				lightEnergy;
+		}
 	}
 
 	result.w = 1.f;
