@@ -38,6 +38,8 @@ struct Ray
 	float tMin { 0.001f };
 	float tMax { std::numeric_limits<float>::infinity() };
 
+	bool isShadowRay = false;
+
 	Ray() = default;
 
 	Ray(const glsl::vec4& o,
@@ -64,7 +66,18 @@ struct Ray
 
 bool intersectPlanes(const Ray&, Hit&, const std::vector<Plane*>&);
 float planeHorizonFade(const glsl::vec4&, const glsl::vec4&);
-glsl::vec4 calculateDirectLighting(Hit &, glsl::vec4 &, World *);
+
+struct DirectLightResult {
+    glsl::vec4 diffuse{0.f};
+    glsl::vec4 specular{0.f};
+};
+
+DirectLightResult calculateDirectLighting(
+	Hit&,
+    const glsl::vec3&,
+    World*,
+    Material*
+);
 
 // Color getHitColor(AppWindow& appWin, const Ray& ray, const Hit& hit)
 // {
@@ -107,6 +120,7 @@ struct PathState
 	alignas(16) glsl::vec4 throughput { 1.0f, 1.0f, 1.0f, 1.0f };	// RGB + padding
 	int depth {0};
 	RNG rng;
+	uint32_t seed;
 
 	PathState() = default;
 	PathState(const glsl::vec4& t, int d = 0) : throughput(t), depth(d) {}
@@ -141,4 +155,50 @@ inline glsl::vec4 refract(const glsl::vec4& I, const glsl::vec4& N, float eta, b
 
 	tir = false;
 	return I * etaRatio + n * (etaRatio * cosi - sqrtf(k));
+}
+
+inline float randomFloat(uint32_t& seed) {
+    // Алгоритм Xorshift32 - очень быстрый и достаточно качественный
+    seed ^= seed << 13;
+    seed ^= seed >> 17;
+    seed ^= seed << 5;
+    // Переводим в диапазон [0.0, 1.0)
+    return float(seed) * (1.0f / 4294967296.0f); // 4294967296 это 2^32
+}
+
+inline glsl::vec3 randomInUnitSphere(uint32_t& seed) {
+    // Метод отбраковки (Rejection sampling): 
+    // генерируем точки в кубе от -1 до 1, и берем только те, что попали внутрь сферы
+    while (true) {
+        glsl::vec3 p = glsl::vec3(
+            randomFloat(seed) * 2.0f - 1.0f,
+            randomFloat(seed) * 2.0f - 1.0f,
+            randomFloat(seed) * 2.0f - 1.0f
+        );
+        // Если длина вектора меньше 1 (точка внутри сферы), возвращаем её
+        if (glsl::dot(p, p) < 1.0f) {
+            return p;
+        }
+    }
+}
+
+inline glsl::vec3 reflect(const glsl::vec3& I, const glsl::vec3& N) {
+    return I - N * 2.0f * glsl::dot(I, N);
+}
+
+// Функция преломления по закону Снеллиуса
+inline glsl::vec3 refract(const glsl::vec3& I, const glsl::vec3& N, float eta) {
+    float cos_theta = std::min(glsl::dot(-I, N), 1.0f);
+    glsl::vec3 r_out_perp = (I + N * cos_theta) * eta;
+    // std::max спасает от NaN из-за погрешностей float (подкоренное выражение не должно быть < 0)
+    float r_out_parallel_length = std::sqrt(std::max(0.0f, 1.0f - glsl::dot(r_out_perp, r_out_perp)));
+    glsl::vec3 r_out_parallel = N * (-r_out_parallel_length);
+    return r_out_perp + r_out_parallel;
+}
+
+// Аппроксимация Шлика для эффекта Френеля (вероятность отражения)
+inline float schlick_fresnel(float cosine, float ior) {
+    float r0 = (1.0f - ior) / (1.0f + ior);
+    r0 = r0 * r0;
+    return r0 + (1.0f - r0) * std::pow((1.0f - cosine), 5.0f);
 }

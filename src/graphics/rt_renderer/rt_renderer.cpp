@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cmath>
 #include <thread>
+#include <atomic>
 #include "GLSL/glsl.hpp"
 #include "rt_renderer.hpp"
 #include "app_window.hpp"
@@ -562,8 +563,17 @@ bool RT_Renderer::renderMesh(Shape* shape, size_t start, size_t count) {
 
 // } // namespace
 
-constexpr int MAX_DEPTH = 1;
 glsl::vec4 traceRay(const Ray&, World*, PathState, int);
+
+inline uint32_t initPixelSeed(int x, int y, int width) {
+    // Получаем уникальный номер пикселя на экране (от 0 до width*height)
+    uint32_t state = x + y * width; 
+    
+    // Перемешиваем биты (алгоритм PCG Hash)
+    state = state * 747796405u + 2891336453u;
+    uint32_t word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+    return (word >> 22u) ^ word;
+}
 
 void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 {
@@ -576,18 +586,51 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 	{
 		for (int x = x0; x < x0 + w; ++x)
 		{
-			Ray ray = camera->generateRay(x, y, appWin.width, appWin.height);
+			// Ray ray = camera->generateRay(x, y, appWin.width, appWin.height);
 			Hit hit;
-			PathState pathState;
 			hit.t = FLT_MAX;
 			hit.ishited = false;
+			PathState pathState;
+			// Инициализируем seed для конкретного пикселя
+            pathState.seed = initPixelSeed(x, y, appWin.width);
 			Colorf color(0.f,0.f,0.f,0.f);
 			Color pixelColor(0, 0, 0, 0);
+
+			Colorf pixelColorAcc(0.f, 0.f, 0.f, 0.f);
+
+			for (int s = 0; s < SAMPLES; ++s) {
+				// ВАЖНО: seed должен зависеть от номера сэмпла 's', 
+				// чтобы все 64 луча полетели в разные стороны!
+				pathState.seed = initPixelSeed(x, y + s * 1337, appWin.width); 
+				
+				// Чуть-чуть смещаем луч для сглаживания краев (Anti-Aliasing)
+				float jitterX = randomFloat(pathState.seed) - 0.5f;
+				float jitterY = randomFloat(pathState.seed) - 0.5f;
+				Ray ray = camera->generateRay(x + jitterX, y + jitterY, appWin.width, appWin.height);
+				
+				pathState.throughput = glsl::vec4(1.0f);
+				// pixelColorAcc += traceRay(ray, appWin.p_world, pathState, MAX_DEPTH);
+				glsl::vec4 rayColor = traceRay(ray, appWin.p_world, pathState, MAX_DEPTH);
+
+				// УБИЙЦА СВЕТЛЯЧКОВ (Radiance Clamping)
+				// Не даем одному случайному лучу принести неадекватное количество энергии
+				float maxRadiance = 10.0f; // Порог яркости (можно настроить от 5.0 до 20.0)
+				rayColor.x = std::min(rayColor.x, maxRadiance);
+				rayColor.y = std::min(rayColor.y, maxRadiance);
+				rayColor.z = std::min(rayColor.z, maxRadiance);
+
+				pixelColorAcc += rayColor; // Накапливаем уже безопасный цвет
+			}
+
+			// Усредняем
+			pixelColorAcc = pixelColorAcc * (1.0f / SAMPLES);
+			pixelColor = Color::Colorf2Color(pixelColorAcc);
+
 
 			// TODO remove
 			// if (x == 642 && y == 362)
 			// 	Logger::log(INFO, "640 - 360 (renderTile)");
-			color = traceRay(ray, appWin.p_world, pathState, MAX_DEPTH);
+			// color = traceRay(ray, appWin.p_world, pathState, MAX_DEPTH);
 			// appWin.p_world->bvh.intersectTLAS(ray, hit);
 			// if (hit.ishited)
 			// {
@@ -602,7 +645,7 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 			// }
 
 			// if (hit.ishited)
-				pixelColor = Color::Colorf2Color(color);
+				// pixelColor = Color::Colorf2Color(color);
 				// pixelColor = lambertAmbient(hit.normal, glsl::vec4(1.f, 1.f, 1.f, 0.f), color, glsl::vec4(.6f, .6f, .6f, 1.f), glsl::vec4(.2f, .2f, .2f, .0f));
 			
 			rtFrameBuffer.setPixel(x, y, pixelColor);
@@ -618,41 +661,103 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 
 void RT_Renderer::renderScene(int numThreads)
 {
-	beginFrame(rtFrameBuffer);
-	Logger::log(INFO, "Begin - rt render scene");
-	flags.resetFlag(FB_CHANGED);
-	const int tileSize = 16;
-	std::vector<std::thread> threads;
-	if (camera)
-		delete camera;
-	size_t fake_idx = 0;
-	camera = new Camera(fake_idx);
-	*camera = *appWin.getActiveCamera();
+    beginFrame(rtFrameBuffer);
+    Logger::log(INFO, "Begin - rt render scene");
+    flags.resetFlag(FB_CHANGED);
+    const int tileSize = 16;
+    
+    if (camera)
+        delete camera;
+    size_t fake_idx = 0;
+    camera = new Camera(fake_idx);
+    *camera = *appWin.getActiveCamera();
 
-	for (int ty = 0; ty < rtFrameBuffer.height; ty += tileSize)
-	{
-		for (int tx = 0; tx < rtFrameBuffer.width; tx += tileSize)
-		{
-			// Размер плитки (не выходим за границы)
-			int w = std::min(tileSize, rtFrameBuffer.width - tx);
-			int h = std::min(tileSize, rtFrameBuffer.height - ty);
+    // 1. Считаем общее количество тайлов по сетке
+    int numTilesX = (rtFrameBuffer.width + tileSize - 1) / tileSize;
+    int numTilesY = (rtFrameBuffer.height + tileSize - 1) / tileSize;
+    int totalTiles = numTilesX * numTilesY;
 
-			threads.emplace_back(&RT_Renderer::renderTile, this, tx, ty, w, h);
+    // 2. Атомарный счетчик для безопасной выдачи тайлов потокам
+    std::atomic<int> nextTileIndex{0};
 
-			// Если потоков слишком много — join и очистка
-			if (threads.size() >= (size_t)numThreads)
-			{
-				for (auto& t : threads) t.join();
-				threads.clear();
-			}
-		}
-	}
+    // 3. Лямбда-функция работника. Потоки будут выполнять этот цикл.
+    auto worker = [&]() {
+        while (true) {
+            // Атомарно получаем индекс текущего тайла и увеличиваем счетчик для следующего потока
+            int tileIndex = nextTileIndex.fetch_add(1);
+            
+            if (tileIndex >= totalTiles) {
+                break; // Все тайлы распределены, поток завершает работу
+            }
 
-	// Join оставшиеся
-	for (auto& t : threads) t.join();
-	Logger::log(INFO, "End - rt render scene");
-	endFrame(rtFrameTexture, rtFrameBuffer);
+            // Вычисляем координаты тайла из линейного индекса
+            int tileX = tileIndex % numTilesX;
+            int tileY = tileIndex / numTilesX;
+
+            int tx = tileX * tileSize;
+            int ty = tileY * tileSize;
+
+            int w = std::min(tileSize, rtFrameBuffer.width - tx);
+            int h = std::min(tileSize, rtFrameBuffer.height - ty);
+
+            // Рендерим тайл
+			Logger::log(DEBUG, "Render tile #" + tileIndex);
+            this->renderTile(tx, ty, w, h);
+        }
+    };
+
+    // 4. Запускаем ровно numThreads потоков
+    std::vector<std::thread> threads;
+    for (int i = 0; i < numThreads; ++i) {
+        threads.emplace_back(worker);
+    }
+
+    // 5. Ждем завершения всех потоков (они завершатся, когда nextTileIndex >= totalTiles)
+    for (auto& t : threads) {
+        t.join();
+    }
+
+    Logger::log(INFO, "End - rt render scene");
+    endFrame(rtFrameTexture, rtFrameBuffer);
 }
+
+// void RT_Renderer::renderScene(int numThreads)
+// {
+// 	beginFrame(rtFrameBuffer);
+// 	Logger::log(INFO, "Begin - rt render scene");
+// 	flags.resetFlag(FB_CHANGED);
+// 	const int tileSize = 16;
+// 	std::vector<std::thread> threads;
+// 	if (camera)
+// 		delete camera;
+// 	size_t fake_idx = 0;
+// 	camera = new Camera(fake_idx);
+// 	*camera = *appWin.getActiveCamera();
+
+// 	for (int ty = 0; ty < rtFrameBuffer.height; ty += tileSize)
+// 	{
+// 		for (int tx = 0; tx < rtFrameBuffer.width; tx += tileSize)
+// 		{
+// 			// Размер плитки (не выходим за границы)
+// 			int w = std::min(tileSize, rtFrameBuffer.width - tx);
+// 			int h = std::min(tileSize, rtFrameBuffer.height - ty);
+
+// 			threads.emplace_back(&RT_Renderer::renderTile, this, tx, ty, w, h);
+
+// 			// Если потоков слишком много — join и очистка
+// 			if (threads.size() >= (size_t)numThreads)
+// 			{
+// 				for (auto& t : threads) t.join();
+// 				threads.clear();
+// 			}
+// 		}
+// 	}
+
+// 	// Join оставшиеся
+// 	for (auto& t : threads) t.join();
+// 	Logger::log(INFO, "End - rt render scene");
+// 	endFrame(rtFrameTexture, rtFrameBuffer);
+// }
 
 bool RT_Renderer::blendFrame(FrameBuffer& dst, FrameBuffer& src) {
 	if (dst.width != src.width || dst.height != src.height)

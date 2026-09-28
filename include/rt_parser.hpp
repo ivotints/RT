@@ -19,9 +19,11 @@ void ensureMaterialPlaceholders(World& world);
 bool createCamera(const Args& line, World& world);
 bool createAmbianceLight(const Args& line, World& world);
 bool createDirectLight(const Args& line, World& world);
+bool createParallelLight(const Args& line, World& world);
 
 bool createObject(const Args& line, World& world);
 bool createPlane(const Args& line, World& world);
+bool createSpherePlane(const Args& line, World& world);
 // bool createEmitterLight(const Args& line, World& world);
 bool createObjMesh(const Args& line, World& world);
 

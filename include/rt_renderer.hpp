@@ -6,7 +6,11 @@
 #include "frame_buffer.hpp"
 #include "camera.hpp"
 
-#define THREADS 16
+#define THREADS 20
+#define MAX_DEPTH 12
+#define SAMPLES 512
+// #define MAX_DEPTH 12
+// #define SAMPLES 32
 
 class Camera;
 class Shape;

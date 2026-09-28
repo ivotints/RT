@@ -4,273 +4,128 @@
 #include "world.hpp"
 #include "shape.hpp"
 
-glsl::vec4 calculateDirectLighting(
+DirectLightResult calculateDirectLighting(
     Hit& hit,
-    glsl::vec4& albedo,
-    World* p_world)
-{
-    constexpr float RAY_EPSILON = 1e-4f;
-
-    glsl::vec4 result(0.f);
+    const glsl::vec3& viewDir,
+    World* p_world,
+    Material* material
+) {
+    DirectLightResult result;
 
     for (const Light* light : p_world->lights)
     {
-        glsl::vec3 toLight =
-            glsl::vec3(light->basis.coord - hit.position);
+		glsl::vec3 toLight;
+		float lightDistance = MAXFLOAT - FLT_EPSILON;
+		glsl::vec3 L;
 
-        float lightDistance =
-            glsl::length(toLight);
+		switch(light->type) {
+			case ObjectType::DIRECT:
+				toLight = glsl::vec3(light->basis.coord - hit.position);
+				lightDistance = glsl::length(toLight);
+				L = glsl::normalize(toLight);
+				break;
+			case ObjectType::PARALLEL:
+				L = -light->basis.forward;
+				break;
+			default:
+				break;
+		}
 
-		glsl::vec3 L = glsl::normalize( toLight );
-
-		float NdotL = std::max(
-            glsl::dot( glsl::vec3(hit.normal), L ),
-            0.f
-        );
+        float NdotL = std::max(glsl::dot(glsl::vec3(hit.normal), L), 0.f);
 
         if (NdotL > FLT_EPSILON)
+		// if (NdotL > 1e-5f)
         {
-            Ray shadowRay(
-                hit.position +
-                    hit.normal * RAY_EPSILON,
-                glsl::vec4(L, 0.f)
-            );
+            constexpr float SHADOW_EPSILON = 1e-2f; 
 
-            Hit shadowHit;
-            // shadowHit.t = FLT_MAX;
+            // Наш уровень прозрачности (1.0 = свет проходит полностью)
+            glsl::vec4 shadowTransparency(1.0f);
+            
+            Ray currentShadowRay(hit.position + hit.normal * SHADOW_EPSILON, glsl::vec4(L, 0.f));
+			currentShadowRay.isShadowRay = true;
+            float remainingDistance = lightDistance;
 
-            bool hit_shape =
-                p_world->bvh.intersectTLAS(
-                    shadowRay,
-                    shadowHit
-                );
+            // 1. ЛОГИКА ТЕНЕЙ (Пробиваем стекло)
+            for (int step = 0; step < 4; ++step)
+            {
+                Hit shadowHit;
+                shadowHit.t = FLT_MAX;
+                shadowHit.ishited = false;
 
-            bool hit_plane =
-                intersectPlanes(
-                    shadowRay,
-                    shadowHit,
-                    p_world->planes
-                );
+                bool hit_shape = p_world->bvh.intersectTLAS(currentShadowRay, shadowHit);
+                bool hit_plane = intersectPlanes(currentShadowRay, shadowHit, p_world->planes);
 
-            bool blocked =
-                (hit_shape || hit_plane) &&
-                shadowHit.t < lightDistance - RAY_EPSILON;
+                if ((hit_shape || hit_plane) && shadowHit.t < remainingDistance - SHADOW_EPSILON)
+                {
+                    Material* shadowMaterial = nullptr;
+                    if (shadowHit.shape)
+                        shadowMaterial = p_world->materials[shadowHit.shape->materialIndices[shadowHit.triIdx]];
+                    else if (shadowHit.plane)
+                        shadowMaterial = p_world->materials[shadowHit.plane->materialIdx];
 
-            if (!blocked)
-			{
-				float referenceDistance = 150.0f;
-
-				float attenuation =
-					(referenceDistance * referenceDistance) /
-					(lightDistance * lightDistance);
-
-				attenuation = std::min(
-					attenuation,
-					1.0f
-				);
-				// float attenuation =
-				// 	1.0f / (lightDistance * lightDistance);
-
-				
-				glsl::vec4 lightEnergy =
-					Color::Color2Colorf(light->color) *
-					light->ratio *
-					attenuation;
-
-				result +=
-					albedo *
-					lightEnergy *
-					NdotL;
+                    if (shadowMaterial) {
+						switch (shadowMaterial->materialType) {
+							case GLASS:
+								// 1. Впитываем цвет. Убираем 0.7f, чтобы стекло давало сочный, а не серый цвет
+								shadowTransparency *= shadowMaterial->albedo;
+								// 2. Сдвигаем луч сквозь поверхность
+								currentShadowRay.origin = glsl::vec4(
+									glsl::vec3(currentShadowRay.origin) + L * (shadowHit.t + SHADOW_EPSILON), 
+									1.0f
+								);
+								// 3. Честно пересчитываем дистанцию до света! 
+								remainingDistance = glsl::length(glsl::vec3(light->basis.coord) - glsl::vec3(currentShadowRay.origin));
+								break;
+							case EMISSIVE:
+								break;
+							default:
+								shadowTransparency = glsl::vec4(0.0f); // Глухая тень
+								step = 4;
+						}
+                	} else {
+                    	break; // Препятствий нет, долетели до света
+                	}
+	            }
 			}
+
+			// Если свет прошел сквозь препятствия
+            if (glsl::dot(glsl::vec3(shadowTransparency), glsl::vec3(1.0f)) > 0.001f)
+            {
+                // 2. ВАША ФОРМУЛА ЗАТУХАНИЯ СВЕТА (UE4 Falloff)
+                float attenuation = 1.0f; // Для солнца затухания нет
+
+                if (light->type == ObjectType::DIRECT) 
+                {
+                    float distanceSq = lightDistance * lightDistance;
+                    float radiusSq = light->influenceRadius * light->influenceRadius;
+
+                    float num = std::max(1.0f - (distanceSq * distanceSq) / (radiusSq * radiusSq), 0.0f);
+                    num = num * num;
+
+                    float den = std::max(distanceSq, light->influenceRadius);
+                    attenuation = num / den;
+                }
+
+                // 3. ПРИМЕНЯЕМ ПРОЗРАЧНОСТЬ К ЭНЕРГИИ СВЕТА
+                glsl::vec4 lightEnergy = Color::Color2Colorf(light->color) * 
+                                         light->ratio * 
+                                         attenuation * 
+                                         shadowTransparency; // <--- Магия здесь
+
+                // СЧИТАЕМ МАТОВЫЙ СВЕТ (Diffuse)
+                result.diffuse += lightEnergy * NdotL;
+
+                // СЧИТАЕМ БЛИК (Specular)
+                glsl::vec3 halfVector = glsl::normalize(L + viewDir);
+                float NdotH = std::max(glsl::dot(glsl::vec3(hit.normal), halfVector), 0.0f);
+                
+                float shininess = std::max(std::pow(1.0f - material->roughness, 4.0f) * 1024.0f, 1.0f);
+                float specPower = std::pow(NdotH, shininess);
+                
+                result.specular += lightEnergy * specPower;
+            }
         }
     }
-
-	result.w = 1.f;
-
-	for (Shape* shape : p_world->emissionShapes)
-	{
-		Material* material =
-			p_world->materials[shape->materialIdx];
-
-		// Точка на поверхности с небольшим смещением,
-		// чтобы shadow ray не пересёк саму поверхность.
-		glsl::vec3 o =
-			glsl::vec3(hit.position) +
-			glsl::vec3(hit.normal) * RAY_EPSILON;
-
-		// Нормаль / центральное направление излучения источника.
-		glsl::vec3 emissionDirection =
-			glsl::normalize(glsl::vec3(shape->basis.k));
-
-		bool isLighted = false;
-
-		// for (const glsl::vec4& sample4 : shape->vertices_w)
-		// {
-		// 	glsl::vec3 sample =
-		// 		glsl::vec3(sample4);
-
-		// 	// Направление ОТ излучателя К конкретной точке источника.
-		// 	glsl::vec3 toSample =
-		// 		sample - o;
-
-		// 	float sampleDistance =
-		// 		glsl::length(toSample);
-
-		// 	if (sampleDistance <= RAY_EPSILON)
-		// 		continue;
-
-		// 	toSample = toSample / sampleDistance;
-
-		// 	float cosEmission =
-		// 		glsl::dot(
-		// 			emissionDirection,
-		// 			toSample
-		// 		);
-
-		// 	if (cosEmission <= shape->cosEmissionAngle)
-		// 		continue;
-
-		// 	Ray shadowRay(
-		// 		glsl::vec4(o, 1.f),
-		// 		glsl::vec4(toSample, 0.f)
-		// 	);
-
-		// 	Hit shadowHit;
-		// 	// shadowHit.t = FLT_MAX;
-		// 	// shadowHit.ishited = false;
-
-		// 	bool hitShape =
-		// 		p_world->bvh.intersectTLAS(
-		// 			shadowRay,
-		// 			shadowHit
-		// 		);
-
-		// 	bool hitPlane =
-		// 		intersectPlanes(
-		// 			shadowRay,
-		// 			shadowHit,
-		// 			p_world->planes
-		// 		);
-
-		// 	bool blocked =
-		// 		(hitShape || hitPlane) &&
-		// 		shadowHit.t <
-		// 			sampleDistance - RAY_EPSILON;
-
-		// 	if (blocked)
-		// 		continue;
-
-		// 	isLighted = true;
-		// 	break;
-		// }
-
-		for (const glsl::vec4& sample4 : shape->vertices_w)
-		{
-			glsl::vec3 sample =
-				glsl::vec3(sample4);
-
-			// От поверхности К точке источника.
-			glsl::vec3 surfaceToLight =
-				sample - o;
-
-			float lightDistance =
-				glsl::length(surfaceToLight);
-
-			if (lightDistance <= RAY_EPSILON)
-				continue;
-
-			surfaceToLight = surfaceToLight / lightDistance;
-
-			// ------------------------------------------------------------
-			// ПРОЖЕКТОР
-			//
-			// Для диаграммы нужен вектор в обратную сторону:
-			// ОТ источника К поверхности.
-			// ------------------------------------------------------------
-
-			glsl::vec3 lightToSurface =
-				-surfaceToLight;
-
-			float cosEmission =
-				glsl::dot(
-					emissionDirection,
-					lightToSurface
-				);
-
-			if (cosEmission <= shape->cosEmissionAngle)
-				continue;
-
-
-			// ------------------------------------------------------------
-			// SHADOW RAY
-			//
-			// Луч идёт ОТ поверхности К источнику.
-			// ------------------------------------------------------------
-
-			Ray shadowRay(
-				glsl::vec4(o, 1.f),
-				glsl::vec4(surfaceToLight, 0.f)
-			);
-
-			Hit shadowHit;
-			shadowHit.t = FLT_MAX;
-			shadowHit.ishited = false;
-
-			bool hitShape =
-				p_world->bvh.intersectTLAS(
-					shadowRay,
-					shadowHit
-				);
-
-			bool hitPlane =
-				intersectPlanes(
-					shadowRay,
-					shadowHit,
-					p_world->planes
-				);
-
-			bool blocked =
-				(hitShape || hitPlane) &&
-				shadowHit.t <
-					lightDistance - RAY_EPSILON;
-
-			if (blocked)
-				continue;
-
-			isLighted = true;
-			break;
-		}
-
-		if (isLighted) {
-			glsl::vec3 toLight =
-				glsl::vec3(shape->basis.coord - o);
-
-			float lightDistance =
-				glsl::length(toLight);
-
-			float referenceDistance = 150.0f;
-
-			float attenuation =
-				(referenceDistance * referenceDistance) /
-				(lightDistance * lightDistance);
-
-			attenuation = std::min(
-				attenuation,
-				1.0f
-			);
-
-			glsl::vec4 lightEnergy =
-				material->albedo *
-				shape->emissiveStrength *
-				attenuation;
-
-			result +=
-				albedo *
-				lightEnergy;
-		}
-	}
-
-	result.w = 1.f;
     return result;
 }
 

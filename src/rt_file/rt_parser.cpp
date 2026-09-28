@@ -73,6 +73,7 @@ ParserMaps createParserMapRT()
 	maps.exact["C"] = &createCamera;
 	maps.exact["A"] = &createAmbianceLight;
 	maps.exact["L"] = &createDirectLight;
+	maps.exact["S"] = &createParallelLight;
 	// maps.exact["PL"] = &createParallelLight;
 	maps.exact["obj"] = &createObjMesh;
 
@@ -87,6 +88,8 @@ ParserMaps createParserMapRT()
 	// universal object declaration
 	maps.lowercase["plane"] = &createPlane;
 	maps.lowercase["pl"] = &createPlane;
+	maps.lowercase["sphere_plane"] = &createSpherePlane;
+	maps.lowercase["sppl"] = &createSpherePlane;
 	maps.lowercase["sphere"] = &createObject;
 	maps.lowercase["sp"] = &createObject;
 	maps.lowercase["cylinder"] = &createObject;

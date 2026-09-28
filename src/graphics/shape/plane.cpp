@@ -2,7 +2,6 @@
 
 Plane::Plane(size_t& id_) : Object(id_)
 {
-	this->type = ObjectType::PLANE;
 	ho = HIT_PLANE;
 }
 

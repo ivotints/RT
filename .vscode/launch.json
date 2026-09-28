@@ -15,6 +15,7 @@
 			// "args": ["./files.rt/all_obj.rt"],
 			// "args": ["./files.rt/obj.rt"],
 			"args": ["./files.rt/test.rt"],
+			// "args": ["./files.rt/CornellBox.rt"],
 			"stopAtEntry": false,
 			"cwd": "${workspaceRoot}/",
 			"environment": [],

@@ -84,8 +84,12 @@ bool parseScaleToken(const std::string& token, glsl::vec3& out)
 bool resolveObjectType(const std::string& token, ObjectType& out)
 {
 	static const std::unordered_map<std::string, ObjectType> kTypeMap = {
+		{"l", DIRECT},
+		{"s", PARALLEL},
 		{"plane", PLANE},
 		{"pl", PLANE},
+		{"spplane", SPHERE_PLANE},
+		{"sppl", SPHERE_PLANE},
 		{"sphere", SPHERE},
 		{"sp", SPHERE},
 		{"cylinder", CYLINDER},
@@ -110,6 +114,8 @@ bool resolveObjectType(const std::string& token, ObjectType& out)
 		{"sl", SQUARE_LIGHT},
 		{"circle_light", CIRCLE_LIGHT},
 		{"cl", CIRCLE_LIGHT},
+		{"sphere_light", SPHERE_LIGHT},
+		{"spl", SPHERE_LIGHT},
 	};
 
 	const std::string key = toLowerCopy(token);
@@ -323,9 +329,15 @@ bool createAmbianceLight(const Args& line, World& world)
 bool createDirectLight(const Args& line, World& world)
 {
 	Logger::log(DEBUG, "Create direct light");
-	DirectLight* light = new DirectLight(world.objectCounters[LIGHTS]);
+	Light* light = new Light(world.objectCounters[LIGHTS]);
 
-	if (line.size() != 4)
+	if (!resolveObjectType(line[0], light->type))
+	{
+		Logger::log(LogLevel::ERROR, "Object: unknown type", line[0]);
+		return false;
+	}
+
+	if (line.size() != 6)
 	{
 		Logger::log(LogLevel::ERROR, "DirectLight: wrong number of arguments");
 		delete light;
@@ -339,14 +351,28 @@ bool createDirectLight(const Args& line, World& world)
 		return false;
 	}
 
-	if (!getFloat(line[2], light->ratio))
+	if (!getFloat(line[2], light->radius))
+	{
+		Logger::log(LogLevel::ERROR, "DirectLight: invalid radius");
+		delete light;
+		return false;
+	}
+
+	if (!getFloat(line[3], light->ratio))
 	{
 		Logger::log(LogLevel::ERROR, "DirectLight: invalid ratio");
 		delete light;
 		return false;
 	}
 
-	if (!get_Color(line[3], light->color.rgba))
+	if (!getFloat(line[4], light->influenceRadius))
+	{
+		Logger::log(LogLevel::ERROR, "DirectLight: invalid ratio");
+		delete light;
+		return false;
+	}
+
+	if (!get_Color(line[5], light->color.rgba))
 	{
 		Logger::log(LogLevel::ERROR, "DirectLight: invalid color");
 		delete light;
@@ -355,98 +381,155 @@ bool createDirectLight(const Args& line, World& world)
 
 	world.lights.push_back(light);
 	Logger::log(DEBUG, "Create direct light - OK");
-	return true;
+
+	Args args;
+	args.push_back("spl");
+	args.push_back(line[1]);
+	args.push_back(line[2]);
+	args.push_back("white_light");
+
+	Logger::log(DEBUG, "Create sphere plane for direct light", line[0]);
+	return createSpherePlane(args, world);
+	// return true;
 }
 
+bool createParallelLight(const Args& line, World& world)
+{
+	Logger::log(DEBUG, "Create parallel light");
+	Light* light = new Light(world.objectCounters[LIGHTS]);
+
+	if (!resolveObjectType(line[0], light->type))
+	{
+		Logger::log(LogLevel::ERROR, "Object: unknown type", line[0]);
+		return false;
+	}
+
+	if (line.size() != 4)
+	{
+		Logger::log(LogLevel::ERROR, "ParallelLight: wrong number of arguments");
+		delete light;
+		return false;
+	}
+
+	glsl::vec3 v3;
+
+	if (!get3Floats(line[1], v3))
+	{
+		Logger::log(LogLevel::ERROR, "ParallelLight: invalid coordinates");
+		delete light;
+		return false;
+	}
+
+	light->basis.forward = glsl::normalize(v3);
+
+	if (!getFloat(line[2], light->ratio))
+	{
+		Logger::log(LogLevel::ERROR, "ParallelLight: invalid ratio");
+		delete light;
+		return false;
+	}
+
+	// if (!getFloat(line[3], light->influenceRadius))
+	// {
+	// 	Logger::log(LogLevel::ERROR, "ParallelLight: invalid ratio");
+	// 	delete light;
+	// 	return false;
+	// }
+
+	if (!get_Color(line[3], light->color.rgba))
+	{
+		Logger::log(LogLevel::ERROR, "ParallelLight: invalid color");
+		delete light;
+		return false;
+	}
+
+	world.lights.push_back(light);
+	Logger::log(DEBUG, "Create parallel light - OK");
+	return true;
+}
 
 namespace EmissionSamples
 {
     inline constexpr float HALF_SIZE = 0.5f;
     inline constexpr float SAMPLE_MARGIN = 0.001f;
+    
+	inline constexpr int SQUARE_POINTS = 32;
+    inline const std::vector<glsl::vec4> SQUARE = []()
+	{
+		std::vector<glsl::vec4> points;
+		points.reserve(SQUARE_POINTS);
 
-    inline const std::vector<glsl::vec4> SQUARE = {
-        // углы
-        glsl::vec4(-HALF_SIZE + SAMPLE_MARGIN, -HALF_SIZE + SAMPLE_MARGIN, 0.f, 1.f),
-        glsl::vec4( HALF_SIZE - SAMPLE_MARGIN, -HALF_SIZE + SAMPLE_MARGIN, 0.f, 1.f),
-        glsl::vec4(-HALF_SIZE + SAMPLE_MARGIN,  HALF_SIZE - SAMPLE_MARGIN, 0.f, 1.f),
-        glsl::vec4( HALF_SIZE - SAMPLE_MARGIN,  HALF_SIZE - SAMPLE_MARGIN, 0.f, 1.f),
+		constexpr float step =
+			1 / static_cast<float>(SQUARE_POINTS);
 
-        // внутренний ромб
-        glsl::vec4( 0.f,              -HALF_SIZE * 0.5f, 0.f, 1.f),
-        glsl::vec4(-HALF_SIZE * 0.5f,  0.f,              0.f, 1.f),
-        glsl::vec4( HALF_SIZE * 0.5f,  0.f,              0.f, 1.f),
-        glsl::vec4( 0.f,               HALF_SIZE * 0.5f, 0.f, 1.f),
+		for (int i = 0; i < SQUARE_POINTS; ++i)
+		{
+			points.emplace_back(
+				-HALF_SIZE - SAMPLE_MARGIN + step * i,
+				-HALF_SIZE - SAMPLE_MARGIN,
+				0.0f,
+				1.0f
+			);
+		}
+		for (int i = 0; i < SQUARE_POINTS; ++i)
+		{
+			points.emplace_back(
+				-HALF_SIZE - SAMPLE_MARGIN + step * i,
+				HALF_SIZE - SAMPLE_MARGIN,
+				0.0f,
+				1.0f
+			);
+		}
+		for (int i = 0; i < SQUARE_POINTS; ++i)
+		{
+			points.emplace_back(
+				-HALF_SIZE - SAMPLE_MARGIN,
+				-HALF_SIZE - SAMPLE_MARGIN + step * i,
+				0.0f,
+				1.0f
+			);
+		}
+		for (int i = 0; i < SQUARE_POINTS; ++i)
+		{
+			points.emplace_back(
+				HALF_SIZE - SAMPLE_MARGIN,
+				-HALF_SIZE - SAMPLE_MARGIN + step * i,
+				0.0f,
+				1.0f
+			);
+		}
 
-        // центр
-        glsl::vec4(0.f, 0.f, 0.f, 1.f)
-    };
+        return points;
+	}();
 
-	inline constexpr float R = .999f;
+	inline constexpr float R = .5f - SAMPLE_MARGIN;
+	inline constexpr int CIRCLE_POINTS = 128;
+	inline const std::vector<glsl::vec4> CIRCLE = []()
+	{
+		std::vector<glsl::vec4> points;
+		points.reserve(CIRCLE_POINTS);
 
-	// cos/sin 22.5°
-	inline constexpr float C22 = 0.92387953f * R;
-	inline constexpr float S22 = 0.38268343f * R;
+		constexpr float PI =
+			3.14159265358979323846f;
 
-	// cos/sin 45°
-	inline constexpr float C45 = 0.70710678f * R;
+		constexpr float step =
+			2.0f * PI / static_cast<float>(CIRCLE_POINTS);
 
-	inline const std::vector<glsl::vec4> CIRCLE = {
-		// 16 точек равномерно по периметру
+		for (int i = 0; i < CIRCLE_POINTS; ++i)
+		{
+			float angle =
+				static_cast<float>(i) * step;
 
-		glsl::vec4( 0.f, -R,   0.f, 1.f),
+			points.emplace_back(
+				R * std::sin(angle),
+				R * std::cos(angle),
+				0.0f,
+				1.0f
+			);
+		}
 
-		glsl::vec4( S22, -C22, 0.f, 1.f),
-		glsl::vec4( C45, -C45, 0.f, 1.f),
-		glsl::vec4( C22, -S22, 0.f, 1.f),
-
-		glsl::vec4( R,    0.f, 0.f, 1.f),
-
-		glsl::vec4( C22,  S22, 0.f, 1.f),
-		glsl::vec4( C45,  C45, 0.f, 1.f),
-		glsl::vec4( S22,  C22, 0.f, 1.f),
-
-		glsl::vec4( 0.f,  R,   0.f, 1.f),
-
-		glsl::vec4(-S22,  C22, 0.f, 1.f),
-		glsl::vec4(-C45,  C45, 0.f, 1.f),
-		glsl::vec4(-C22,  S22, 0.f, 1.f),
-
-		glsl::vec4(-R,    0.f, 0.f, 1.f),
-
-		glsl::vec4(-C22, -S22, 0.f, 1.f),
-		glsl::vec4(-C45, -C45, 0.f, 1.f),
-		glsl::vec4(-S22, -C22, 0.f, 1.f),
-
-		// Центр
-		glsl::vec4(0.f, 0.f, 0.f, 1.f)
-	};
-
-	// inline constexpr float OUTER_RADIUS =
-    //     HALF_SIZE - SAMPLE_MARGIN;
-
-    // inline constexpr float INNER_OFFSET =
-    //     HALF_SIZE * (2.0f / 3.0f) * 0.70710678f;
-
-    // inline const std::vector<glsl::vec4> CIRCLE = {
-    //     // outer
-    //     glsl::vec4(0.f, -OUTER_RADIUS, 0.f, 1.f),
-
-    //     // inner
-    //     glsl::vec4(-INNER_OFFSET, -INNER_OFFSET, 0.f, 1.f),
-    //     glsl::vec4( INNER_OFFSET, -INNER_OFFSET, 0.f, 1.f),
-
-    //     // outer + center + outer
-    //     glsl::vec4(-OUTER_RADIUS, 0.f, 0.f, 1.f),
-    //     glsl::vec4(0.f,          0.f, 0.f, 1.f),
-    //     glsl::vec4( OUTER_RADIUS, 0.f, 0.f, 1.f),
-
-    //     // inner
-    //     glsl::vec4(-INNER_OFFSET, INNER_OFFSET, 0.f, 1.f),
-    //     glsl::vec4( INNER_OFFSET, INNER_OFFSET, 0.f, 1.f),
-
-    //     // outer
-    //     glsl::vec4(0.f, OUTER_RADIUS, 0.f, 1.f)
-    // };
+		return points;
+	}();
 }
 
 bool createObject(const Args& line, World& world)
@@ -601,6 +684,69 @@ bool createPlane(const Args& line, World& world)
 		return false;
 	}
 
+	plane->type = objectType;
+
+	world.planes.push_back(plane);
+	Logger::log(DEBUG, "Create plane - OK", line[0]);
+	return true;
+}
+
+bool createSpherePlane(const Args& line, World& world)
+{
+	ObjectType objectType;
+	if (!resolveObjectType(line[0], objectType))
+	{
+		Logger::log(LogLevel::ERROR, "Plane: unknown type", line[0]);
+		return false;
+	}
+
+	if (line.size() != 4)
+	{
+		Logger::log(LogLevel::ERROR, "Plane: wrong number of arguments", line[0]);
+		return false;
+	}
+
+	glsl::vec3 position;
+	if (!get3Floats(line[1], position))
+	{
+		Logger::log(LogLevel::ERROR, "Plane: invalid position", line[1]);
+		return false;
+	}
+
+	// glsl::vec3 normal;
+	// if (!parseDirectionToken(line[2], normal))
+	// {
+	// 	Logger::log(LogLevel::ERROR, "Plane: invalid normal", line[2]);
+	// 	return false;
+	// }
+
+	glsl::vec3 scale;
+	if (!parseScaleToken(line[2], scale))
+	{
+		Logger::log(LogLevel::ERROR, "Object: invalid scale", line[3]);
+		return false;
+	}
+	// if (objectType == ObjectType::SPLANE)
+	// 	scale = scale / 2;
+
+	Plane* plane = new Plane(world.objectCounters[PLANES]);
+	plane->basis.coord = position;
+	plane->basis.CreateFromUp(glsl::vec4(0.f, 1.f, 0.f, 0.f));
+
+	// glsl::vec3 mtpV3 = plane->basis.j;
+	// plane->basis.j = plane->basis.k;
+	// plane->basis.k = mtpV3; 
+
+	plane->basis.i = plane->basis.i * scale;
+	plane->basis.j = plane->basis.j * scale;
+	
+	if (!applyMaterial(*plane, line[3], world))
+	{
+		delete plane;
+		return false;
+	}
+
+	plane->type = objectType;
 	world.planes.push_back(plane);
 	Logger::log(DEBUG, "Create plane - OK", line[0]);
 	return true;

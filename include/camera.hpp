@@ -50,7 +50,7 @@ public:
 	void roll(float);
 	void updateBasis();
 	void setViewMatrix();
-	void setProjectionMatrix(float = .5f, float = 500.f);
+	void setProjectionMatrix(float = .5f, float = 1500.f);
 	void setMatrix();
 	Ray generateRay(int, int, int, int) const;
 };
