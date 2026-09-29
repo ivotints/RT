@@ -868,7 +868,7 @@ bool createObjMesh(const Args& line, World& world)
 	Mesh* mesh = new Mesh(world.objectCounters[SHAPES]);
 
 	// obj coord norm size path
-	if (line.size() != 5)
+	if (line.size() != 6)
 	{
 		Logger::log(LogLevel::ERROR, "Obj Mesh: wrong number of arguments");
 		delete mesh;
@@ -889,16 +889,24 @@ bool createObjMesh(const Args& line, World& world)
 		delete mesh;
 		return false;
 	}
+	
+	glsl::vec3 rotation;
+	if (!get3Floats(line[3], rotation))
+	{
+		Logger::log(LogLevel::ERROR, "Obj Mesh: invalid rotation");
+		delete mesh;
+		return false;
+	}
 
 	float size = 0.f;
-	if (!getFloat(line[3], size) || size <= EPS_GEOM)
+	if (!getFloat(line[4], size) || size <= EPS_GEOM)
 	{
 		Logger::log(LogLevel::ERROR, "Obj Mesh: invalid size");
 		delete mesh;
 		return false;
 	}
 
-	mesh->fileOBJ = line[4];
+	mesh->fileOBJ = line[5];
 	if (!mesh->loadOBJ(&world.materials, &world.materialName2Idx))
 	{
 		delete mesh;
@@ -906,6 +914,11 @@ bool createObjMesh(const Args& line, World& world)
 	}
 
 	mesh->basis.CreateFromUp(glsl::vec4(glsl::normalize(norm), 0.f));
+
+	mesh->Rotate(mesh->basis.i, rotation.x * M_PIf / 180.f);
+	mesh->Rotate(mesh->basis.j, rotation.y * M_PIf / 180.f);
+	mesh->Rotate(mesh->basis.k, rotation.z * M_PIf / 180.f);
+
 	mesh->basis.i = mesh->basis.i * size;
 	mesh->basis.j = mesh->basis.j * size;
 	mesh->basis.k = mesh->basis.k * size;

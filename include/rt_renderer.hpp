@@ -6,9 +6,9 @@
 #include "frame_buffer.hpp"
 #include "camera.hpp"
 
-#define THREADS 20
+#define THREADS 32
 #define MAX_DEPTH 12
-#define SAMPLES 512
+#define SAMPLES 1024
 // #define MAX_DEPTH 12
 // #define SAMPLES 32
 
