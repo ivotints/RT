@@ -8,7 +8,7 @@
 
 #define THREADS 32
 #define MAX_DEPTH 12
-#define SAMPLES 1024
+#define SAMPLES 16
 // #define MAX_DEPTH 12
 // #define SAMPLES 32
 

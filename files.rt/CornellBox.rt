@@ -18,5 +18,5 @@ cu 127,-203,-50 1,0,1 100,100,150  red_wall
 sppl 127,-60,-50 50 glass
 
 obj 25,-275,-445	0,0,1	0,0,180	2	./files.obj/Statue_v1_L2/12328_Statue_v1_L2.obj
-obj -200,-275,0	0,1,0	0,0,0	200	./files.obj/wooden_table/wooden_table.obj
-sppl -200,-75,0 50 glass
+# obj -200,-275,0	0,1,0	0,0,0	200	./files.obj/wooden_table/wooden_table.obj
+# sppl -200,-75,0 50 glass
