@@ -107,11 +107,123 @@ void key_s(AppWindow& appWin, SDL_Event& e) {
 	}
 }
 
+void key_kp_6(AppWindow& appWin, SDL_Event& e) {
+	float len = 0.f;
+	if (e.key.mod & SDL_KMOD_CTRL) {
+		Plane* plane = appWin.getActivePlane();
+		if ( plane == nullptr )
+			return;
+		len = glsl::length(plane->basis.i);
+		plane->basis.i = glsl::normalize(plane->basis.i) * (len + SIZE_STEP);
+	} else {
+		Shape* shape = appWin.getActiveShape();
+		if ( shape == nullptr )
+			return;
+		len = glsl::length(shape->basis.i);
+		shape->basis.i = glsl::normalize(shape->basis.i) * (len + SIZE_STEP);
+		shape->transform();
+	}
+}
+
+void key_kp_4(AppWindow& appWin, SDL_Event& e) {
+	float len = 0.f;
+	if (e.key.mod & SDL_KMOD_CTRL) {
+		Plane* plane = appWin.getActivePlane();
+		if ( plane == nullptr )
+			return;
+		len = glsl::length(plane->basis.i);
+		plane->basis.i = glsl::normalize(plane->basis.i) * (len - SIZE_STEP);
+	} else {
+		Shape* shape = appWin.getActiveShape();
+		if ( shape == nullptr )
+			return;
+		len = glsl::length(shape->basis.i);
+		shape->basis.i = glsl::normalize(shape->basis.i) * (len - SIZE_STEP);
+		shape->transform();
+	}
+}
+
+void key_kp_8(AppWindow& appWin, SDL_Event& e) {
+	float len = 0.f;
+	if (e.key.mod & SDL_KMOD_CTRL) {
+		Plane* plane = appWin.getActivePlane();
+		if ( plane == nullptr )
+			return;
+		len = glsl::length(plane->basis.j);
+		plane->basis.j = glsl::normalize(plane->basis.j) * (len + SIZE_STEP);
+	} else {
+		Shape* shape = appWin.getActiveShape();
+		if ( shape == nullptr )
+			return;
+		len = glsl::length(shape->basis.j);
+		shape->basis.j = glsl::normalize(shape->basis.j) * (len + SIZE_STEP);
+		shape->transform();
+	}
+}
+
+void key_kp_2(AppWindow& appWin, SDL_Event& e) {
+	float len = 0.f;
+	if (e.key.mod & SDL_KMOD_CTRL) {
+		Plane* plane = appWin.getActivePlane();
+		if ( plane == nullptr )
+			return;
+		len = glsl::length(plane->basis.j);
+		plane->basis.j = glsl::normalize(plane->basis.j) * (len - SIZE_STEP);
+	} else {
+		Shape* shape = appWin.getActiveShape();
+		if ( shape == nullptr )
+			return;
+		len = glsl::length(shape->basis.j);
+		shape->basis.j = glsl::normalize(shape->basis.j) * (len - SIZE_STEP);
+		shape->transform();
+	}
+}
+
+void key_kp_9(AppWindow& appWin, SDL_Event& e) {
+	float len = 0.f;
+	if (e.key.mod & SDL_KMOD_CTRL) {
+		Plane* plane = appWin.getActivePlane();
+		if ( plane == nullptr )
+			return;
+		len = glsl::length(plane->basis.k);
+		plane->basis.k = glsl::normalize(plane->basis.k) * (len + SIZE_STEP);
+	} else {
+		Shape* shape = appWin.getActiveShape();
+		if ( shape == nullptr )
+			return;
+		len = glsl::length(shape->basis.k);
+		shape->basis.k = glsl::normalize(shape->basis.k) * (len + SIZE_STEP);
+		shape->transform();
+	}
+}
+
+void key_kp_1(AppWindow& appWin, SDL_Event& e) {
+	float len = 0.f;
+	if (e.key.mod & SDL_KMOD_CTRL) {
+		Plane* plane = appWin.getActivePlane();
+		if ( plane == nullptr )
+			return;
+		len = glsl::length(plane->basis.k);
+		plane->basis.k = glsl::normalize(plane->basis.k) * (len - SIZE_STEP);
+	} else {
+		Shape* shape = appWin.getActiveShape();
+		if ( shape == nullptr )
+			return;
+		len = glsl::length(shape->basis.k);
+		shape->basis.k = glsl::normalize(shape->basis.k) * (len - SIZE_STEP);
+		shape->transform();
+	}
+}
+
 void tab(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		appWin.setActiveCamera(-1);
 	else if (e.key.mod & SDL_KMOD_CTRL)
 		appWin.setActiveCamera(1);
+	else if (e.key.mod & SDL_KMOD_CTRL & SDL_KMOD_ALT & SDL_KMOD_SHIFT)
+		appWin.setActivePlane(-1);
+	else if (e.key.mod & SDL_KMOD_CTRL & SDL_KMOD_ALT)
+		appWin.setActivePlane(1);
 	else if (e.key.mod & SDL_KMOD_SHIFT) {
 		appWin.setActiveShape(-1);
 		appWin.blas_index = 0;
@@ -160,6 +272,24 @@ void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_TAB:
 			tab(appWin, e);
+		break;
+	case SDL_SCANCODE_KP_6: // i+
+			key_kp_6(appWin, e);
+		break;
+	case SDL_SCANCODE_KP_4: // i-
+			key_kp_4(appWin, e);
+		break;
+	case SDL_SCANCODE_KP_8: // j+
+			key_kp_8(appWin, e);
+		break;
+	case SDL_SCANCODE_KP_2: // j-
+			key_kp_2(appWin, e);
+		break;
+	case SDL_SCANCODE_KP_9: // k+
+			key_kp_9(appWin, e);
+		break;
+	case SDL_SCANCODE_KP_1: // k-
+			key_kp_1(appWin, e);
 		break;
 	default:
 		break;

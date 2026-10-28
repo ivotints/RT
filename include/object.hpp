@@ -8,6 +8,7 @@
 #include "color.hpp"
 
 #define STEP 0.2f // size of step in wasd
+#define SIZE_STEP 0.2f
 
 // 2° in RAD
 #define ANGLE_STEP 0.03490658503988659f

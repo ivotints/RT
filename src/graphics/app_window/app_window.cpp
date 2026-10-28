@@ -95,6 +95,16 @@ bool AppWindow::setActiveShape(int i) {
 	return true;
 }
 
+bool AppWindow::setActivePlane(int i) {
+	if (i > 0 && p_world->active_plane == p_world->planes.size() - 1)
+		p_world->active_plane = 0;
+	else if (i < 0 && p_world->active_plane == 0)
+		p_world->active_plane = p_world->planes.size() - 1;
+	else
+		p_world->active_plane = p_world->active_plane + i;
+	return true;
+}
+
 bool AppWindow::setActiveLight(int i) {
 	if (i > 0 && p_world->active_light == p_world->lights.size() - 1)
 		p_world->active_light = 0;
@@ -106,10 +116,14 @@ bool AppWindow::setActiveLight(int i) {
 }
 
 Camera* AppWindow::getActiveCamera() {
+	if (p_world->cameras.size() == 0)
+		return nullptr;
 	return p_world->cameras[p_world->active_camera];
 }
 
 Shape* AppWindow::getActiveShape() {
+	if (p_world->shapes.size() == 0)
+		return nullptr;
 	return p_world->shapes[p_world->active_shape];
 }
 
@@ -117,7 +131,15 @@ size_t AppWindow::getActiveShapeIdx() {
 	return p_world->active_shape;
 }
 
+Plane* AppWindow::getActivePlane() {
+	if (p_world->planes.size() == 0)
+		return nullptr;
+	return p_world->planes[p_world->active_plane];
+}
+
 Light* AppWindow::getActiveLight() {
+	if (p_world->lights.size() == 0)
+		return nullptr;
 	return p_world->lights[p_world->active_light];
 }
 

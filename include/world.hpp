@@ -31,6 +31,7 @@ public:
 
 	std::size_t active_camera = 0;
 	std::size_t active_shape = 0;
+	std::size_t active_plane = 0;
 	std::size_t active_light = 0;
 	glsl::vec4 ambientColor = glsl::vec4(0.f);
 	float ambientStrength = 0.f;

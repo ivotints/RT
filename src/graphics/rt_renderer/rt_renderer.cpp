@@ -788,12 +788,13 @@ bool RT_Renderer::renderFinal() {
 	beginFrame(finalFrameBuffer);
 	if (appWin.isFlagSet(AW_SHOW_RT)) {
 		renderScene(THREADS);
-		memcpy(
-			finalFrameBuffer.pixels,
-			rtFrameBuffer.pixels,
-			rtFrameBuffer.width * rtFrameBuffer.height * sizeof(Uint32)
-		);
+		appWin.resetFlag(AW_SHOW_RT);
 	}
+	memcpy(
+		finalFrameBuffer.pixels,
+		rtFrameBuffer.pixels,
+		rtFrameBuffer.width * rtFrameBuffer.height * sizeof(Uint32)
+	);
 
 	if (appWin.isFlagSet(AW_SHOW_MESH)) {
 		beginFrame(meshFrameBuffer);
