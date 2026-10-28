@@ -90,6 +90,10 @@ bool resolveObjectType(const std::string& token, ObjectType& out)
 		{"pl", PLANE},
 		{"spplane", SPHERE_PLANE},
 		{"sppl", SPHERE_PLANE},
+		{"cyplane", CYLINDER_PLANE},
+		{"cypl", CYLINDER_PLANE},
+		{"coneplane", CONE_PLANE},
+		{"copl", CONE_PLANE},
 		{"sphere", SPHERE},
 		{"sp", SPHERE},
 		{"cylinder", CYLINDER},
@@ -696,20 +700,20 @@ bool createSpherePlane(const Args& line, World& world)
 	ObjectType objectType;
 	if (!resolveObjectType(line[0], objectType))
 	{
-		Logger::log(LogLevel::ERROR, "Plane: unknown type", line[0]);
+		Logger::log(LogLevel::ERROR, "Sphere Plane: unknown type", line[0]);
 		return false;
 	}
 
 	if (line.size() != 4)
 	{
-		Logger::log(LogLevel::ERROR, "Plane: wrong number of arguments", line[0]);
+		Logger::log(LogLevel::ERROR, "Sphere Plane: wrong number of arguments", line[0]);
 		return false;
 	}
 
 	glsl::vec3 position;
 	if (!get3Floats(line[1], position))
 	{
-		Logger::log(LogLevel::ERROR, "Plane: invalid position", line[1]);
+		Logger::log(LogLevel::ERROR, "Sphere Plane: invalid position", line[1]);
 		return false;
 	}
 
@@ -723,7 +727,7 @@ bool createSpherePlane(const Args& line, World& world)
 	glsl::vec3 scale;
 	if (!parseScaleToken(line[2], scale))
 	{
-		Logger::log(LogLevel::ERROR, "Object: invalid scale", line[3]);
+		Logger::log(LogLevel::ERROR, "Sphere Plane: invalid scale", line[3]);
 		return false;
 	}
 	// if (objectType == ObjectType::SPLANE)
@@ -737,8 +741,8 @@ bool createSpherePlane(const Args& line, World& world)
 	// plane->basis.j = plane->basis.k;
 	// plane->basis.k = mtpV3; 
 
-	plane->basis.i = plane->basis.i * scale;
-	plane->basis.j = plane->basis.j * scale;
+	plane->basis.i = plane->basis.i * scale.x;
+	// plane->basis.j = plane->basis.j * scale;
 	
 	if (!applyMaterial(*plane, line[3], world))
 	{
@@ -748,7 +752,119 @@ bool createSpherePlane(const Args& line, World& world)
 
 	plane->type = objectType;
 	world.planes.push_back(plane);
-	Logger::log(DEBUG, "Create plane - OK", line[0]);
+	Logger::log(DEBUG, "Create Sphere Plane - OK", line[0]);
+	return true;
+}
+
+bool createCylinderPlane(const Args& line, World& world)
+{
+	ObjectType objectType;
+	if (!resolveObjectType(line[0], objectType))
+	{
+		Logger::log(LogLevel::ERROR, "Cylinder Plane: unknown type", line[0]);
+		return false;
+	}
+
+	if (line.size() != 5)
+	{
+		Logger::log(LogLevel::ERROR, "Cylinder Plane: wrong number of arguments", line[0]);
+		return false;
+	}
+
+	glsl::vec3 position;
+	if (!get3Floats(line[1], position))
+	{
+		Logger::log(LogLevel::ERROR, "Cylinder Plane: invalid position", line[1]);
+		return false;
+	}
+
+	glsl::vec3 norm;
+	if (!get3Floats(line[2], norm) || glsl::length(norm) < EPS_GEOM)
+	{
+		Logger::log(LogLevel::ERROR, "Cylinder Plane: invalid normal");
+		return false;
+	}
+	norm = glsl::normalize(norm);
+
+	glsl::vec3 scale;
+	if (!parseScaleToken(line[3], scale))
+	{
+		Logger::log(LogLevel::ERROR, "Cylinder Plane: invalid scale", line[3]);
+		return false;
+	}
+
+	Plane* plane = new Plane(world.objectCounters[PLANES]);
+	plane->basis.coord = position;
+	plane->basis.CreateFromUp(glsl::vec4(norm, 0.f));
+
+	plane->basis.i = plane->basis.i * scale.x;
+	plane->basis.j = plane->basis.j * scale.y;
+	
+	if (!applyMaterial(*plane, line[4], world))
+	{
+		delete plane;
+		return false;
+	}
+
+	plane->type = objectType;
+	world.planes.push_back(plane);
+	Logger::log(DEBUG, "Create Cylinder Plane - OK", line[0]);
+	return true;
+}
+
+bool createConePlane(const Args& line, World& world)
+{
+	ObjectType objectType;
+	if (!resolveObjectType(line[0], objectType))
+	{
+		Logger::log(LogLevel::ERROR, "Cone Plane: unknown type", line[0]);
+		return false;
+	}
+
+	if (line.size() != 5)
+	{
+		Logger::log(LogLevel::ERROR, "Cone Plane: wrong number of arguments", line[0]);
+		return false;
+	}
+
+	glsl::vec3 position;
+	if (!get3Floats(line[1], position))
+	{
+		Logger::log(LogLevel::ERROR, "Cone Plane: invalid position", line[1]);
+		return false;
+	}
+
+	glsl::vec3 norm;
+	if (!get3Floats(line[2], norm) || glsl::length(norm) < EPS_GEOM)
+	{
+		Logger::log(LogLevel::ERROR, "Cylinder Plane: invalid normal");
+		return false;
+	}
+	norm = glsl::normalize(norm);
+
+	glsl::vec3 scale;
+	if (!parseScaleToken(line[3], scale))
+	{
+		Logger::log(LogLevel::ERROR, "Cylinder Plane: invalid scale", line[3]);
+		return false;
+	}
+
+	Plane* plane = new Plane(world.objectCounters[PLANES]);
+	plane->basis.coord = position;
+	plane->basis.CreateFromUp(glsl::vec4(norm, 0.f));
+
+	plane->basis.i = plane->basis.i * scale.x;
+	plane->basis.j = plane->basis.j * scale.y;
+	
+	if (!applyMaterial(*plane, line[4], world))
+	{
+		delete plane;
+		return false;
+	}
+
+	plane->type = objectType;
+	world.planes.push_back(plane);
+	Logger::log(DEBUG, "Create Cone Plane - OK", line[0]);
 	return true;
 }
 

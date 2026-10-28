@@ -90,6 +90,11 @@ ParserMaps createParserMapRT()
 	maps.lowercase["pl"] = &createPlane;
 	maps.lowercase["sphere_plane"] = &createSpherePlane;
 	maps.lowercase["sppl"] = &createSpherePlane;
+	maps.lowercase["cylinder_plane"] = &createCylinderPlane;
+	maps.lowercase["cypl"] = &createCylinderPlane;
+	maps.lowercase["cone_plane"] = &createConePlane;
+	maps.lowercase["copl"] = &createConePlane;
+
 	maps.lowercase["sphere"] = &createObject;
 	maps.lowercase["sp"] = &createObject;
 	maps.lowercase["cylinder"] = &createObject;

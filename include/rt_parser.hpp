@@ -24,6 +24,8 @@ bool createParallelLight(const Args& line, World& world);
 bool createObject(const Args& line, World& world);
 bool createPlane(const Args& line, World& world);
 bool createSpherePlane(const Args& line, World& world);
+bool createCylinderPlane(const Args& line, World& world);
+bool createConePlane(const Args& line, World& world);
 // bool createEmitterLight(const Args& line, World& world);
 bool createObjMesh(const Args& line, World& world);
 
