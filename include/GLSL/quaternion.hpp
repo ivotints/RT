@@ -99,7 +99,7 @@ namespace glsl {
 		// Проверка на отражение
 		float det = dot(cross(mm[0], mm[1]), mm[2]);
 		if (det < 0.0f)
-			mm[0] = -mm[0]; // корректируем, чтобы не было зеркала
+			mm[0] = -mm[0]; 
 
 		float trace = mm[0][0] + mm[1][1] + mm[2][2];
 		float w, x, y, z;
@@ -108,14 +108,16 @@ namespace glsl {
 		{
 			float s = sqrt(trace + 1.0f) * 2.0f;
 			w = 0.25f * s;
-			x = (mm[2][1] - mm[1][2]) / s;
-			y = (mm[0][2] - mm[2][0]) / s;
-			z = (mm[1][0] - mm[0][1]) / s;
+			// Исправлен порядок [col][row]
+			x = (mm[1][2] - mm[2][1]) / s; 
+			y = (mm[2][0] - mm[0][2]) / s;
+			z = (mm[0][1] - mm[1][0]) / s;
 		}
 		else if (mm[0][0] > mm[1][1] && mm[0][0] > mm[2][2])
 		{
 			float s = sqrt(1.0f + mm[0][0] - mm[1][1] - mm[2][2]) * 2.0f;
-			w = (mm[2][1] - mm[1][2]) / s;
+			// Исправлен порядок [col][row]
+			w = (mm[1][2] - mm[2][1]) / s; 
 			x = 0.25f * s;
 			y = (mm[0][1] + mm[1][0]) / s;
 			z = (mm[0][2] + mm[2][0]) / s;
@@ -123,7 +125,8 @@ namespace glsl {
 		else if (mm[1][1] > mm[2][2])
 		{
 			float s = sqrt(1.0f + mm[1][1] - mm[0][0] - mm[2][2]) * 2.0f;
-			w = (mm[0][2] - mm[2][0]) / s;
+			// Исправлен порядок [col][row]
+			w = (mm[2][0] - mm[0][2]) / s;
 			x = (mm[0][1] + mm[1][0]) / s;
 			y = 0.25f * s;
 			z = (mm[1][2] + mm[2][1]) / s;
@@ -131,7 +134,8 @@ namespace glsl {
 		else
 		{
 			float s = sqrt(1.0f + mm[2][2] - mm[0][0] - mm[1][1]) * 2.0f;
-			w = (mm[1][0] - mm[0][1]) / s;
+			// Исправлен порядок [col][row]
+			w = (mm[0][1] - mm[1][0]) / s;
 			x = (mm[0][2] + mm[2][0]) / s;
 			y = (mm[1][2] + mm[2][1]) / s;
 			z = 0.25f * s;
@@ -139,4 +143,51 @@ namespace glsl {
 
 		return normalize(quaternion(w, x, y, z));
 	}
+
+	// CUDA_DEVICE quaternion fromMatrix(const mat3& m) {
+	// 	mat3 mm = m;
+
+	// 	// Проверка на отражение
+	// 	float det = dot(cross(mm[0], mm[1]), mm[2]);
+	// 	if (det < 0.0f)
+	// 		mm[0] = -mm[0]; // корректируем, чтобы не было зеркала
+
+	// 	float trace = mm[0][0] + mm[1][1] + mm[2][2];
+	// 	float w, x, y, z;
+
+	// 	if (trace > 0.0f)
+	// 	{
+	// 		float s = sqrt(trace + 1.0f) * 2.0f;
+	// 		w = 0.25f * s;
+	// 		x = (mm[2][1] - mm[1][2]) / s;
+	// 		y = (mm[0][2] - mm[2][0]) / s;
+	// 		z = (mm[1][0] - mm[0][1]) / s;
+	// 	}
+	// 	else if (mm[0][0] > mm[1][1] && mm[0][0] > mm[2][2])
+	// 	{
+	// 		float s = sqrt(1.0f + mm[0][0] - mm[1][1] - mm[2][2]) * 2.0f;
+	// 		w = (mm[2][1] - mm[1][2]) / s;
+	// 		x = 0.25f * s;
+	// 		y = (mm[0][1] + mm[1][0]) / s;
+	// 		z = (mm[0][2] + mm[2][0]) / s;
+	// 	}
+	// 	else if (mm[1][1] > mm[2][2])
+	// 	{
+	// 		float s = sqrt(1.0f + mm[1][1] - mm[0][0] - mm[2][2]) * 2.0f;
+	// 		w = (mm[0][2] - mm[2][0]) / s;
+	// 		x = (mm[0][1] + mm[1][0]) / s;
+	// 		y = 0.25f * s;
+	// 		z = (mm[1][2] + mm[2][1]) / s;
+	// 	}
+	// 	else
+	// 	{
+	// 		float s = sqrt(1.0f + mm[2][2] - mm[0][0] - mm[1][1]) * 2.0f;
+	// 		w = (mm[1][0] - mm[0][1]) / s;
+	// 		x = (mm[0][2] + mm[2][0]) / s;
+	// 		y = (mm[1][2] + mm[2][1]) / s;
+	// 		z = 0.25f * s;
+	// 	}
+
+	// 	return normalize(quaternion(w, x, y, z));
+	// }
 }

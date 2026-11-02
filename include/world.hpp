@@ -36,6 +36,11 @@ public:
 	glsl::vec4 ambientColor = glsl::vec4(0.f);
 	float ambientStrength = 0.f;
 
+	int threads_N = 32;
+	int samples = 16;
+	int max_depth = 8;
+	int rr = 4;
+
 	World();
 	virtual ~World();
 

@@ -6,9 +6,7 @@
 #include "frame_buffer.hpp"
 #include "camera.hpp"
 
-#define THREADS 32
-#define MAX_DEPTH 12
-#define SAMPLES 32
+// #define THREADS 32
 // #define MAX_DEPTH 12
 // #define SAMPLES 32
 
@@ -39,6 +37,7 @@ public:
 	FrameBuffer* getFinalFrameBuffer();
 	SDL_Texture* getFrameTexture();
 	Flags flags;
+
 	bool isValid();
 	bool resize();
 

@@ -37,7 +37,7 @@ public:
 
 		// Create log entry
 		std::ostringstream logEntry;
-		logEntry << "[" << timestamp << "] "
+		logEntry << "\r" << CLEAR << "[" << timestamp << "] "
 				 << levelToString(level) << ": "
 				 << message;
 		if constexpr (sizeof...(args) > 0)

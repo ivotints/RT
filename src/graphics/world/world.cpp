@@ -124,6 +124,29 @@ void createDefaultMaterials(World* world)
 	light->emissionIntensity = 10.0f;        // Сила света
 	world->materials.push_back(light);
 	world->materialName2Idx["white_light"] = world->materials.size() - 1;
+
+	Material* marlbe = new Material();
+	marlbe->materialType = DIFFUSE;
+	marlbe->albedo = {1.0f, 1.0f, 1.0f, 1.f}; // Сам по себе белый
+	marlbe->albedoMap = new Texture("./textures/marble1.bmp");
+	world->materials.push_back(marlbe);
+	world->materialName2Idx["marble1"] = world->materials.size() - 1;
+
+	Material* rlt = new Material();
+	rlt->materialType = DIFFUSE;
+	rlt->albedo = {1.0f, 1.0f, 1.0f, 1.f}; // Сам по себе белый
+	rlt->albedoMap = new Texture("./textures/rlt.png");
+	world->materials.push_back(rlt);
+	world->materialName2Idx["rlt"] = world->materials.size() - 1;
+
+	Material* ksorokol = new Material();
+	ksorokol->materialType = DIFFUSE;
+	ksorokol->albedo = {1.0f, 1.0f, 1.0f, 1.f}; // Сам по себе белый
+	ksorokol->albedoMap = new Texture("./textures/ksorokol.png");
+	world->materials.push_back(ksorokol);
+	world->materialName2Idx["ksorokol"] = world->materials.size() - 1;
+
+
 }
 
 World::~World()

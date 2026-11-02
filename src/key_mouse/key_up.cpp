@@ -52,8 +52,10 @@ void key_2(AppWindow& appWin, SDL_Event& e) {
 		;
 	else if (e.key.mod & SDL_KMOD_SHIFT)
 		;
-	else
-		appWin.getActiveShape()->toggleFlag(DRAW_BLAS);
+	else {
+		if (appWin.getActiveShape())
+			appWin.getActiveShape()->toggleFlag(DRAW_BLAS);
+	}
 }
 
 void key_m(AppWindow& appWin, SDL_Event& e) {
@@ -66,10 +68,10 @@ void key_b(AppWindow& appWin, SDL_Event& e) {
 		appWin.toggleFlag(AW_SHOW_BG);
 }
 
-void key_i(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL)	// object info
-		appWin.toggleFlag(AW_SHOW_INFO);
-}
+// void key_i(AppWindow& appWin, SDL_Event& e) {
+// 	if (e.key.mod & SDL_KMOD_CTRL)	// object info
+// 		appWin.toggleFlag(AW_SHOW_INFO);
+// }
 
 void key_t_(AppWindow& appWin, SDL_Event& e) { // "key_t" is a type {aka ‘int’} so name is key_t_
 	if (e.key.mod & SDL_KMOD_CTRL)	// draw active object - verteces or triangles
@@ -124,9 +126,9 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 	case SDL_SCANCODE_M:
 			key_m(appWin, e);
 		break;
-	case SDL_SCANCODE_I:
-			key_i(appWin, e);
-		break;
+	// case SDL_SCANCODE_I:
+	// 		key_i(appWin, e);
+	// 	break;
 	case SDL_SCANCODE_T:
 			key_t_(appWin, e);
 		break;

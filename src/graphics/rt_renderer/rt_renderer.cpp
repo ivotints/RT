@@ -563,7 +563,7 @@ bool RT_Renderer::renderMesh(Shape* shape, size_t start, size_t count) {
 
 // } // namespace
 
-glsl::vec4 traceRay(const Ray&, World*, PathState, int);
+glsl::vec4 traceRay(const Ray&, World*, PathState);
 
 inline uint32_t initPixelSeed(int x, int y, int width) {
     // Получаем уникальный номер пикселя на экране (от 0 до width*height)
@@ -598,9 +598,9 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 
 			Colorf pixelColorAcc(0.f, 0.f, 0.f, 0.f);
 
-			for (int s = 0; s < SAMPLES; ++s) {
+			for (int s = 0; s < appWin.p_world->samples; ++s) {
 				// ВАЖНО: seed должен зависеть от номера сэмпла 's', 
-				// чтобы все 64 луча полетели в разные стороны!
+				// чтобы все лучи полетели в разные стороны!
 				pathState.seed = initPixelSeed(x, y + s * 1337, appWin.width); 
 				
 				// Чуть-чуть смещаем луч для сглаживания краев (Anti-Aliasing)
@@ -610,7 +610,7 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 				
 				pathState.throughput = glsl::vec4(1.0f);
 				// pixelColorAcc += traceRay(ray, appWin.p_world, pathState, MAX_DEPTH);
-				glsl::vec4 rayColor = traceRay(ray, appWin.p_world, pathState, MAX_DEPTH);
+				glsl::vec4 rayColor = traceRay(ray, appWin.p_world, pathState);
 
 				// УБИЙЦА СВЕТЛЯЧКОВ (Radiance Clamping)
 				// Не даем одному случайному лучу принести неадекватное количество энергии
@@ -623,7 +623,7 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 			}
 
 			// Усредняем
-			pixelColorAcc = pixelColorAcc * (1.0f / SAMPLES);
+			pixelColorAcc = pixelColorAcc * (1.0f / this->appWin.p_world->samples);
 			pixelColor = Color::Colorf2Color(pixelColorAcc);
 
 
@@ -708,7 +708,7 @@ void RT_Renderer::renderScene(int numThreads)
 
     // 4. Запускаем ровно numThreads потоков
     std::vector<std::thread> threads;
-    for (int i = 0; i < numThreads; ++i) {
+    for (int i = 1; i <= numThreads; ++i) {
         threads.emplace_back(worker);
     }
 
@@ -787,7 +787,7 @@ bool RT_Renderer::blendFrame(FrameBuffer& dst, FrameBuffer& src) {
 bool RT_Renderer::renderFinal() {
 	beginFrame(finalFrameBuffer);
 	if (appWin.isFlagSet(AW_SHOW_RT)) {
-		renderScene(THREADS);
+		renderScene(this->appWin.p_world->threads_N);
 		appWin.resetFlag(AW_SHOW_RT);
 	}
 	memcpy(

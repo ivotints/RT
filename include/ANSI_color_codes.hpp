@@ -70,6 +70,9 @@
 # define BHCYN "\e[1;96m"
 # define BHWHT "\e[1;97m"
 
+//Clear
+# define CLEAR "\033[K"
+
 //Reset
 # define RESET "\e[0m"
 # define CRESET "\e[0m"

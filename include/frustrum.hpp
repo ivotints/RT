@@ -81,56 +81,11 @@ struct Frustum {
 		planes[(size_t)PlaneId::Near] = fromPointNormal(Cn, basis.forward);
 		planes[(size_t)PlaneId::Far]  = fromPointNormal(Cf, -basis.forward);
 
-		glsl::vec3 inside = basis.eye + basis.forward * (near + 1.f);
+		float midDist = near + (far - near) * 0.5f;
+		glsl::vec3 inside = basis.eye + basis.forward * midDist;
+		// glsl::vec3 inside = basis.eye + basis.forward * (near + 1.f);
 		for (auto& plane : planes)
 			fixPlaneOrientation(plane, inside);
-
-		// std::cout << "--------------------==================== Space Frustum ====================--------------------" << std::endl;
-		// std::cout << "PlaneId::Left: " << planes[(size_t)PlaneId::Left].normal << ", d=" << planes[(size_t)PlaneId::Left].d << std::endl;
-		// std::cout << "PlaneId::Right: " << planes[(size_t)PlaneId::Right].normal << ", d=" << planes[(size_t)PlaneId::Right].d << std::endl;
-		// std::cout << "PlaneId::Bottom: " << planes[(size_t)PlaneId::Bottom].normal << ", d=" << planes[(size_t)PlaneId::Bottom].d << std::endl;
-		// std::cout << "PlaneId::Top: " << planes[(size_t)PlaneId::Top].normal << ", d=" << planes[(size_t)PlaneId::Top].d << std::endl;
-		// std::cout << "PlaneId::Near: " << planes[(size_t)PlaneId::Near].normal << ", d=" << planes[(size_t)PlaneId::Near].d << std::endl;
-		// std::cout << "PlaneId::Far: " << planes[(size_t)PlaneId::Far].normal << ", d=" << planes[(size_t)PlaneId::Far].d << std::endl;
-		
-		/*
-		// https://www.math3d.org/bZiWebeRu7 - start frustrum
-		std::cout << "--------------------==================== https://www.math3d.org/ ====================--------------------" << std::endl;
-		std::cout << "PlaneId::Left: "	<< planes[(size_t)PlaneId::Left].normal.x << "x+"
-										<< planes[(size_t)PlaneId::Left].normal.y << "y+"
-										<< planes[(size_t)PlaneId::Left].normal.z << "z+"
-										<< planes[(size_t)PlaneId::Left].d << std::endl;
-		std::cout << "PlaneId::Right: " << planes[(size_t)PlaneId::Right].normal.x << "x+"
-										<< planes[(size_t)PlaneId::Right].normal.y << "y+"
-										<< planes[(size_t)PlaneId::Right].normal.z << "z+"
-										<< planes[(size_t)PlaneId::Right].d << std::endl;
-		std::cout << "PlaneId::Bottom: "<< planes[(size_t)PlaneId::Bottom].normal.x << "x+"
-										<< planes[(size_t)PlaneId::Bottom].normal.y << "y+"
-										<< planes[(size_t)PlaneId::Bottom].normal.z << "z+"
-										<< planes[(size_t)PlaneId::Bottom].d << std::endl;
-		std::cout << "PlaneId::Top: "	<< planes[(size_t)PlaneId::Top].normal.x << "x+"
-										<< planes[(size_t)PlaneId::Top].normal.y << "y+"
-										<< planes[(size_t)PlaneId::Top].normal.z << "z+"
-										<< planes[(size_t)PlaneId::Top].d << std::endl;
-		std::cout << "PlaneId::Near: "	<< planes[(size_t)PlaneId::Near].normal.x << "x+"
-										<< planes[(size_t)PlaneId::Near].normal.y << "y+"
-										<< planes[(size_t)PlaneId::Near].normal.z << "z+"
-										<< planes[(size_t)PlaneId::Near].d << std::endl;
-		std::cout << "PlaneId::Far: "	<< planes[(size_t)PlaneId::Far].normal.x << "x+"
-										<< planes[(size_t)PlaneId::Far].normal.y << "y+"
-										<< planes[(size_t)PlaneId::Far].normal.z << "z+"
-										<< planes[(size_t)PlaneId::Far].d << std::endl;
-		std::cout << "Forward: "		<< basis.forward.x << ","
-										<< basis.forward.y << ","
-										<< basis.forward.z << ""<< std::endl;
-		*/
-
-		// for (auto& plane : planes) {
-		// 	float d = plane.distance(inside);
-		// 	if (d <= 0)
-		// 		std::cout << REDB << "Wrong frustrum! - " << d << RESET << std::endl;
-		// 	// assert(d > 0); // ВСЕ должны быть > 0
-		// }
 	}
 
 	// -----------------------------

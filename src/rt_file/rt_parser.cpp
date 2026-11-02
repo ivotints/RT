@@ -68,6 +68,7 @@ struct ParserMaps
 ParserMaps createParserMapRT()
 {
 	ParserMaps maps;
+	maps.exact["RT"] = &setRT;
 
 	// exact legacy ids
 	maps.exact["C"] = &createCamera;

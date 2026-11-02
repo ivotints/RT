@@ -72,14 +72,13 @@ glsl::vec4 sampleCosineHemisphere(
 glsl::vec4 traceRay(
 	const Ray& ray,
 	World* p_world,
-	PathState path,
-	int maxDepth)
+	PathState path)
 {
 	constexpr float RAY_EPSILON = 1e-1f;
 	Ray currentRay = ray;
 	glsl::vec4 radiance(0.f);
 
-	for (int bounce = 0; bounce < maxDepth; ++bounce)
+	for (int bounce = 0; bounce < p_world->max_depth; ++bounce)
 	{
 		Hit hit;
 
@@ -174,7 +173,7 @@ glsl::vec4 traceRay(
 		case EMISSIVE:
 		{
 			radiance += path.throughput * albedo * material->emissionIntensity;
-    		bounce = maxDepth;
+    		bounce = p_world->max_depth;
     		break;
 		}
 		case DIFFUSE:
@@ -326,9 +325,9 @@ glsl::vec4 traceRay(
 		}
 
 		// --- РУССКАЯ РУЛЕТКА ---
-		// Начинаем применять только после 3-го отскока. 
+		// Начинаем применять только после n-го отскока. 
 		// Первые отскоки слишком важны для качества картинки, их убивать нельзя.
-		if (bounce >= 6) 
+		if (bounce >= p_world->rr) 
 		{
 			// 1. Считаем вероятность выживания луча (от 0.0 до 1.0)
 			// Берем самый яркий канал цвета. Чем ярче луч, тем выше шанс выжить.

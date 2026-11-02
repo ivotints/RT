@@ -239,6 +239,60 @@ bool applyMaterial(Object& object, const std::string& token, World& world)
 // 	}
 // }
 
+bool setRT(const Args& line, World& world)
+{
+	Logger::log(DEBUG, "set samples");
+
+	if (line.size() != 5)
+	{
+		Logger::log(LogLevel::ERROR, "RT: wrong number of arguments");
+		return false;
+	}
+
+	// Threads
+	int threads = 1;
+	if (!getInt(line[1], threads))
+	{
+		Logger::log(LogLevel::ERROR, "RT: invalid Threads");
+		return false;
+	}
+	// if (threads >= 12)
+		world.threads_N = threads;
+
+	// Samples
+	int samples = 1;
+	if (!getInt(line[2], samples))
+	{
+		Logger::log(LogLevel::ERROR, "RT: invalid Samples");
+		return false;
+	}
+	if (samples >= 12)
+		world.samples = samples;
+
+	// Max depth
+	int max_depth = 1;
+	if (!getInt(line[3], max_depth))
+	{
+		Logger::log(LogLevel::ERROR, "RT: invalid Max depth");
+		return false;
+	}
+	if (max_depth >= 6)
+		world.max_depth = max_depth;
+
+	// Russian roulette
+	int rr = 1;
+	if (!getInt(line[4], rr))
+	{
+		Logger::log(LogLevel::ERROR, "RT: invalid Russian roulette");
+		return false;
+	}
+	if (rr >= 3)
+		world.rr = rr;
+
+	Logger::log(DEBUG, "Set RT - OK");
+	return true;
+}
+
 bool createCamera(const Args& line, World& world)
 {
 	Logger::log(DEBUG, "Create camera");
@@ -268,18 +322,28 @@ bool createCamera(const Args& line, World& world)
 
 	forward = glsl::normalize(forward);
 	glsl::vec3 worldUp(0.f, 1.f, 0.f);
-	if (std::abs(dot(forward, worldUp)) > 0.999f)
-		worldUp = glsl::vec3(1.f, 0.f, 0.f);
+	float forward_up = dot(forward, worldUp);
+	if ( forward_up > 0.999f)
+		worldUp = glsl::vec3(0.f, 0.f, -1.f);
+	else if ( forward_up < -0.999f)
+		worldUp = glsl::vec3(0.f, 0.f, 1.f);
 
 	const glsl::vec3 right = normalize(cross(worldUp, forward));
 	const glsl::vec3 up = cross(forward, right);
+	// std::cout << "camera: " << camera->id << std::endl;
+	// std::cout << "right: " << right << std::endl;
+	// std::cout << "up: " << up << std::endl;
+	// std::cout << "forward: " << forward << std::endl;
 
 	glsl::mat3 m;
 	m[0] = right;
 	m[1] = up;
-	m[2] = -forward;
+	m[2] = forward;
 	camera->setOrientation(fromMatrix(m));
-	camera->updateBasis();
+	camera->basis.right = right;
+	camera->basis.up = up;
+	camera->basis.forward = forward;
+	// camera->updateBasis();
 
 	float fov = 0.f;
 	if (!getFloat(line[3], fov))
@@ -742,7 +806,8 @@ bool createSpherePlane(const Args& line, World& world)
 	// plane->basis.k = mtpV3; 
 
 	plane->basis.i = plane->basis.i * scale.x;
-	// plane->basis.j = plane->basis.j * scale;
+	plane->basis.j = plane->basis.j * scale.x;
+	plane->basis.k = plane->basis.k * scale.x;
 	
 	if (!applyMaterial(*plane, line[3], world))
 	{

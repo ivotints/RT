@@ -3,6 +3,7 @@
 #include "app_window.hpp"
 #include "utils.hpp"
 #include "draw.hpp"
+#include "terminal_line.hpp"
 
 AppWindow::AppWindow(const char* _title, Uint16 _flags, Uint32 _sdl_window_flags)
 	: title(_title), flags(_flags), sdl_window_flags(_sdl_window_flags)
@@ -77,6 +78,7 @@ bool AppWindow::setActiveCamera(int i) {
 		p_world->active_camera = p_world->cameras.size() - 1;
 	else
 		p_world->active_camera = p_world->active_camera + i;
+	printObjectInfo( p_world->cameras[p_world->active_camera]);
 	return true;
 }
 
@@ -92,6 +94,8 @@ bool AppWindow::setActiveShape(int i) {
 		p_world->active_shape = p_world->shapes.size() - 1;
 	else
 		p_world->active_shape = p_world->active_shape + i;
+	if (p_world->shapes.size() > 1)
+		printObjectInfo( p_world->shapes[p_world->active_shape]);
 	return true;
 }
 
@@ -102,6 +106,8 @@ bool AppWindow::setActivePlane(int i) {
 		p_world->active_plane = p_world->planes.size() - 1;
 	else
 		p_world->active_plane = p_world->active_plane + i;
+	if (p_world->planes.size() > 1)
+		printObjectInfo( p_world->planes[p_world->active_plane]);
 	return true;
 }
 
@@ -112,6 +118,8 @@ bool AppWindow::setActiveLight(int i) {
 		p_world->active_light = p_world->lights.size() - 1;
 	else
 		p_world->active_light = p_world->active_light + i;
+	if (p_world->lights.size() > 1)
+		printObjectInfo( p_world->lights[p_world->active_light]);
 	return true;
 }
 
@@ -193,6 +201,6 @@ void AppWindow::drawInfo() {
 
 void AppWindow::rtObjects() {
 	// p_rt_renderer->rtBeginFrame();
-	p_rt_renderer->renderScene(THREADS);
+	p_rt_renderer->renderScene(this->p_world->threads_N);
 	// p_rt_renderer->rtEndFrame();
 }

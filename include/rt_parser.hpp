@@ -16,6 +16,8 @@ using Args = std::vector<std::string>;
 bool parseRT(const char *path, World &world);
 void ensureMaterialPlaceholders(World& world);
 
+bool setRT(const Args& line, World& world);
+
 bool createCamera(const Args& line, World& world);
 bool createAmbianceLight(const Args& line, World& world);
 bool createDirectLight(const Args& line, World& world);
@@ -31,4 +33,6 @@ bool createObjMesh(const Args& line, World& world);
 
 bool getFloat(const std::string &token, float &out);
 bool get3Floats(const std::string &token, glsl::vec3 &out);
+bool getSize_t(const std::string &token, size_t &out);
+bool getInt(const std::string &token, int &out);
 bool get_Color(const std::string &token, _Color &out);

@@ -5,7 +5,6 @@
 
 Camera::Camera(size_t& id_) : Object(id_)
 {
-	++id_;
 	type = ObjectType::CAMERA;
 	fovY = 0.f;
 	aspect = 0.f;
@@ -37,12 +36,7 @@ Camera& Camera::operator=(const Camera& cam) {
 }
 
 void Camera::setFovY(float new_fovY) {
-	if (new_fovY < FOV_MIN)
-		this->fovY = FOV_MIN;
-	else if (new_fovY > FOV_MAX)
-		this->fovY = FOV_MAX;
-	else
-		this->fovY = new_fovY;
+	this->fovY = std::clamp(new_fovY, FOV_MIN, FOV_MAX);
 	tanf_ = tanf(this->fovY * .5f);
 	this->setProjectionMatrix();
 	Logger::log(DEBUG, "set fovY (rad): ", this->fovY);
@@ -70,32 +64,32 @@ void Camera::setOrientation(glsl::quaternion q) {
 }
 
 void Camera::updateBasis() {
-	basis.forward	= glsl::normalize(orientation.rotate(glsl::vec3(0, 0, -1)));
+	basis.forward	= glsl::normalize(orientation.rotate(glsl::vec3(0, 0, 1)));
 	basis.right		= glsl::normalize(orientation.rotate(glsl::vec3(1, 0, 0)));
 	basis.up		= glsl::normalize(orientation.rotate(glsl::vec3(0, 1, 0)));
-	// basis.forward	= glsl::normalize(orientation.rotate(basis.forward));
-	// basis.right		= glsl::normalize(orientation.rotate(basis.right));
-	// basis.up		= glsl::normalize(orientation.rotate(basis.up));
 	this->setViewMatrix();
 }
 
 void Camera::yaw(float angle)
 {
-	glsl::quaternion q = glsl::angleAxis(angle, basis.up);
+	// glsl::quaternion q = glsl::angleAxis(angle, basis.up);
+	glsl::quaternion q = glsl::angleAxis(angle, glsl::vec3(0.f, 1.f, 0.f));
 	orientation = normalize(q * orientation);
 	this->updateBasis();
 }
 
 void Camera::pitch(float angle)
 {
-	glsl::quaternion q = glsl::angleAxis(angle, basis.right);
+	// glsl::quaternion q = glsl::angleAxis(angle, basis.right);
+	glsl::quaternion q = glsl::angleAxis(angle, glsl::vec3(1.f, 0.f, 0.f));
 	orientation = normalize(q * orientation);
 	this->updateBasis();
 }
 
 void Camera::roll(float angle)
 {
-	glsl::quaternion q = glsl::angleAxis(angle, basis.forward);
+	// glsl::quaternion q = glsl::angleAxis(angle, basis.forward);
+	glsl::quaternion q = glsl::angleAxis(angle, glsl::vec3(0.f, 0.f, 1.f));
 	orientation = normalize(q * orientation);
 	this->updateBasis();
 }
@@ -190,20 +184,20 @@ void Camera::setMatrix() {
 
 Ray Camera::generateRay(int px, int py, int width, int height) const
 {
-	float halfHeight = tanf_;
-	float halfWidth  = halfHeight * aspect;
+    float halfHeight = tanf_;
+    float halfWidth  = halfHeight * aspect;
 
-	float screenX = (2.f * (px + .5f) / width  - 1.f) * halfWidth;
-	float screenY = (1.f - 2.f * (py + .5f) / height) * halfHeight;
+    float screenX = (2.f * (px + .5f) / width  - 1.f) * halfWidth;
+    float screenY = (1.f - 2.f * (py + .5f) / height) * halfHeight;
 
-	glsl::vec4 direction =
-		glsl::vec4(
-			basis.right * screenX +
+    glsl::vec4 direction =
+        glsl::vec4(
+            basis.right * screenX +
 			basis.up * screenY +
 			basis.forward,
-			0.f);
+            0.f);
 
-	direction = glsl::normalize(direction);
+    direction = glsl::normalize(direction);
 
-	return Ray{ glsl::vec4(basis.eye, 1.f), direction };
+    return Ray{ glsl::vec4(basis.eye, 1.f), direction };
 }

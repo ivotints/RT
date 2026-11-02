@@ -61,16 +61,20 @@ bool intersectPlane(
 	hit.u = iLength2 > 1e-5f	// FLT_EPSILON
 		? glsl::dot(local, plane->basis.i) / iLength2
 		: 0.f;
+	hit.u -= std::truncf (hit.u);
+	hit.u = hit.u < 0 ? hit.u + 1 : hit.u;
 
 	hit.v = jLength2 > 1e-5f	// FLT_EPSILON
 		? glsl::dot(local, plane->basis.j) / jLength2
 		: 0.f;
+	hit.v -= std::truncf (hit.v);
+	hit.v = hit.v < 0 ? hit.v + 1 : hit.v;
+	
+	hit.uv = glsl::vec2 (hit.u, hit.v);
 
 	hit.triIdx = SIZE_MAX;
     return true;
 }
-
-// #include <cmath> // Для std::sqrt, std::atan2, std::asin
 
 bool intersectSpherePlane(
     const Ray& ray,
@@ -133,20 +137,22 @@ bool intersectSpherePlane(
 
     // Вычисление UV-координат (сферический маппинг) на основе локального базиса
     float iLength2 = radius2;
-    float jLength2 = glsl::dot(plane->basis.j, plane->basis.j);
-    float kLength2 = glsl::dot(plane->basis.k, plane->basis.k);
+    float jLength2 = radius2; //glsl::dot(plane->basis.j, plane->basis.j);
+    float kLength2 = radius2; //glsl::dot(plane->basis.k, plane->basis.k);
 
     if (iLength2 > 1e-5f && jLength2 > 1e-5f && kLength2 > 1e-5f) {
         // Проецируем точку на локальные оси для получения нормализованных координат
+		plane->basis.j = glsl::normalize(plane->basis.j) * glsl::length(plane->basis.i);
+		plane->basis.k = glsl::normalize(plane->basis.k) * glsl::length(plane->basis.i);
         float x = glsl::dot(localPos, plane->basis.i) / iLength2;
         float y = glsl::dot(localPos, plane->basis.j) / jLength2;
         float z = glsl::dot(localPos, plane->basis.k) / kLength2;
-
-        constexpr float PI = 3.14159265359f;
         
         // u от 0 до 1 (по экватору), v от 0 до 1 (от полюса к полюсу)
-        hit.u = 0.5f + std::atan2(z, x) / (2.0f * PI);
-        hit.v = 0.5f - std::asin(std::fmax(-1.0f, std::fmin(1.0f, y))) / PI;
+        hit.u = 0.5f + std::atan2(z, x) / (2.0f * M_PIf);
+        hit.v = 0.5f - std::asin(std::fmax(-1.0f, std::fmin(1.0f, y))) / M_PIf;
+
+		hit.uv = glsl::vec2 (hit.u, hit.v);
     } else {
         hit.u = 0.f;
         hit.v = 0.f;
@@ -278,9 +284,10 @@ bool intersectCylinderPlane(
 
     // Вычисление UV-координат (цилиндрический маппинг)
     float iLength2 = radius2;
-    float kLength2 = glsl::dot(plane->basis.k, plane->basis.k);
+    float kLength2 = radius2; //glsl::dot(plane->basis.k, plane->basis.k);
 
     if (iLength2 > 1e-5f && kLength2 > 1e-5f) {
+		plane->basis.k = glsl::normalize(plane->basis.k) * glsl::length(plane->basis.i);
         float x = glsl::dot(localPos, plane->basis.i) / iLength2;
         float z = glsl::dot(localPos, plane->basis.k) / kLength2;
         
@@ -293,6 +300,7 @@ bool intersectCylinderPlane(
             hit.u = x * 0.5f + 0.5f;
             hit.v = z * 0.5f + 0.5f;
         }
+		hit.uv = glsl::vec2 (hit.u, hit.v);
     } else {
         hit.u = 0.f;
         hit.v = 0.f;
@@ -437,9 +445,10 @@ bool intersectConePlane(
 
     // Вычисление UV-координат
     float iLength2 = radius2;
-    float kLength2 = glsl::dot(plane->basis.k, plane->basis.k);
+    float kLength2 = radius2; //glsl::dot(plane->basis.k, plane->basis.k);
 
     if (iLength2 > 1e-5f && kLength2 > 1e-5f) {
+		plane->basis.k = glsl::normalize(plane->basis.k) * glsl::length(plane->basis.i);
         float x = glsl::dot(localPos, plane->basis.i) / iLength2;
         float z = glsl::dot(localPos, plane->basis.k) / kLength2;
         
@@ -452,6 +461,7 @@ bool intersectConePlane(
             hit.u = x * 0.5f + 0.5f;
             hit.v = z * 0.5f + 0.5f;
         }
+		hit.uv = glsl::vec2 (hit.u, hit.v);
     } else {
         hit.u = 0.f;
         hit.v = 0.f;

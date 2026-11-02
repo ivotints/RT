@@ -126,7 +126,11 @@ int main(int argc, char* argv[])
 
 	// ШЛЯПА
 	// appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
-	appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
+
+	for (auto& item : appWin.p_world->cameras) {
+        item->setAspect(static_cast<float>(appWin.width) / appWin.height);
+    }
+	// appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
 	appWin.setFlag(AW_SHOW_MESH);
 
 	SDL_Event e;
@@ -151,8 +155,11 @@ int main(int argc, char* argv[])
 			case SDL_EVENT_WINDOW_RESIZED:
 					// appWin.createTextures();
 					appWin.resize();
-					appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
 					// appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
+					for (auto& item : appWin.p_world->cameras) {
+						item->setAspect(static_cast<float>(appWin.width) / appWin.height);
+					}
+					// appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
 				break;
 			case SDL_EVENT_KEY_UP:
 					key_up_handler(appWin, e);

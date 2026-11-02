@@ -1,0 +1,22 @@
+# RT threads samples max_depth russian_roulette
+# RT 32 256 12 6
+# RT 1 16 12 6
+
+A	0.25 255,255,255
+C	0,0,-800	0,0,1	40
+C	-150,150,-275	1,-1,1	40
+L	0,227,0	15	75000	5000 255,255,255
+
+# pl 0,278,0 0,-1,0 - white_wall
+pl 0,-278,0 0,1,0 100 marble1
+# white_wall
+# pl 0,0,555 0,0,-1 - white_wall
+# pl 278,0,0 -1,0,0 - green_wall
+# pl -278,0,0 1,0,0 - red_wall
+
+copl -127,-203,275 0,1,0 50,75 gold
+sppl -127,-53,275 75 marble1
+# blue_wall
+cypl 127,-203,50 0,1,0 50,75 marble1
+# red_wall
+sppl 127,-60,50 50 glass
