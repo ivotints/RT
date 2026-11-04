@@ -1049,7 +1049,7 @@ bool createObjMesh(const Args& line, World& world)
 	Mesh* mesh = new Mesh(world.objectCounters[SHAPES]);
 
 	// obj coord norm size path
-	if (line.size() != 6)
+	if (line.size() < 6 || line.size() > 7)
 	{
 		Logger::log(LogLevel::ERROR, "Obj Mesh: wrong number of arguments");
 		delete mesh;
@@ -1092,6 +1092,17 @@ bool createObjMesh(const Args& line, World& world)
 	{
 		delete mesh;
 		return false;
+	}
+	
+	if ( line.size() == 7 && mesh->currentMaterilIdx == 0 ) {
+		if (!applyMaterial(*mesh, line[6], world))
+		{
+			delete mesh;
+			return false;
+		}
+		for (size_t& m : mesh->materialIndices) {
+			m = mesh->materialIdx;
+		}
 	}
 
 	mesh->basis.CreateFromUp(glsl::vec4(glsl::normalize(norm), 0.f));

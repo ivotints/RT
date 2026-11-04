@@ -1,5 +1,8 @@
-A	0.25 255,155,55
-C	0,0,0	0,0,-1	50
+RT 32 128 12 6
+A	0.25 255,255,255
+C	0,0,-8	0,0,1	40
+C	-150,150,-350	1,-1,2	40
+L	0,227,0	15	75000	5000 255,255,255
 
 # sp	10,10,100	20	30,125,125
 # obj	0,0,-150	0,0,1	3	./files.obj/skull/12140_Skull_v3_L2.obj
@@ -77,4 +80,7 @@ C	0,0,0	0,0,-1	50
 # obj	0,0,0	0,1,0	50	./files.obj/lib/blender/torus_32.obj
 # obj	0,0,0	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
 
-obj	0,0,0	0,1,0	1	./files.obj/lib/blender/square_light_8.obj
+# obj	0,0,0	0,1,0	1	./files.obj/lib/blender/square_light_8.obj
+obj	0,0,0	0,0,1	0,0,180 	2	./files.obj/ksorokol1.obj gold
+pl 0,-8,0 0,1,0 100 blue_wall
+# pl 0,0,180 0,0,-1 100 green_wall
