@@ -116,6 +116,20 @@ void key_kp_6(AppWindow& appWin, SDL_Event& e) {
 			return;
 		len = glsl::length(plane->basis.i);
 		plane->basis.i = glsl::normalize(plane->basis.i) * (len + SIZE_STEP);
+		len = glsl::length(plane->basis.i);
+		switch (plane->type)
+		{
+		case ObjectType::SPHERE_PLANE:
+			plane->basis.j = glsl::normalize(plane->basis.j) * len;
+			plane->basis.k = glsl::normalize(plane->basis.k) * len;
+			break;
+		case ObjectType::CYLINDER_PLANE:
+		case ObjectType::CONE_PLANE:
+			plane->basis.k = glsl::normalize(plane->basis.k) * len;
+			break;
+		default:
+			break;
+		}
 		printObjectInfo(plane);
 	} else {
 		Shape* shape = appWin.getActiveShape();
@@ -136,6 +150,20 @@ void key_kp_4(AppWindow& appWin, SDL_Event& e) {
 			return;
 		len = glsl::length(plane->basis.i);
 		plane->basis.i = glsl::normalize(plane->basis.i) * (len - SIZE_STEP);
+		len = glsl::length(plane->basis.i);
+		switch (plane->type)
+		{
+		case ObjectType::SPHERE_PLANE:
+			plane->basis.j = glsl::normalize(plane->basis.j) * len;
+			plane->basis.k = glsl::normalize(plane->basis.k) * len;
+			break;
+		case ObjectType::CYLINDER_PLANE:
+		case ObjectType::CONE_PLANE:
+			plane->basis.k = glsl::normalize(plane->basis.k) * len;
+			break;
+		default:
+			break;
+		}
 		printObjectInfo(plane);
 	} else {
 		Shape* shape = appWin.getActiveShape();
@@ -156,6 +184,18 @@ void key_kp_8(AppWindow& appWin, SDL_Event& e) {
 			return;
 		len = glsl::length(plane->basis.j);
 		plane->basis.j = glsl::normalize(plane->basis.j) * (len + SIZE_STEP);
+		len = glsl::length(plane->basis.j);
+		switch (plane->type)
+		{
+		case ObjectType::SPHERE_PLANE:
+			plane->basis.i = glsl::normalize(plane->basis.i) * len;
+			plane->basis.k = glsl::normalize(plane->basis.k) * len;
+			break;
+		case ObjectType::CYLINDER_PLANE:
+		case ObjectType::CONE_PLANE:
+		default:
+			break;
+		}
 		printObjectInfo(plane);
 	} else {
 		Shape* shape = appWin.getActiveShape();
@@ -176,6 +216,19 @@ void key_kp_2(AppWindow& appWin, SDL_Event& e) {
 			return;
 		len = glsl::length(plane->basis.j);
 		plane->basis.j = glsl::normalize(plane->basis.j) * (len - SIZE_STEP);
+		len = glsl::length(plane->basis.j);
+		switch (plane->type)
+		{
+		case ObjectType::SPHERE_PLANE:
+			plane->basis.i = glsl::normalize(plane->basis.i) * len;
+			plane->basis.k = glsl::normalize(plane->basis.k) * len;
+			break;
+		case ObjectType::CYLINDER_PLANE:
+		case ObjectType::CONE_PLANE:
+			break;
+		default:
+			break;
+		}
 		printObjectInfo(plane);
 	} else {
 		Shape* shape = appWin.getActiveShape();
@@ -196,6 +249,20 @@ void key_kp_9(AppWindow& appWin, SDL_Event& e) {
 			return;
 		len = glsl::length(plane->basis.k);
 		plane->basis.k = glsl::normalize(plane->basis.k) * (len + SIZE_STEP);
+		len = glsl::length(plane->basis.k);
+		switch (plane->type)
+		{
+		case ObjectType::SPHERE_PLANE:
+			plane->basis.i = glsl::normalize(plane->basis.i) * len;
+			plane->basis.j = glsl::normalize(plane->basis.j) * len;
+			break;
+		case ObjectType::CYLINDER_PLANE:
+		case ObjectType::CONE_PLANE:
+			plane->basis.i = glsl::normalize(plane->basis.i) * len;
+			break;
+		default:
+			break;
+		}
 		printObjectInfo(plane);
 	} else {
 		Shape* shape = appWin.getActiveShape();
@@ -216,6 +283,20 @@ void key_kp_1(AppWindow& appWin, SDL_Event& e) {
 			return;
 		len = glsl::length(plane->basis.k);
 		plane->basis.k = glsl::normalize(plane->basis.k) * (len - SIZE_STEP);
+		len = glsl::length(plane->basis.k);
+		switch (plane->type)
+		{
+		case ObjectType::SPHERE_PLANE:
+			plane->basis.i = glsl::normalize(plane->basis.i) * len;
+			plane->basis.j = glsl::normalize(plane->basis.j) * len;
+			break;
+		case ObjectType::CYLINDER_PLANE:
+		case ObjectType::CONE_PLANE:
+			plane->basis.i = glsl::normalize(plane->basis.i) * len;
+			break;
+		default:
+			break;
+		}
 		printObjectInfo(plane);
 	} else {
 		Shape* shape = appWin.getActiveShape();

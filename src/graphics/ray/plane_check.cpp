@@ -141,9 +141,7 @@ bool intersectSpherePlane(
     float kLength2 = radius2; //glsl::dot(plane->basis.k, plane->basis.k);
 
     if (iLength2 > 1e-5f && jLength2 > 1e-5f && kLength2 > 1e-5f) {
-        // Проецируем точку на локальные оси для получения нормализованных координат
-		plane->basis.j = glsl::normalize(plane->basis.j) * glsl::length(plane->basis.i);
-		plane->basis.k = glsl::normalize(plane->basis.k) * glsl::length(plane->basis.i);
+        // Проецируем точку на локальные оси для получения нормализованных координат 
         float x = glsl::dot(localPos, plane->basis.i) / iLength2;
         float y = glsl::dot(localPos, plane->basis.j) / jLength2;
         float z = glsl::dot(localPos, plane->basis.k) / kLength2;
@@ -287,7 +285,6 @@ bool intersectCylinderPlane(
     float kLength2 = radius2; //glsl::dot(plane->basis.k, plane->basis.k);
 
     if (iLength2 > 1e-5f && kLength2 > 1e-5f) {
-		plane->basis.k = glsl::normalize(plane->basis.k) * glsl::length(plane->basis.i);
         float x = glsl::dot(localPos, plane->basis.i) / iLength2;
         float z = glsl::dot(localPos, plane->basis.k) / kLength2;
         
@@ -448,7 +445,6 @@ bool intersectConePlane(
     float kLength2 = radius2; //glsl::dot(plane->basis.k, plane->basis.k);
 
     if (iLength2 > 1e-5f && kLength2 > 1e-5f) {
-		plane->basis.k = glsl::normalize(plane->basis.k) * glsl::length(plane->basis.i);
         float x = glsl::dot(localPos, plane->basis.i) / iLength2;
         float z = glsl::dot(localPos, plane->basis.k) / kLength2;
         
