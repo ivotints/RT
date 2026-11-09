@@ -28,7 +28,7 @@ inline const std::string typeToString(ObjectType type) {
         case PYRAMID_TRUNC: return "PYRAMID_TRUNC";
         case TORUS: return "TORUS";
         case SPHERE_ALT: return "SPHERE_ALT";
-        case AMBIANCE: return "AMBIANCE";
+        // case AMBIANCE: return "AMBIANCE";
         case DIRECT: return "DIRECT";
         case PARALLEL: return "PARALLEL";
         case SQUARE_LIGHT: return "SQUARE_LIGHT";

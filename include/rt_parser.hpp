@@ -36,3 +36,7 @@ bool get3Floats(const std::string &token, glsl::vec3 &out);
 bool getSize_t(const std::string &token, size_t &out);
 bool getInt(const std::string &token, int &out);
 bool get_Color(const std::string &token, _Color &out);
+
+inline bool negative_v3 (glsl::vec3 v3) {
+	return v3.x <= FLT_EPSILON && v3.y <= FLT_EPSILON && v3.z <= FLT_EPSILON;
+}

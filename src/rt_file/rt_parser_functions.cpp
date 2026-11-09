@@ -253,31 +253,28 @@ bool setRT(const Args& line, World& world)
 	int threads = 1;
 	if (!getInt(line[1], threads))
 	{
-		Logger::log(LogLevel::ERROR, "RT: invalid Threads");
+		Logger::log(LogLevel::ERROR, "RT: invalid threads");
 		return false;
 	}
-	// if (threads >= 12)
-		world.threads_N = threads;
+	world.threads_N = std::clamp(threads, 8, 64);
 
 	// Samples
 	int samples = 1;
 	if (!getInt(line[2], samples))
 	{
-		Logger::log(LogLevel::ERROR, "RT: invalid Samples");
+		Logger::log(LogLevel::ERROR, "RT: invalid samples");
 		return false;
 	}
-	if (samples >= 12)
-		world.samples = samples;
+	world.samples = std::clamp(samples, 8, 4096);
 
 	// Max depth
 	int max_depth = 1;
 	if (!getInt(line[3], max_depth))
 	{
-		Logger::log(LogLevel::ERROR, "RT: invalid Max depth");
+		Logger::log(LogLevel::ERROR, "RT: invalid max depth");
 		return false;
 	}
-	if (max_depth >= 6)
-		world.max_depth = max_depth;
+	
 
 	// Russian roulette
 	int rr = 1;
@@ -286,8 +283,7 @@ bool setRT(const Args& line, World& world)
 		Logger::log(LogLevel::ERROR, "RT: invalid Russian roulette");
 		return false;
 	}
-	if (rr >= 3)
-		world.rr = rr;
+	world.rr = std::clamp(rr, 3, 16);
 
 	Logger::log(DEBUG, "Set RT - OK");
 	return true;
@@ -419,23 +415,23 @@ bool createDirectLight(const Args& line, World& world)
 		return false;
 	}
 
-	if (!getFloat(line[2], light->radius))
+	if (!getFloat(line[2], light->radius) || light->radius < EPS_GEOM)
 	{
 		Logger::log(LogLevel::ERROR, "DirectLight: invalid radius");
 		delete light;
 		return false;
 	}
 
-	if (!getFloat(line[3], light->ratio))
+	if (!getFloat(line[3], light->ratio) || light->ratio < EPS_GEOM)
 	{
 		Logger::log(LogLevel::ERROR, "DirectLight: invalid ratio");
 		delete light;
 		return false;
 	}
 
-	if (!getFloat(line[4], light->influenceRadius))
+	if (!getFloat(line[4], light->influenceRadius) || light->influenceRadius < EPS_GEOM)
 	{
-		Logger::log(LogLevel::ERROR, "DirectLight: invalid ratio");
+		Logger::log(LogLevel::ERROR, "DirectLight: invalid influence radius");
 		delete light;
 		return false;
 	}
@@ -490,7 +486,7 @@ bool createParallelLight(const Args& line, World& world)
 
 	light->basis.forward = glsl::normalize(v3);
 
-	if (!getFloat(line[2], light->ratio))
+	if (!getFloat(line[2], light->ratio) || light->ratio < EPS_GEOM)
 	{
 		Logger::log(LogLevel::ERROR, "ParallelLight: invalid ratio");
 		delete light;
@@ -609,7 +605,7 @@ bool createObject(const Args& line, World& world)
 		return false;
 	}
 
-	if (line.size() != 5 && line.size() != 7)
+	if (line.size() != 5)
 	{
 		Logger::log(LogLevel::ERROR, "Object: wrong number of arguments", line[0]);
 		return false;
@@ -630,7 +626,7 @@ bool createObject(const Args& line, World& world)
 	}
 
 	glsl::vec3 scale;
-	if (!parseScaleToken(line[3], scale))
+	if (!parseScaleToken(line[3], scale) || negative_v3(scale))
 	{
 		Logger::log(LogLevel::ERROR, "Object: invalid scale", line[3]);
 		return false;
@@ -646,53 +642,54 @@ bool createObject(const Args& line, World& world)
 
 	if (!applyMaterial(*shape, line[4], world))
 	{
+		Logger::log(LogLevel::ERROR, "Object: invalid material", line[4]);
 		delete shape;
 		return false;
 	}
 
-	if (line.size() > 5) {
-		shape->ho = HIT_LIGHT;
+	// if (line.size() > 5) {
+	// 	shape->ho = HIT_LIGHT;
 
-		shape->basis.CreateFromForward(glsl::vec4(direction, 0.f));
-		// glsl::vec3 tmpVec3 = shape->basis.k;
-		// shape->basis.k = shape->basis.i;
-		// shape->basis.i = tmpVec3;
+	// 	shape->basis.CreateFromForward(glsl::vec4(direction, 0.f));
+	// 	// glsl::vec3 tmpVec3 = shape->basis.k;
+	// 	// shape->basis.k = shape->basis.i;
+	// 	// shape->basis.i = tmpVec3;
 
-		if (!getFloat(line[5], shape->emissiveStrength))
-		{
-			Logger::log(LogLevel::ERROR, "Object: invalid ratio");
-			delete shape;
-			return false;
-		}
+	// 	if (!getFloat(line[5], shape->emissiveStrength))
+	// 	{
+	// 		Logger::log(LogLevel::ERROR, "Object: invalid ratio");
+	// 		delete shape;
+	// 		return false;
+	// 	}
 
-		if (!getFloat(line[6], shape->emissiveAngle))
-		{
-			Logger::log(LogLevel::ERROR, "Object: invalid maxAngle");
-			delete shape;
-			return false;
-		}
+	// 	if (!getFloat(line[6], shape->emissiveAngle))
+	// 	{
+	// 		Logger::log(LogLevel::ERROR, "Object: invalid maxAngle");
+	// 		delete shape;
+	// 		return false;
+	// 	}
 		
-		switch (objectType) {
-			case ObjectType::CIRCLE_LIGHT:
-				shape->emissionSamplePoints = EmissionSamples::CIRCLE;
-				break;
-			case ObjectType::SQUARE_LIGHT:
-				shape->emissionSamplePoints = EmissionSamples::SQUARE;
-				break;
-			default:
-				break;
-		}
+	// 	switch (objectType) {
+	// 		case ObjectType::CIRCLE_LIGHT:
+	// 			shape->emissionSamplePoints = EmissionSamples::CIRCLE;
+	// 			break;
+	// 		case ObjectType::SQUARE_LIGHT:
+	// 			shape->emissionSamplePoints = EmissionSamples::SQUARE;
+	// 			break;
+	// 		default:
+	// 			break;
+	// 	}
 		
-		shape->emissiveAngle = std::clamp(shape->emissiveAngle, 0.0f, 90.0f);
-		shape->cosEmissionAngle = std::cos(shape->emissiveAngle * M_PIf / 180.f);
+	// 	shape->emissiveAngle = std::clamp(shape->emissiveAngle, 0.0f, 90.0f);
+	// 	shape->cosEmissionAngle = std::cos(shape->emissiveAngle * M_PIf / 180.f);
 
-		Material *material = world.materials[shape->materialIdx];
-		material->visibleEmission = material->albedo;
-		material->lightingEmission = material->albedo;
-		material->emissionIntensity = shape->emissiveStrength;
+	// 	Material *material = world.materials[shape->materialIdx];
+	// 	material->visibleEmission = material->albedo;
+	// 	material->lightingEmission = material->albedo;
+	// 	material->emissionIntensity = shape->emissiveStrength;
 
-		world.emissionShapes.push_back(shape);
-	}
+	// 	world.emissionShapes.push_back(shape);
+	// }
 
 	world.shapes.push_back(shape);
 	Logger::log(DEBUG, "Create object - OK", line[0]);
@@ -729,7 +726,7 @@ bool createPlane(const Args& line, World& world)
 	}
 
 	glsl::vec3 scale;
-	if (!parseScaleToken(line[3], scale))
+	if (!parseScaleToken(line[3], scale) || negative_v3(scale))
 	{
 		Logger::log(LogLevel::ERROR, "Object: invalid scale", line[3]);
 		return false;
@@ -739,12 +736,12 @@ bool createPlane(const Args& line, World& world)
 	plane->basis.coord = position;
 	plane->basis.CreateFromUp(glsl::vec4(normal, 0.f));
 
-	glsl::vec3 mtpV3 = plane->basis.j;
+	glsl::vec3 tmpV3 = plane->basis.j;
 	plane->basis.j = plane->basis.k;
-	plane->basis.k = mtpV3; 
+	plane->basis.k = tmpV3; 
 
-	plane->basis.i = plane->basis.i * scale;
-	plane->basis.j = plane->basis.j * scale;
+	plane->basis.i = plane->basis.i * scale.x;
+	plane->basis.j = plane->basis.j * scale.y;
 
 	if (!applyMaterial(*plane, line[4], world))
 	{
@@ -789,7 +786,7 @@ bool createSpherePlane(const Args& line, World& world)
 	// }
 
 	glsl::vec3 scale;
-	if (!parseScaleToken(line[2], scale))
+	if (!parseScaleToken(line[2], scale) || negative_v3(scale))
 	{
 		Logger::log(LogLevel::ERROR, "Sphere Plane: invalid scale", line[3]);
 		return false;
@@ -852,7 +849,7 @@ bool createCylinderPlane(const Args& line, World& world)
 	norm = glsl::normalize(norm);
 
 	glsl::vec3 scale;
-	if (!parseScaleToken(line[3], scale))
+	if (!parseScaleToken(line[3], scale) || negative_v3(scale))
 	{
 		Logger::log(LogLevel::ERROR, "Cylinder Plane: invalid scale", line[3]);
 		return false;
@@ -908,7 +905,7 @@ bool createConePlane(const Args& line, World& world)
 	norm = glsl::normalize(norm);
 
 	glsl::vec3 scale;
-	if (!parseScaleToken(line[3], scale))
+	if (!parseScaleToken(line[3], scale) || negative_v3(scale))
 	{
 		Logger::log(LogLevel::ERROR, "Cylinder Plane: invalid scale", line[3]);
 		return false;

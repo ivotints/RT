@@ -72,7 +72,7 @@ ParserMaps createParserMapRT()
 
 	// exact legacy ids
 	maps.exact["C"] = &createCamera;
-	maps.exact["A"] = &createAmbianceLight;
+	// maps.exact["A"] = &createAmbianceLight;
 	maps.exact["L"] = &createDirectLight;
 	maps.exact["S"] = &createParallelLight;
 	// maps.exact["PL"] = &createParallelLight;
@@ -80,10 +80,10 @@ ParserMaps createParserMapRT()
 
 	// case-insensitive names
 	maps.lowercase["camera"] = &createCamera;
-	maps.lowercase["ambient"] = &createAmbianceLight;
+	// maps.lowercase["ambient"] = &createAmbianceLight;
 	maps.lowercase["light"] = &createDirectLight;
 	maps.lowercase["c"] = &createCamera;
-	maps.lowercase["a"] = &createAmbianceLight;
+	// maps.lowercase["a"] = &createAmbianceLight;
 	maps.lowercase["l"] = &createDirectLight;
 
 	// universal object declaration

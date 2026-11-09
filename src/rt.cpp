@@ -34,17 +34,17 @@ int main(int argc, char* argv[])
 			return EXIT_FAILURE;
 		Logger::log(INFO, "Create WORLD - parser finish, size", world.shapes.size());
 		if (world.cameras.size() == 0) {
-			Logger::log(WARNING, "No camera detected");
+			Logger::log(WARNING, "No camera detected.");
 			return EXIT_FAILURE;
 		}
 
 		if (world.shapes.size() == 0 && world.planes.size() == 0) {
-			Logger::log(WARNING, "No object detected");
+			Logger::log(WARNING, "No object detected.");
 			return EXIT_FAILURE;
 		}
 
 		if (world.lights.size() == 0 && (world.ambientStrength <= 0.f) ) {
-			Logger::log(WARNING, "It's too dark! Turn on the light, please");
+			Logger::log(WARNING, "It's too dark! Turn on the light, please.");
 			return EXIT_FAILURE;
 		}
 
