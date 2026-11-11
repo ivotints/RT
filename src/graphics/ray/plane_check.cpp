@@ -10,69 +10,62 @@ bool intersectPlane(
     Plane* plane,
     Hit& hit)
 {
-    // constexpr float EPSILON = 1e-6f;
+    glsl::vec3 normal = glsl::vec3(plane->basis.j);
+    glsl::vec3 rayDir = glsl::vec3(ray.direction);
 
     // denominator = D · N
-    float denominator =
-        glsl::dot(
-            glsl::vec3(ray.direction),
-            glsl::vec3(plane->basis.k)
-        );
-
-	// float cosViewAngle = std::abs( denominator );
-
-	// float horizonFactor =
-	// 	glsl::smoothstep(
-	// 		0.0f,
-	// 		0.05f,
-	// 		cosViewAngle
-	// 	);
-
-	// albedo *= horizonFactor;
+    float denominator = glsl::dot(rayDir, normal);
 
     // Луч параллелен плоскости
     if (std::abs(denominator) < 1e-4f)
         return false;
 
+    // Безопасное приведение типов ДО вычитания точек
+    glsl::vec3 p0 = glsl::vec3(plane->basis.coord);
+    glsl::vec3 ro = glsl::vec3(ray.origin);
+
     // t = ((P - O) · N) / (D · N)
-    float t =
-        glsl::dot(
-            glsl::vec3(plane->basis.coord - ray.origin),
-            glsl::vec3(plane->basis.k)
-        ) / denominator;
+    float t = glsl::dot(p0 - ro, normal) / denominator;
 
     if (t <= EPS_GEOM || t >= hit.t)
-		return false;
+        return false;
 
     hit.t = t;
-    hit.position =
-        ray.origin + ray.direction * t;
+    hit.position = ray.origin + ray.direction * t;
 
-    hit.normal = glsl::vec4(plane->basis.k, 0.f);
+    // ВАЖНО: Разворачиваем нормаль, если смотрим на плоскость сзади, 
+    // чтобы освещение считалось корректно.
+    if (denominator < 0.0f) {
+        hit.normal = glsl::vec4(normal, 0.f);
+    } else {
+        hit.normal = glsl::vec4(-normal, 0.f); 
+    }
 
     hit.ishited = true;
     hit.shape = nullptr;
-	hit.plane = plane;
+    hit.plane = plane;
 
-	glsl::vec3 local = glsl::vec3(hit.position) - plane->basis.coord;
-	float iLength2 = glsl::dot(plane->basis.i, plane->basis.i);
-	float jLength2 = glsl::dot(plane->basis.j, plane->basis.j);
+    // --- Вычисление UV координат ---
+    glsl::vec3 local = glsl::vec3(hit.position) - p0;
+    
+    float iLength2 = glsl::dot(plane->basis.i, plane->basis.i);
+    float kLength2 = glsl::dot(plane->basis.k, plane->basis.k);
 
-	hit.u = iLength2 > 1e-5f	// FLT_EPSILON
-		? glsl::dot(local, plane->basis.i) / iLength2
-		: 0.f;
-	hit.u -= std::truncf (hit.u);
-	hit.u = hit.u < 0 ? hit.u + 1 : hit.u;
+    hit.u = iLength2 > 1e-5f 
+        ? glsl::dot(local, plane->basis.i) / iLength2 
+        : 0.f;
+        
+    hit.v = kLength2 > 1e-5f 
+        ? glsl::dot(local, plane->basis.k) / kLength2 
+        : 0.f;
 
-	hit.v = jLength2 > 1e-5f	// FLT_EPSILON
-		? glsl::dot(local, plane->basis.j) / jLength2
-		: 0.f;
-	hit.v -= std::truncf (hit.v);
-	hit.v = hit.v < 0 ? hit.v + 1 : hit.v;
-	
-	hit.uv = glsl::vec2 (hit.u, hit.v);
+    // Идеальная замена truncf и проверки на отрицательность (эквивалент GLSL fract)
+    hit.u = hit.u - std::floor(hit.u);
+    hit.v = hit.v - std::floor(hit.v);
+    
+    hit.uv = glsl::vec2(hit.u, hit.v);
+    hit.triIdx = SIZE_MAX;
 
-	hit.triIdx = SIZE_MAX;
     return true;
 }
 

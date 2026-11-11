@@ -146,7 +146,12 @@ void createDefaultMaterials(World* world)
 	world->materials.push_back(ksorokol);
 	world->materialName2Idx["ksorokol"] = world->materials.size() - 1;
 
-
+	Material* planTexture = new Material();
+	planTexture->materialType = DIFFUSE;
+	planTexture->albedo = {1.0f, 1.0f, 1.0f, 1.f}; // Сам по себе белый
+	planTexture->albedoMap = new Texture("./textures/XYPlane.jpeg");
+	world->materials.push_back(planTexture);
+	world->materialName2Idx["plantexture"] = world->materials.size() - 1;
 }
 
 World::~World()

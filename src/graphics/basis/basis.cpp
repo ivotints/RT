@@ -77,49 +77,68 @@ Basis& Basis::operator=(const Basis& basis) {
 
 // Объект: задаём вверх (ось j)
 void Basis::CreateFromUp(const glsl::vec3& _up) {
-	if (glsl::length(_up) < EPS_GEOM) {
-		this->i = glsl::vec3(1.f, 0.f, 0.f);
-		this->j = glsl::vec3(0.f, 1.f, 0.f);
-		this->k = glsl::vec3(0.f, 0.f, 1.f);
-		return;
-	}
+    if (glsl::length(_up) < EPS_GEOM) {
+        this->i = glsl::vec3(1.f, 0.f, 0.f);
+        this->j = glsl::vec3(0.f, 1.f, 0.f);
+        this->k = glsl::vec3(0.f, 0.f, 1.f);
+        return;
+    }
 
-	glsl::vec3 jv = glsl::normalize(glsl::vec3(_up));
+    glsl::vec3 jv = glsl::normalize(glsl::vec3(_up));
 
-	// Выбираем хелпер, чтобы не был коллинеарен j
-	glsl::vec3 helper = (std::fabs(jv.y) < 0.9f)
-		? glsl::vec3(0.f, 1.f, 0.f)
-		: glsl::vec3(1.f, 0.f, 0.f);
+    // Если jv почти совпадает с осью Y, берем ось X как направляющую.
+    // Иначе берем ось Y.
+    glsl::vec3 helper = (std::fabs(jv.y) < 0.9f)
+        ? glsl::vec3(0.f, 1.f, 0.f)
+        : glsl::vec3(1.f, 0.f, 0.f);
 
-	glsl::vec3 iv = glsl::normalize(glsl::cross(helper, jv));
-	glsl::vec3 kv = glsl::normalize(glsl::cross(jv, iv));
+    // Сначала находим k (Z) через кросс-продукт направляющей (X или Y) и нормали (Y)
+    glsl::vec3 kv = glsl::normalize(glsl::cross(helper, jv));
+    
+    // Теперь находим честный i (X) через кросс-продукт Y и Z
+    glsl::vec3 iv = glsl::normalize(glsl::cross(jv, kv));
 
-	this->i = iv;
-	this->j = jv;
-	this->k = kv;
+    this->i = iv;
+    this->j = jv;
+    this->k = kv;
 }
 
-// Камера: задаём forward (ось k)
 void Basis::CreateFromForward(const glsl::vec3& _forward) {
-	if (glsl::length(_forward) < EPS_GEOM) {
-		this->i = glsl::vec3(1.f, 0.f, 0.f);
-		this->j = glsl::vec3(0.f, 1.f, 0.f);
-		this->k = glsl::vec3(0.f, 0.f, 1.f);
-		return;
-	}
+    if (glsl::length(_forward) < EPS_GEOM) {
+        this->i = glsl::vec3(1.f, 0.f, 0.f);
+        this->j = glsl::vec3(0.f, 1.f, 0.f);
+        this->k = glsl::vec3(0.f, 0.f, 1.f);
+        return;
+    }
 
-	glsl::vec3 kv = glsl::normalize(glsl::vec3(_forward)); // камера смотрит вдоль +Z
+    // k - это ось Z камеры (forward)
+    glsl::vec3 kv = glsl::normalize(glsl::vec3(_forward)); 
+    
+    glsl::vec3 iv; // i - это ось X камеры (right)
+    glsl::vec3 jv; // j - это ось Y камеры (up)
 
-	glsl::vec3 helper = (std::fabs(kv.y) < 0.9f)
-		? glsl::vec3(0.f, 1.f, 0.f)
-		: glsl::vec3(1.f, 0.f, 0.f);
+    // Если камера НЕ смотрит почти строго вверх или вниз
+    if (std::fabs(kv.y) < 0.99f) {
+        glsl::vec3 worldUp(0.f, 1.f, 0.f);
+        
+        // Находим ось X (вправо)
+        iv = glsl::normalize(glsl::cross(worldUp, kv));
+        // Находим честную перпендикулярную ось Y (вверх)
+        jv = glsl::normalize(glsl::cross(kv, iv));
+    } 
+    // Камера смотрит почти вертикально (Gimbal lock зона)
+    else {
+        glsl::vec3 worldRight(1.f, 0.f, 0.f);
+        
+        // Опираемся на ось X, чтобы найти ось Y
+        jv = glsl::normalize(glsl::cross(kv, worldRight));
+        // Находим честную перпендикулярную ось X
+        iv = glsl::normalize(glsl::cross(jv, kv));
+    }
 
-	glsl::vec3 iv = glsl::normalize(glsl::cross(helper, kv));
-	glsl::vec3 jv = glsl::normalize(glsl::cross(kv, iv));
-
-	this->i = iv;
-	this->j = jv;
-	this->k = kv;
+    this->i = iv;
+    this->j = jv;
+    this->k = kv;
 }
 
 std::ostream&	operator<<(std::ostream& out, const Basis& basis) {

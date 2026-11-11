@@ -735,13 +735,14 @@ bool createPlane(const Args& line, World& world)
 	Plane* plane = new Plane(world.objectCounters[PLANES]);
 	plane->basis.coord = position;
 	plane->basis.CreateFromUp(glsl::vec4(normal, 0.f));
+	// plane->basis.CreateFromUp(glsl::vec4(plane->basis.k, 0.f));
 
-	glsl::vec3 tmpV3 = plane->basis.j;
-	plane->basis.j = plane->basis.k;
-	plane->basis.k = tmpV3; 
+	// glsl::vec3 tmpV3 = plane->basis.j;
+	// plane->basis.j = plane->basis.k;
+	// plane->basis.k = tmpV3; 
 
 	plane->basis.i = plane->basis.i * scale.x;
-	plane->basis.j = plane->basis.j * scale.y;
+	plane->basis.k = plane->basis.k * scale.z;
 
 	if (!applyMaterial(*plane, line[4], world))
 	{
