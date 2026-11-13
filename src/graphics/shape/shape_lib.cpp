@@ -60,8 +60,8 @@ Shape_Lib::Shape_Lib()
 	load(PYRAMID_TRUNC);
 	load(TORUS);
 	load(SPHERE_ALT);
-	load(SQUARE_LIGHT);
-	load(CIRCLE_LIGHT);
+	// load(SQUARE_LIGHT);
+	// load(CIRCLE_LIGHT);
 }
 
 Shape_Lib::~Shape_Lib()  

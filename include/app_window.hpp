@@ -43,7 +43,7 @@ public:
 	SDL_Texture* p_background_texture = nullptr;
 	// SDL_Texture* p_projection_texture = nullptr;
 	// SDL_Surface* p_projection_surface = nullptr;
-	MainMenu* p_main_menu = nullptr;
+	// MainMenu* p_main_menu = nullptr;
 	World* p_world = nullptr;
 
 	AppWindow(const char* = "RT", Uint16 = 0, Uint32 = SDL_WINDOW_RESIZABLE);

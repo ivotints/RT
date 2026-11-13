@@ -58,10 +58,10 @@ void key_2(AppWindow& appWin, SDL_Event& e) {
 	}
 }
 
-void key_m(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL)	// menu
-		appWin.p_main_menu->toggling();
-}
+// void key_m(AppWindow& appWin, SDL_Event& e) {
+// 	if (e.key.mod & SDL_KMOD_CTRL)	// menu
+// 		appWin.p_main_menu->toggling();
+// }
 
 void key_b(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL) 	// backgroud
@@ -124,7 +124,6 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 			key_b(appWin, e);
 		break;
 	case SDL_SCANCODE_M:
-			key_m(appWin, e);
 		break;
 	// case SDL_SCANCODE_I:
 	// 		key_i(appWin, e);

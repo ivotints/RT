@@ -28,8 +28,8 @@ bool AppWindow::init(World* _p_world) {
 		return false;
 	}
 
-	p_main_menu = new MainMenu(this);
-	p_main_menu->init();
+	// p_main_menu = new MainMenu(this);
+	// p_main_menu->init();
 	
 	SDL_Surface* p_surface = IMG_Load(BACKGROUND_IMG);
 	if (!p_surface) {
@@ -164,10 +164,10 @@ void AppWindow::quit() {
 	// 	SDL_DestroySurface(p_projection_surface);
 	// 	p_projection_surface = nullptr;
 	// }
-	if (p_main_menu) {
-		delete p_main_menu;
-		p_main_menu = nullptr;
-	}
+	// if (p_main_menu) {
+	// 	delete p_main_menu;
+	// 	p_main_menu = nullptr;
+	// }
 	if (p_info) {
 		delete p_info;
 		p_info = nullptr;

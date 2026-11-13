@@ -5,22 +5,22 @@
 #include "app_window.hpp"
 #include "menu.hpp"
 
-void ctrl_right_clik(AppWindow& appWin) {
-	appWin.p_main_menu->toggling();
-}
+// void ctrl_right_clik(AppWindow& appWin) {
+// 	appWin.p_main_menu->toggling();
+// }
 
-void left_clik(AppWindow& appWin, SDL_Event& e) {
-	SDL_FPoint fpoint = { e.button.x, e.button.y };
-	appWin.p_main_menu->click(&fpoint);
-}
+// void left_clik(AppWindow& appWin, SDL_Event& e) {
+// 	SDL_FPoint fpoint = { e.button.x, e.button.y };
+// 	appWin.p_main_menu->click(&fpoint);
+// }
 
 void mouse_up_handler(AppWindow& appWin, SDL_Event& e) {
+	(void)appWin;
 	SDL_Keymod mod = SDL_GetModState();
 	if (mod & SDL_KMOD_CTRL)
 		switch (e.button.button)
 		{
 		case SDL_BUTTON_RIGHT:
-				ctrl_right_clik(appWin);
 			break;
 		case SDL_BUTTON_LEFT:
 			break;
@@ -33,7 +33,6 @@ void mouse_up_handler(AppWindow& appWin, SDL_Event& e) {
 		case SDL_BUTTON_RIGHT:
 			break;
 		case SDL_BUTTON_LEFT:
-				left_clik(appWin, e);
 			break;
 		default:
 			break;
