@@ -1,18 +1,27 @@
+# RT 32 256 12 6
+# [2026-11-13 09:55:48] INFO: Begin - rt render scene
+# [2026-11-13 10:02:20] INFO: End - rt render scene
+# CornellBox_shape_RT_32_256_12_6.png
+
+# RT 32 1024 12 6
+# [2026-11-13 10:04:12] INFO: Begin - rt render scene
+# [2026-11-13 10:30:24] INFO: End - rt render scene
+# CornellBox_shape_RT_32_1024_12_6.png
+
 # RT threads samples max_depth russian_roulette
-RT 32 12 6 4
+RT 32 64 12 6
 
 C	0,0,-800	0,0,1	40
 C	-150,150,-350	1,-1,2	40
 L	0,227,0	15	75000	5000 255,255,255
 
 pl 0,278,0 0,-1,0 - white_wall
-pl 0,-278,0 0,1,0 100 marble1
+pl 0,-278,0 0,1,0 100 white_wall
 pl 0,0,555 0,0,-1 - white_wall
 pl 278,0,0 -1,0,0 - green_wall
 pl -278,0,0 1,0,0 - red_wall
 
-cone -127,-203,275 0,1,0 100,150 gold
-sp -127,-53,275 0,1,0 150 blue_wall
-
+co -127,-203,275 0,1,0 100,150 blue_wall
+sp -127,-53,275 0,1,0 150 gold
 cy 127,-203,50 0,1,0 100,150 red_wall
 sp 127,-60,50 0,1,0 100 glass
