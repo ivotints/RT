@@ -3,7 +3,6 @@
 #include "logger.hpp"
 #include "key_mouse.hpp"
 #include "app_window.hpp"
-#include "menu.hpp"
 
 // void ctrl_right_clik(AppWindow& appWin) {
 // 	appWin.p_main_menu->toggling();

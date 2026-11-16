@@ -48,13 +48,6 @@ WIN_DIR := $(GRATH_DIR)/app_window
 WIN_CPP :=	app_window.cpp
 WIN_SRC := $(addprefix $(WIN_DIR)/, $(WIN_CPP))
 
-## ===== Menu =====
-MENU_DIR := $(GRATH_DIR)/menu
-MENU_CPP :=	main_menu.cpp \
-			menu.cpp \
-			menu_f.cpp
-MENU_SRC := $(addprefix $(MENU_DIR)/, $(MENU_CPP))
-
 ## ===== Basis =====
 BASIS_DIR := $(GRATH_DIR)/basis
 BASIS_CPP :=	basis.cpp
@@ -74,8 +67,7 @@ WORLD_SRC := $(addprefix $(WORLD_DIR)/, $(WORLD_CPP))
 OBJECT_DIR := $(GRATH_DIR)/object
 OBJECT_CPP :=	object.cpp \
 				material.cpp \
-				texture.cpp \
-				information.cpp
+				texture.cpp
 OBJECT_SRC := $(addprefix $(OBJECT_DIR)/, $(OBJECT_CPP))
 
 ## ===== Camera =====
@@ -149,7 +141,6 @@ SRC :=	$(MAIN_FILE) \
 		$(MATH_SRC) \
 		$(GLSL_SRC) \
 		$(WIN_SRC) \
-		$(MENU_SRC) \
 		$(BASIS_SRC) \
 		$(COLOR_SRC) \
 		$(WORLD_SRC) \
@@ -196,23 +187,15 @@ SDL_IMAGE_INCLUDE := $(SDL_IMAGE_DIR)/include
 SDL_IMAGE_LIB := $(SDL_IMAGE_BUILD)/$(SDL_IMAGE_NAME)
 SDL_IMAGE_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_IMAGE_NAME)
 
-# ===== SDL_TTF =====
-SDL_TTF_NAME := libSDL3_ttf.a
-SDL_TTF_DIR := ./external/SDL_ttf
-SDL_TTF_BUILD := $(SDL_TTF_DIR)/build
-SDL_TTF_INCLUDE := $(SDL_TTF_DIR)/include
-SDL_TTF_LIB := $(SDL_TTF_BUILD)/$(SDL_TTF_NAME)
-SDL_TTF_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_TTF_NAME)
-
 # ===== Libraries =====
 LIB_DIRS := $(LOCAL_LIB_DIR)
-LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -l:$(SDL_TTF_NAME) -lfreetype -lm -ldl -lglfw
+LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -lm -ldl -lglfw
 #	-lharfbuzz
 
 # ===== Include paths =====
 INCLUDE_DIR :=	./include \
 				./include/GLSL
-INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL_INCLUDE) $(SDL_TTF_INCLUDE) $(SDL_IMAGE_INCLUDE)
+INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL_INCLUDE) $(SDL_IMAGE_INCLUDE)
 
 # ===== Compilers =====
 CXX := g++ -std=c++17
@@ -255,19 +238,10 @@ $(SDL_IMAGE_LOCAL_LIB):
 	@cp $(SDL_IMAGE_LIB) $(LOCAL_LIB_DIR)/
 # 	@rm -rf $(SDL_IMAGE_BUILD)
 
-# Build SDL_ttf only if needed
-$(SDL_TTF_LOCAL_LIB):
-	@echo "$(BLUE)🔨 Building SDL_ttf ...$(RESET)"
-	@mkdir -p $(LOCAL_LIB_DIR)
-	@mkdir -p $(SDL_TTF_BUILD) && cd $(SDL_TTF_BUILD) && \
-	cmake .. -DSDL3_DIR=../../$(SDL_BUILD) -DSDLTTF_HARFBUZZ=OFF -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
-	@cp $(SDL_TTF_LIB) $(LOCAL_LIB_DIR)/
-# 	@rm -rf $(SDL_TTF_BUILD)
-
 # Link program
 # the binary depends on the object files *and* the SDL libraries.
 # if the libraries are already present they won't be rebuilt.
-$(NAME): $(SDL_LOCAL_LIB) $(SDL_TTF_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB) $(OBJS)
+$(NAME): $(SDL_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB) $(OBJS)
 	@changed_objs="$(filter-out $(NAME),$?)"; \
 	if [ -n "$$changed_objs" ]; then \
 		echo "$(YELLOW)🔄 Relinking because these objects changed:$(RESET)"; \
@@ -294,7 +268,6 @@ fclean: clean
 fclean-libs: fclean
 	rm -rf $(LOCAL_LIB_DIR)
 	rm -rf $(SDL_BUILD)
-	rm -rf $(SDL_TTF_BUILD)
 	rm -rf $(SDL_IMAGE_BUILD)
 
 run: $(NAME)

@@ -10,7 +10,6 @@
 #include "app_window.hpp"
 #include "key_mouse.hpp"
 #include "rt_parser.hpp"
-#include "files.hpp"
 #include "shape_lib.hpp"
 
 bool AppWindow::running = true;
@@ -102,13 +101,6 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 	} else
 		Logger::log(INFO, "SDL initialize - OK");
-
-	// Initialize SDL_ttf
-	if (!TTF_Init()) {
-		Logger::log(ERROR, "SDL_ttf could not initialize", SDL_GetError());
-		return EXIT_FAILURE;
-	} else
-		Logger::log(INFO, "SDL_ttf initialize - OK");
 
 	SDL_SetHint("SDL_FILE_DIALOG_BACKEND", "zenity");
 
@@ -210,20 +202,19 @@ int main(int argc, char* argv[])
 			// appWin.p_main_menu->draw();
 			SDL_RenderPresent(appWin.p_renderer);
 
-			if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
-				appWin.resetFlag(AW_SHOW_FSAVE);
-				if (!appWin.isFlagSet(AW_SHOW_DIALOG)) {	
-					appWin.setFlag(AW_SHOW_DIALOG);
-					const char default_location[] = "~/Pictures";
-					SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), default_location);
-				}
-			}
+			// if (appWin.isFlagSet(AW_SHOW_FSAVE)) {
+			// 	appWin.resetFlag(AW_SHOW_FSAVE);
+			// 	if (!appWin.isFlagSet(AW_SHOW_DIALOG)) {	
+			// 		appWin.setFlag(AW_SHOW_DIALOG);
+			// 		const char default_location[] = "~/Pictures";
+			// 		SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), default_location);
+			// 	}
+			// }
 			// accumulator -= appWin.fixedStep;
 		}
 	}
 
 	appWin.quit();
-	TTF_Quit();
 	SDL_Quit();
 
 	Logger::log(DEBUG, "EXIT");
