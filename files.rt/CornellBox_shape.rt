@@ -4,15 +4,20 @@
 # CornellBox_shape_RT_32_256_12_6.png
 
 # RT 32 1024 12 6
-# [2026-11-13 10:04:12] INFO: Begin - rt render scene
-# [2026-11-13 10:30:24] INFO: End - rt render scene
+# [2026-11-14 15:55:39] INFO: Begin - rt render scene
+# [2026-11-14 16:21:56] INFO: End - rt render scene
 # CornellBox_shape_RT_32_1024_12_6.png
 
+# RT 32 4096 12 6
+# [2026-11-14 09:29:33] INFO: Begin - rt render scene
+# [2026-11-14 12:47:05] INFO: End - rt render scene
+# CornellBox_shape_RT_32_4096_12_6.png
+
 # RT threads samples max_depth russian_roulette
-RT 32 64 12 6
+RT 32 32 12 6
 
 C	0,0,-800	0,0,1	40
-C	-150,150,-350	1,-1,2	40
+C	-150,150,-275	1,-1,1	40
 L	0,227,0	15	75000	5000 255,255,255
 
 pl 0,278,0 0,-1,0 - white_wall
