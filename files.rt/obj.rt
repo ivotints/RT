@@ -1,86 +1,11 @@
-RT 32 128 12 6
-A	0.25 255,255,255
-C	0,0,-8	0,0,1	40
+RT 32 16 12 6
+C	0.25,0.6,-6	0,0,1	25
 C	-150,150,-350	1,-1,2	40
-L	0,227,0	15	75000	5000 255,255,255
+L	20,20,-20	1	500	70 255,255,255
+# S	-20,-20,20	0.85 255,255,255
 
-# sp	10,10,100	20	30,125,125
-# obj	0,0,-150	0,0,1	3	./files.obj/skull/12140_Skull_v3_L2.obj
-# obj	0,0,-150	0,0,1	1	./files.obj/sword/sword.obj
-# obj	0,0,-150	0,1,0	10	./files.obj/armadillo.obj
-# obj	0,0,-150	0,1,0	0.2	./files.obj/MickeyMouse.obj
-# obj	0,0,-150	0,1,0	0.2	./files.obj/teapot.obj
-# obj	0,0,-150	0,1,0	0.002	./files.obj/tree/tree.obj
-# obj	0,0,-150	0,0,1	1	./files.obj/su/su.obj
-
-##### LIB objects
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/cone.obj
-# obj	0,50,-150	0,0,1	50	./files.obj/lib/cube.obj
-# obj	0,0,-150	0,0,1	50	./files.obj/lib/cylinder.obj
-# obj	-75,-50,-150	0,0,1	50	./files.obj/lib/pyramid.obj
-# obj	0,0,-150	0,0,1	50	./files.obj/lib/sphere.obj
-# obj	0,0,-150	0,0,1	50	./files.obj/lib/star.obj
-# obj	0,0,-150	0,0,1	50	./files.obj/lib/tetrahedron.obj
-# obj	0,50,-150	0,0,1	50	./files.obj/lib/torus.obj
-# obj	0,0,-150	0,0,1	50	./files.obj/lib/truncated_cone.obj
-# obj	0,0,-150	0,0,1	50	./files.obj/lib/truncated_pyramid.obj
-
-##### LIB Blender objects
-# obj	-50,0,-150	0,1,0	50	./files.obj/lib/blender/cylinder_64x16.obj
-# obj	50,0,-150	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
-# obj	-50,0,-150	0,1,0	50	./files.obj/lib/blender/sphere_24.obj
-# obj	-50,0,-150	0,1,0	50	./files.obj/lib/blender/sphere_48_16.obj
-# obj	50,0,-150	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
-# obj	-50,0,-150	0,1,0	50	./files.obj/lib/blender/sphere_2_flat.obj
-# obj	50,0,-150	0,1,0	50	./files.obj/lib/blender/sphere_4_flat.obj
-# obj	-50,0,-150	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
-# obj	50,0,-150	0,1,0	50	./files.obj/lib/blender/pyramid_16.obj
-# obj	-50,0,-150	0,1,0	50	./files.obj/lib/blender/cube_8.obj
-
-# obj	-150,50,-250	0,1,0	50	./files.obj/lib/blender/torus_32.obj
-# obj	-75,50,-250	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
-# obj	-0,50,-250	0,1,0	50	./files.obj/lib/blender/icosphere_2_flat.obj
-# obj	75,50,-250	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
-# obj	150,50,-250	0,1,0	50	./files.obj/lib/blender/cone_trunc_48x8.obj
-# obj	-150,-50,-250	0,1,0	50	./files.obj/lib/blender/cone_48x4.obj
-# obj	-75,-50,-250	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
-# obj	-0,-50,-250	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
-# obj	75,-50,-250	0,1,0	50	./files.obj/lib/blender/cube_8.obj
-# obj	150,-50,-250	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
-
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/icosphere_2_flat.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/cube_8.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/cone_48x4.obj
-
-
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/icosphere_2_flat.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/cone_trunc_48x8.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/cone_48x4.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/cube_8.obj
-# obj	0,0,-150	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
-
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/sphere_32.obj
-# # obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cylinder_48x8.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/Untitled.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cone_48x4.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cube_8.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/pyramid_8.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/icosphere_2_flat.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/cone_trunc_48x8.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/pyramid_trunc_8.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/torus_32.obj
-# obj	0,0,0	0,1,0	50	./files.obj/lib/blender/icosphere_4.obj
-
-# obj	0,0,0	0,1,0	1	./files.obj/lib/blender/square_light_8.obj
-obj	0,0,0	0,0,1	0,0,180 	2	./files.obj/ksorokol1.obj gold
-pl 0,-8,0 0,1,0 100 blue_wall
-# pl 0,0,180 0,0,-1 100 green_wall
+pl 0,0,0 1,1,-1 - 196,196,196
+obj	1,1,-1	1,1,-1	180,90,0 	0.2	./files.rt/obj/aki.obj gold
+cu 1.0,1.4,-1.2 1,1,-1 0.2,0.01,2 red_glass
+cu 1.2,1.2,-1.2 1,1,-1 0.2,0.01,2 blue_glass
+cu 1.4,1.0,-1.2 1,1,-1 0.2,0.01,2 green_glass

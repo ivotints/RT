@@ -91,6 +91,14 @@ void createDefaultMaterials(World* world)
 	world->materials.push_back(glass);
 	world->materialName2Idx["glass"] = world->materials.size() - 1;
 
+	Material* red_glass = new Material();
+	red_glass->materialType = GLASS;
+	red_glass->albedo = {1.0f, 0.0f, 0.0f, 1.f}; // Прозрачное стекло
+	red_glass->indexOfRefraction = 1.5f;         // Стандартный IOR оконного стекла
+	red_glass->opacity = 0.0f;                   // Опционально, если будете использовать alpha-канал
+	world->materials.push_back(red_glass);
+	world->materialName2Idx["red_glass"] = world->materials.size() - 1;
+
 	Material* blue_glass = new Material();
 	blue_glass->materialType = GLASS;
 	blue_glass->albedo = {0.0f, 0.0f, 1.0f, 1.f}; // Прозрачное стекло
@@ -98,6 +106,14 @@ void createDefaultMaterials(World* world)
 	blue_glass->opacity = 0.0f;                   // Опционально, если будете использовать alpha-канал
 	world->materials.push_back(blue_glass);
 	world->materialName2Idx["blue_glass"] = world->materials.size() - 1;
+
+	Material* green_glass = new Material();
+	green_glass->materialType = GLASS;
+	green_glass->albedo = {0.0f, 1.0f, 0.0f, 1.f}; // Прозрачное стекло
+	green_glass->indexOfRefraction = 1.5f;         // Стандартный IOR оконного стекла
+	green_glass->opacity = 0.0f;                   // Опционально, если будете использовать alpha-канал
+	world->materials.push_back(green_glass);
+	world->materialName2Idx["green_glass"] = world->materials.size() - 1;
 
 	Material* light_blue_glass = new Material();
 	light_blue_glass->materialType = GLASS;
