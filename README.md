@@ -17,7 +17,7 @@ Real-time ray tracing renderer written in C++17 with SDL3. The project parses cu
 - `src/` - application sources, renderer, parser, math, and interaction handlers.
 - `include/` - public headers and GLSL-style math helpers.
 - `files.rt/` - sample scenes and scene format notes.
-- `external/` - SDL3, SDL_image, and SDL_ttf submodules.
+- `lib/` - compiled SDL3 and SDL_image libraries with local headers.
 - `docs/` - reference notes and useful links.
 
 ## Requirements
@@ -26,24 +26,10 @@ The project expects a C++17 toolchain and the build tools used by the `Makefile`
 
 - `g++`
 - `make`
-- `cmake`
-- system libraries required by SDL3, FreeType, and GLFW
+- system libraries required by SDL_image and GLFW
 
-The SDL dependencies are stored as git submodules in `external/`.
-
-## Submodules
-
-After cloning the repository, initialize the submodules with:
-
-```bash
-git submodule update --init
-```
-
-To update them later, use:
-
-```bash
-git submodule update --remote
-```
+SDL3 and SDL_image are bundled in `lib/`. If `lib/` is missing or incomplete, `make` downloads
+and optimizes the SDL sources automatically, then places the compiled libraries and headers in `lib/`.
 
 ## Build
 
@@ -144,5 +130,5 @@ The OBJ importer handles common geometry directives such as `v`, `vt`, `vn`, `f`
 
 ## Notes
 
-- The project uses local SDL3, SDL_image, and SDL_ttf builds placed under `lib/`.
-- If you need to rebuild the external libraries, run `make fclean-libs` and then `make` again.
+- The project uses compiled SDL3 and SDL_image libraries placed under `lib/`.
+- The project does not download or build external SDL libraries during `make`.

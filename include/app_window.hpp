@@ -1,6 +1,7 @@
 #pragma once
 #include "graphics.hpp"
 #include "world.hpp"
+#include "information.hpp"
 #include "rt_renderer.hpp"
 
 #define AW_SHOW_BG 0x0001
@@ -22,7 +23,10 @@ private:
 	const char* title;
 	Uint16 flags;
 	Uint32 sdl_window_flags;
-
+	// std::size_t active_camera = 0;
+	// std::size_t active_shape = 0;
+	// std::size_t active_light = 0;
+	Information* p_info = nullptr;
 public:
 	static bool running;
 	static int width;
@@ -36,17 +40,16 @@ public:
 	SDL_Renderer* p_renderer = nullptr;
 	RT_Renderer* p_rt_renderer = nullptr;
 	SDL_Texture* p_background_texture = nullptr;
+	// SDL_Texture* p_projection_texture = nullptr;
+	// SDL_Surface* p_projection_surface = nullptr;
 	World* p_world = nullptr;
 
-	AppWindow(const char* = "RT", Uint16 = 0, Uint32 = SDL_WINDOW_RESIZABLE);
-	// AppWindow(const char* = "RT", Uint16 = AW_SHOW_INFO, Uint32 = SDL_WINDOW_RESIZABLE);
-	// AppWindow(const char* = "RT", Uint16 = AW_SHOW_BG, Uint32 = SDL_WINDOW_RESIZABLE );
+	AppWindow(const char* = "RT", Uint16 = 0, Uint32 = 0);
 	virtual ~AppWindow();
 
 	// void createTextures();
 
 	bool init(World*);
-	void resize();
 	
 	void setFlag(Uint16);
 	void resetFlag(Uint16);
@@ -66,6 +69,7 @@ public:
 	Light* getActiveLight();
 
 	// void drawObjects();
+	void drawInfo();
 	void rtObjects();
 
 	void quit();

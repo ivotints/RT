@@ -28,9 +28,6 @@ bool AppWindow::init(World* _p_world) {
 		return false;
 	}
 
-	// p_main_menu = new MainMenu(this);
-	// p_main_menu->init();
-	
 	SDL_Surface* p_surface = IMG_Load(BACKGROUND_IMG);
 	if (!p_surface) {
 		Logger::log(ERROR, "Unable to load backgroud image", SDL_GetError());
@@ -41,12 +38,12 @@ bool AppWindow::init(World* _p_world) {
 		SDL_SetTextureBlendMode(p_background_texture, SDL_BLENDMODE_NONE);
 	}
 	// createTextures();
+	p_info = new Information;
+	if (!p_info || !p_info->init(p_renderer)) {
+		Logger::log(ERROR, "Information can't init");
+		return false;
+	}
 	return true;
-}
-
-void AppWindow::resize() {
-	SDL_GetWindowSize(p_window, &width, &height);
-	p_rt_renderer->resize();
 }
 
 void AppWindow::setFlag(Uint16 flag) {
@@ -159,10 +156,10 @@ void AppWindow::quit() {
 	// 	SDL_DestroySurface(p_projection_surface);
 	// 	p_projection_surface = nullptr;
 	// }
-	// if (p_main_menu) {
-	// 	delete p_main_menu;
-	// 	p_main_menu = nullptr;
-	// }
+	if (p_info) {
+		delete p_info;
+		p_info = nullptr;
+	}
 	if (p_renderer)
 		SDL_DestroyRenderer(p_renderer);
 	if (p_rt_renderer) {
@@ -180,6 +177,10 @@ void AppWindow::quit() {
 // 	traverseTLAS(p_world->bvh.tlas, this);
 // 	p_rt_renderer->meshEndFrame();
 // }
+
+void AppWindow::drawInfo() {
+	(void)this;
+}
 
 void AppWindow::rtObjects() {
 	// p_rt_renderer->rtBeginFrame();

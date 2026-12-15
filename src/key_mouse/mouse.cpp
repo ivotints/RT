@@ -4,40 +4,6 @@
 #include "key_mouse.hpp"
 #include "app_window.hpp"
 
-// void ctrl_right_clik(AppWindow& appWin) {
-// 	appWin.p_main_menu->toggling();
-// }
-
-// void left_clik(AppWindow& appWin, SDL_Event& e) {
-// 	SDL_FPoint fpoint = { e.button.x, e.button.y };
-// 	appWin.p_main_menu->click(&fpoint);
-// }
-
-void mouse_up_handler(AppWindow& appWin, SDL_Event& e) {
-	(void)appWin;
-	SDL_Keymod mod = SDL_GetModState();
-	if (mod & SDL_KMOD_CTRL)
-		switch (e.button.button)
-		{
-		case SDL_BUTTON_RIGHT:
-			break;
-		case SDL_BUTTON_LEFT:
-			break;
-		default:
-			break;
-		}
-	else
-		switch (e.button.button)
-		{
-		case SDL_BUTTON_RIGHT:
-			break;
-		case SDL_BUTTON_LEFT:
-			break;
-		default:
-			break;
-		}
-}
-
 void mouse_wheel(AppWindow& appWin, SDL_Event& e) {
 	// направление и величина прокрутки
 	// обычно y > 0 = вверх, y < 0 = вниз

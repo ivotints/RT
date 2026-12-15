@@ -1,6 +1,5 @@
 #include "key_mouse.hpp"
 #include "app_window.hpp"
-#include "files.hpp"
 
 // void key_f1(AppWindow& appWin, SDL_Event& e) {
 // 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
@@ -35,19 +34,6 @@ void key_f3(AppWindow& appWin, SDL_Event& e) {
 		appWin.toggleFlag(AW_SHOW_MESH);
 }
 
-void key_f12(AppWindow& appWin, SDL_Event& e) {
-	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
-		;
-	else if (e.key.mod & SDL_KMOD_CTRL)
-		;
-	else if (e.key.mod & SDL_KMOD_SHIFT)
-		;
-	else {
-		const char default_location[] = "~/Pictures";
-		SDL_ShowSaveFileDialog(saveCallback, &appWin, appWin.p_window, filters_png, SDL_arraysize(filters_png), default_location);
-	}
-}
-
 void key_1(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		;
@@ -71,11 +57,6 @@ void key_2(AppWindow& appWin, SDL_Event& e) {
 			appWin.getActiveShape()->toggleFlag(DRAW_BLAS);
 	}
 }
-
-// void key_m(AppWindow& appWin, SDL_Event& e) {
-// 	if (e.key.mod & SDL_KMOD_CTRL)	// menu
-// 		appWin.p_main_menu->toggling();
-// }
 
 void key_b(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL) 	// backgroud
@@ -128,9 +109,6 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 	case SDL_SCANCODE_F3:
 			key_f3(appWin, e);
 		break;
-	case SDL_SCANCODE_F12:
-			key_f12(appWin, e);
-		break;
 	case SDL_SCANCODE_1:
 			key_1(appWin, e);
 		break;
@@ -139,8 +117,6 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_B:
 			key_b(appWin, e);
-		break;
-	case SDL_SCANCODE_M:
 		break;
 	// case SDL_SCANCODE_I:
 	// 		key_i(appWin, e);

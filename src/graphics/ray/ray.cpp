@@ -85,7 +85,7 @@ glsl::vec4 traceRay(
 		bool hit_shape = p_world->bvh.intersectTLAS(currentRay, hit);
 		bool hit_plane = intersectPlanes(currentRay, hit, p_world->planes);
 
-		Material* material;
+		Material* material = nullptr;
 
 		if ( !hit_shape && !hit_plane )
         {

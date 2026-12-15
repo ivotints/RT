@@ -1,6 +1,6 @@
 rt
 
-lib
+
 
 .vscode-portable/**
 !.vscode-portable/
@@ -14,6 +14,8 @@ vscode-extensions
 *.log
 # !vscode-extensions/extensions.json
 build
+external/SDL
+external/SDL_image
 
 # Prerequisites
 *.d
@@ -35,7 +37,6 @@ build
 *.pdb
 
 # Compiled Dynamic libraries
-*.so
 *.dylib
 *.dll
 

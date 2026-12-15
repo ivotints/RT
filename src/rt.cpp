@@ -144,23 +144,11 @@ int main(int argc, char* argv[])
 			case SDL_EVENT_QUIT:
 					AppWindow::running = false;
 				break;
-			case SDL_EVENT_WINDOW_RESIZED:
-					// appWin.createTextures();
-					appWin.resize();
-					// appWin.getActiveCamera()->setProjectionMatrix(static_cast<float>(appWin.width) / appWin.height);
-					for (auto& item : appWin.p_world->cameras) {
-						item->setAspect(static_cast<float>(appWin.width) / appWin.height);
-					}
-					// appWin.getActiveCamera()->setAspect(static_cast<float>(appWin.width) / appWin.height);
-				break;
 			case SDL_EVENT_KEY_UP:
 					key_up_handler(appWin, e);
 				break;
 			case SDL_EVENT_KEY_DOWN:
 					key_down_handler(appWin, e);
-				break;
-			case SDL_EVENT_MOUSE_BUTTON_UP:
-					mouse_up_handler(appWin, e);
 				break;
 			case SDL_EVENT_MOUSE_WHEEL:
 					mouse_wheel(appWin, e);
@@ -199,7 +187,6 @@ int main(int argc, char* argv[])
 
 			
 			SDL_RenderTexture(appWin.p_renderer, appWin.p_rt_renderer->getFrameTexture(), NULL, NULL);
-			// appWin.p_main_menu->draw();
 			SDL_RenderPresent(appWin.p_renderer);
 
 			// if (appWin.isFlagSet(AW_SHOW_FSAVE)) {

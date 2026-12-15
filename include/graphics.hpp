@@ -3,17 +3,8 @@
 #include "SDL3/SDL.h"
 #include "SDL3_image/SDL_image.h"
 
-// #define WIDTH 640
-// #define HEIGHT 360
-#define WIDTH 1280
-#define HEIGHT 720
-// #define WIDTH 1000
-// #define HEIGHT 1000
-
-// #define TTF "./RT/assets/ubuntu.mono.ttf"
-// #define TTF "./RT/assets/OpenSans_Condensed-SemiBold.ttf"
-#define TTF "./assets/OpenSans_Condensed-ExtraBold.ttf"
-#define TTF_SIZE 16
+#define WIDTH 640
+#define HEIGHT 360
 
 // #define BACKGROUND_IMG "./assets/_bg_2.png"
 #define BACKGROUND_IMG "./assets/black.png"

@@ -67,7 +67,8 @@ WORLD_SRC := $(addprefix $(WORLD_DIR)/, $(WORLD_CPP))
 OBJECT_DIR := $(GRATH_DIR)/object
 OBJECT_CPP :=	object.cpp \
 				material.cpp \
-				texture.cpp
+				texture.cpp \
+				information.cpp
 OBJECT_SRC := $(addprefix $(OBJECT_DIR)/, $(OBJECT_CPP))
 
 ## ===== Camera =====
@@ -171,40 +172,36 @@ DEPENDS := $(OBJS:.o=.d)
 # ===== Local lib =====
 LOCAL_LIB_DIR := ./lib
 
-# ===== SDL =====
-SDL_NAME := libSDL3.a
-SDL_DIR := ./external/SDL
-SDL_BUILD := $(SDL_DIR)/build
-SDL_INCLUDE := $(SDL_DIR)/include
-SDL_LIB := $(SDL_BUILD)/$(SDL_NAME)
-SDL_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_NAME)
-
-# ===== SDL_IMAGE =====
-SDL_IMAGE_NAME := libSDL3_image.a
-SDL_IMAGE_DIR := ./external/SDL_image
-SDL_IMAGE_BUILD := $(SDL_IMAGE_DIR)/build
-SDL_IMAGE_INCLUDE := $(SDL_IMAGE_DIR)/include
-SDL_IMAGE_LIB := $(SDL_IMAGE_BUILD)/$(SDL_IMAGE_NAME)
-SDL_IMAGE_LOCAL_LIB := $(LOCAL_LIB_DIR)/$(SDL_IMAGE_NAME)
+# ===== Compiled SDL libraries =====
+SDL_INCLUDE := $(LOCAL_LIB_DIR)/include
+SDL3_LOCAL_LIB := $(LOCAL_LIB_DIR)/libSDL3.so
+SDL_IMAGE_LOCAL_LIB := $(LOCAL_LIB_DIR)/libSDL3_image.so
+SDL_SOURCE_DIR := ./external/SDL
+SDL_IMAGE_SOURCE_DIR := ./external/SDL_image
+SDL_BUILD_DIR := ./build/SDL
+SDL_IMAGE_BUILD_DIR := ./build/SDL_image
+SDL_INSTALL_DIR := ./build/deps
+SDL_REPOSITORY := https://github.com/libsdl-org/SDL.git
+SDL_IMAGE_REPOSITORY := https://github.com/libsdl-org/SDL_image.git
 
 # ===== Libraries =====
 LIB_DIRS := $(LOCAL_LIB_DIR)
-LIBS := -l:$(SDL_NAME) -l:$(SDL_IMAGE_NAME) -lm -ldl -lglfw
-#	-lharfbuzz
+LIBS := -lSDL3 -lSDL3_image -lm -ldl -lglfw
 
 # ===== Include paths =====
 INCLUDE_DIR :=	./include \
 				./include/GLSL
-INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL_INCLUDE) $(SDL_IMAGE_INCLUDE)
+INCLUDE_DIRS := $(INCLUDE_DIR) $(SDL_INCLUDE)
 
 # ===== Compilers =====
 CXX := g++ -std=c++17
+CXX_BIN := g++
 
 # ===== Flags =====
 LOGLEVEL := -DLOG_LEVEL=1
 # SIMD := -msse4.1
 # SIMD := -O2 -march=native
-SIMD := -O0 -msse4.1
+SIMD := -O3 -march=native -flto
 CXX_DEBUGINFO := -g
 CXXFLAGS := $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
 
@@ -212,36 +209,66 @@ CXXFLAGS := $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
 NAME := rt
 
 # ===== Linker =====
-LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) $(LIBS)
+LINK := $(CXX) $(CXX_DEBUGINFO) $(CXXFLAGS) $(OBJS) $(INCLUDE_DIRS:%=-I%) $(LIB_DIRS:%=-L%) -Wl,-rpath,'$$ORIGIN/lib' $(LIBS)
 
 # Main target
-# `all` no longer forces SDL libraries to be rebuilt.  The
-# libraries are built implicitly when $(NAME) needs them (i.e. if they
-# are missing) or via the dedicated `libs`/`rebuild-libs` rules.
 all: $(NAME)
 
-# Build SDL only if needed
-$(SDL_LOCAL_LIB):
-	@echo "$(BLUE)🔨 Building SDL ...$(RESET)"
-	@mkdir -p $(LOCAL_LIB_DIR)
-	@mkdir -p $(SDL_BUILD) && cd $(SDL_BUILD) && \
-	cmake .. -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
-	@cp $(SDL_LIB) $(LOCAL_LIB_DIR)/
-# 	@rm -rf $(SDL_BUILD)
+# Check bundled libraries and download/build them when any required file is missing.
+libs:
+	@if [ -f "$(SDL_INCLUDE)/SDL3/SDL.h" ] && [ -f "$(SDL_INCLUDE)/SDL3_image/SDL_image.h" ] \
+		&& find "$(LOCAL_LIB_DIR)" -maxdepth 1 -name 'libSDL3.so*' -print -quit | grep -q . \
+		&& find "$(LOCAL_LIB_DIR)" -maxdepth 1 -name 'libSDL3_image.so*' -print -quit | grep -q .; then \
+		echo "$(GREEN)✅ SDL libraries are available locally$(RESET)"; \
+	else \
+		$(MAKE) rebuild-libs; \
+	fi
 
-# Build SDL_image only if needed
-$(SDL_IMAGE_LOCAL_LIB):
-	@echo "$(BLUE)🔨 Building SDL_image ...$(RESET)"
-	@mkdir -p $(LOCAL_LIB_DIR)
-	@mkdir -p $(SDL_IMAGE_BUILD) && cd $(SDL_IMAGE_BUILD) && \
-	cmake .. -DSDL3_DIR=../../$(SDL_BUILD) -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON && make
-	@cp $(SDL_IMAGE_LIB) $(LOCAL_LIB_DIR)/
-# 	@rm -rf $(SDL_IMAGE_BUILD)
+rebuild-libs:
+	@echo "$(BLUE)Downloading and compiling SDL libraries...$(RESET)"
+	@command -v git >/dev/null || { echo "ERROR: git is required to download SDL sources"; exit 1; }
+	@command -v cmake >/dev/null || { echo "ERROR: cmake is required to compile SDL sources"; exit 1; }
+	@command -v $(CXX_BIN) >/dev/null || { echo "ERROR: C++ compiler is required to compile SDL sources"; exit 1; }
+	@if [ ! -f "$(SDL_SOURCE_DIR)/CMakeLists.txt" ]; then \
+		mkdir -p "$(dir $(SDL_SOURCE_DIR))"; \
+		git clone --depth 1 $(SDL_REPOSITORY) "$(SDL_SOURCE_DIR)"; \
+	fi
+	@if [ ! -f "$(SDL_IMAGE_SOURCE_DIR)/CMakeLists.txt" ]; then \
+		mkdir -p "$(dir $(SDL_IMAGE_SOURCE_DIR))"; \
+		git clone --depth 1 $(SDL_IMAGE_REPOSITORY) "$(SDL_IMAGE_SOURCE_DIR)"; \
+	fi
+	@mkdir -p "$(LOCAL_LIB_DIR)" "$(LOCAL_LIB_DIR)/include" "$(SDL_BUILD_DIR)" "$(SDL_IMAGE_BUILD_DIR)" "$(SDL_INSTALL_DIR)"
+	cmake -S "$(SDL_SOURCE_DIR)" -B "$(SDL_BUILD_DIR)" \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=ON \
+		-DSDL_TESTS=OFF \
+		-DSDL_TESTS_LIBRARY=OFF \
+		-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
+		-DCMAKE_POSITION_INDEPENDENT_CODE=ON
+	cmake --build "$(SDL_BUILD_DIR)" --parallel
+	cmake --install "$(SDL_BUILD_DIR)" --prefix "$(SDL_INSTALL_DIR)"
+	cmake -S "$(SDL_IMAGE_SOURCE_DIR)" -B "$(SDL_IMAGE_BUILD_DIR)" \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=ON \
+		-DSDLIMAGE_VENDORED=ON \
+		-DSDLIMAGE_TESTS=OFF \
+		-DSDLIMAGE_DEPS_SHARED=OFF \
+		-DSDL3_DIR="$(SDL_INSTALL_DIR)/lib/cmake/SDL3" \
+		-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
+		-DCMAKE_POSITION_INDEPENDENT_CODE=ON
+	cmake --build "$(SDL_IMAGE_BUILD_DIR)" --parallel
+	cmake --install "$(SDL_IMAGE_BUILD_DIR)" --prefix "$(SDL_INSTALL_DIR)"
+	@mkdir -p "$(LOCAL_LIB_DIR)"
+	@cp -a "$(SDL_INSTALL_DIR)/lib"/libSDL3.so* "$(LOCAL_LIB_DIR)/"
+	@cp -a "$(SDL_INSTALL_DIR)/lib"/libSDL3_image.so* "$(LOCAL_LIB_DIR)/"
+	@mkdir -p "$(SDL_INCLUDE)"
+	@cp -R "$(SDL_INSTALL_DIR)/include/SDL3" "$(LOCAL_LIB_DIR)/include/"
+	@cp -R "$(SDL_INSTALL_DIR)/include/SDL3_image" "$(LOCAL_LIB_DIR)/include/"
 
 # Link program
-# the binary depends on the object files *and* the SDL libraries.
-# if the libraries are already present they won't be rebuilt.
-$(NAME): $(SDL_LOCAL_LIB) $(SDL_IMAGE_LOCAL_LIB) $(OBJS)
+# The binary depends on the object files and the SDL library availability check.
+# If the libraries are present, the check does not rebuild or download anything.
+$(NAME): $(OBJS) | libs
 	@changed_objs="$(filter-out $(NAME),$?)"; \
 	if [ -n "$$changed_objs" ]; then \
 		echo "$(YELLOW)🔄 Relinking because these objects changed:$(RESET)"; \
@@ -267,8 +294,8 @@ fclean: clean
 
 fclean-libs: fclean
 	rm -rf $(LOCAL_LIB_DIR)
-	rm -rf $(SDL_BUILD)
-	rm -rf $(SDL_IMAGE_BUILD)
+	rm -rf $(SDL_SOURCE_DIR) $(SDL_IMAGE_SOURCE_DIR)
+	rm -rf $(SDL_BUILD_DIR) $(SDL_IMAGE_BUILD_DIR) $(SDL_INSTALL_DIR)
 
 run: $(NAME)
 	./$(NAME) files.rt/room.rt
@@ -296,4 +323,4 @@ test:
 	@echo OBJS:
 	@echo $(OBJS)
 
-.PHONY: all clean fclean re test valg sani fclean-libs run
+.PHONY: all libs rebuild-libs clean fclean re test valg sani fclean-libs run
