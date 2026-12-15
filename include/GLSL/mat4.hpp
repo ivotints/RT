@@ -11,48 +11,48 @@ namespace glsl {
 			float data[16];
 		};
 
-		CUDA_DEVICE static int length(){return 4;};
+		inline static int length(){return 4;};
 
-		CUDA_DEVICE mat() :
+		inline mat() :
 			column{vec4(), vec4(), vec4(), vec4()}
 		{};
 
-		CUDA_DEVICE mat(vec4 v0, vec4 v1, vec4 v2, vec4 v3) :
+		inline mat(vec4 v0, vec4 v1, vec4 v2, vec4 v3) :
 			column{v0, v1, v2, v3}
 		{};
 
-		CUDA_DEVICE mat(const mat4& m) :
+		inline mat(const mat4& m) :
 			column{vec4(m[0]), vec4(m[1]), vec4(m[2]), vec4(m[3])}
 		{};
 
-		CUDA_DEVICE mat(float scalar) :
+		inline mat(float scalar) :
 			column{vec4(scalar, 0.f, 0.f, 0.f), vec4(0.f, scalar, 0.f, 0.f), vec4(0.f, 0.f, scalar, 0.f), vec4(0.f, 0.f, 0.f, scalar)}
 		{};
 
-		CUDA_DEVICE mat(float x0, float y0, float z0, float w0, float x1, float y1, float z1, float w1, float x2, float y2, float z2, float w2, float x3, float y3, float z3, float w3) :
+		inline mat(float x0, float y0, float z0, float w0, float x1, float y1, float z1, float w1, float x2, float y2, float z2, float w2, float x3, float y3, float z3, float w3) :
 			column{vec4(x0, y0, z0, w0), vec4(x1, y1, z1, w1), vec4(x2, y2, z2, w2), vec4(x3, y3, z3, w3)}
 		{};
 
-		CUDA_DEVICE  vec4& operator[](int i) {
+		inline vec4& operator[](int i) {
 			return column[i];
 		};
 
-		CUDA_DEVICE  const vec4& operator[](int i) const {
+		inline const vec4& operator[](int i) const {
 			return column[i];
 		};
 
-		CUDA_DEVICE bool operator==(const mat4& m) const {
+		inline bool operator==(const mat4& m) const {
 			return (*this)[0] == m[0] &&
 				(*this)[1] == m[1] &&
 				(*this)[2] == m[2] &&
 				(*this)[3] == m[3];
 		};
 
-		CUDA_DEVICE bool operator!=(const mat4& m) const {
+		inline bool operator!=(const mat4& m) const {
 			return !(*this == m);
 		};
 
-		CUDA_DEVICE mat4& operator=(const mat4& m) {
+		inline mat4& operator=(const mat4& m) {
 			(*this)[0] = m[0];
 			(*this)[1] = m[1];
 			(*this)[2] = m[2];
@@ -60,21 +60,21 @@ namespace glsl {
 			return *this;
 		};
 
-		CUDA_DEVICE mat4 operator+(const mat4& m) const {
+		inline mat4 operator+(const mat4& m) const {
 			return mat4((*this)[0] + m[0],
 				(*this)[1] + m[1],
 				(*this)[2] + m[2],
 				(*this)[3] + m[3]);
 		};
 
-		CUDA_DEVICE mat4 operator-(const mat4& m) const {
+		inline mat4 operator-(const mat4& m) const {
 			return mat4((*this)[0] - m[0],
 				(*this)[1] - m[1],
 				(*this)[2] - m[2],
 				(*this)[3] - m[3]);
 		};
 
-		CUDA_DEVICE mat4 operator*(const mat4& m) const {
+		inline mat4 operator*(const mat4& m) const {
 			#if defined(SSE4_1)
 				// SSE-версия только для хоста и float
 				alignas(16) float col[4][4];
@@ -143,46 +143,46 @@ namespace glsl {
 		}
 
 
-		CUDA_DEVICE mat4 operator/(const mat4& m) const {
+		inline mat4 operator/(const mat4& m) const {
 			return mat4((*this)[0] / m[0],
 				(*this)[1] / m[1],
 				(*this)[2] / m[2],
 				(*this)[3] / m[3]);
 		};
 
-		CUDA_DEVICE mat4 operator-() const {
+		inline mat4 operator-() const {
 			return mat4(-(*this)[0], -(*this)[1], -(*this)[2], -(*this)[3]);
 		};
 
-		CUDA_DEVICE mat4 operator+(const float scalar) const {
+		inline mat4 operator+(const float scalar) const {
 			return mat4((*this)[0] + scalar,
 				(*this)[1] + scalar,
 				(*this)[2] + scalar,
 				(*this)[3] + scalar);
 		};
 
-		CUDA_DEVICE mat4 operator-(const float scalar) const {
+		inline mat4 operator-(const float scalar) const {
 			return mat4((*this)[0] - scalar,
 				(*this)[1] - scalar,
 				(*this)[2] - scalar,
 				(*this)[3] - scalar);
 		};
 
-		CUDA_DEVICE mat4 operator*(const float scalar) const {
+		inline mat4 operator*(const float scalar) const {
 			return mat4((*this)[0] * scalar,
 				(*this)[1] * scalar,
 				(*this)[2] * scalar,
 				(*this)[3] * scalar);
 		};
 
-		CUDA_DEVICE mat4 operator/(const float scalar) const {
+		inline mat4 operator/(const float scalar) const {
 			return mat4((*this)[0] / scalar,
 				(*this)[1] / scalar,
 				(*this)[2] / scalar,
 				(*this)[3] / scalar);
 		};
 
-		CUDA_DEVICE vec4 operator*(const vec4& v) const {
+		inline vec4 operator*(const vec4& v) const {
 			return vec4(
 				(*this)[0].x * v.x + (*this)[1].x * v.y + (*this)[2].x * v.z + (*this)[3].x * v.w,
 				(*this)[0].y * v.x + (*this)[1].y * v.y + (*this)[2].y * v.z + (*this)[3].y * v.w,

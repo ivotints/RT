@@ -5,7 +5,7 @@
 	"version": "0.2.0",
 	"configurations": [
 		{
-			"name": "Debug CUDA + C++",
+			"name": "Debug C++",
 			"type": "cppdbg",
 			"request": "launch",
 			"program": "${workspaceRoot}/rt",
@@ -22,7 +22,6 @@
 			"environment": [],
 			"externalConsole": false,
 			"MIMode": "gdb",
-			// "miDebuggerPath": "/usr/local/cuda/bin/cuda-gdb",
 			"miDebuggerPath": "gdb",
 			"setupCommands": [
 				{

@@ -201,7 +201,7 @@ CXX_BIN := g++
 LOGLEVEL := -DLOG_LEVEL=1
 # SIMD := -msse4.1
 # SIMD := -O2 -march=native
-SIMD := -O3 -march=native -flto
+SIMD := -O3 -march=native -flto=auto
 CXX_DEBUGINFO := -g
 CXXFLAGS := $(SIMD) -Wall -Wextra -Werror -Wshadow -MMD -MP $(LOGLEVEL)
 
@@ -303,7 +303,7 @@ run: $(NAME)
 re: fclean all
 
 valg:
-	valgrind --suppressions=nvidia.supp --leak-check=full --track-origins=yes ./rt ./files.rt/sp.rt
+	valgrind --leak-check=full --track-origins=yes ./rt ./files.rt/sp.rt
 # 	valgrind --suppressions=nvidia.supp --leak-check=full --show-leak-kinds=all --track-origins=yes ./rt 
 
 sani:

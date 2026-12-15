@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cfloat>
 #include <cstring>
-#include "cuda_simd.hpp"
+#include "simd.hpp"
 #include "ANSI_color_codes.hpp"
 
 namespace glsl {

@@ -5,7 +5,6 @@
 #include "rt.hpp"
 #include "process.hpp"
 #include "info.hpp"
-#include "cuda_simd.hpp"
 #include "graphics.hpp"
 #include "app_window.hpp"
 #include "key_mouse.hpp"

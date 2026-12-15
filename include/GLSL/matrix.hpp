@@ -10,7 +10,7 @@ namespace glsl {
 	 * @return result[i][j] is the scalar product of m0[i][j] and m1[i][j]
 	*/
 	template<int C, int R>
-	CUDA_DEVICE mat<C, R> matrixCompMult(const mat<C, R>& m0, const mat<C, R>& m1) {
+	inline mat<C, R> matrixCompMult(const mat<C, R>& m0, const mat<C, R>& m1) {
 		mat<C, R> result;
 		for (int i = 0; i < C; ++i) {
 			result[i] = m0[i] * m1[i];
@@ -31,7 +31,7 @@ namespace glsl {
 	 * @return components in r.
 	*/
 	template <int C, int R>
-	CUDA_DEVICE auto outerProduct(const vec<C>& c, const vec<R>& r) {
+	inline auto outerProduct(const vec<C>& c, const vec<R>& r) {
 		mat<C, R> result;
 		for (int j = 0; j < R; ++j) {
 			result[j] = c * r[j];
@@ -42,7 +42,7 @@ namespace glsl {
 	/*Returns a matrix that is the transpose of m. The
 	input matrix m is not modified.*/
 	template <int C, int R>
-	CUDA_DEVICE auto transpose(const mat<C, R>& m) {
+	inline auto transpose(const mat<C, R>& m) {
 		mat<R, C> result;
 		for (int i = 0; i < C; ++i) {
 			for (int j = 0; j < R; ++j) {
@@ -56,7 +56,7 @@ namespace glsl {
 	Returns the determinant of m.
 	*/
 	template <int C, int R>
-	CUDA_DEVICE float determinant(const mat<C, R>& m) {
+	inline float determinant(const mat<C, R>& m) {
 		(void)m;
 		return 0.f;
 	};
@@ -68,7 +68,7 @@ namespace glsl {
 	or poorly-conditioned (nearly singular).
 	*/
 	template <int C, int R>
-	CUDA_DEVICE auto inverse(const mat<C, R>& m) {
+	inline auto inverse(const mat<C, R>& m) {
 		(void)m;
 		return mat<C, R>();
 	};

@@ -8,7 +8,7 @@ namespace glsl {
 	 * @return sqrt( v.x² + v.y² + … )
 	*/
 	template <int L>
-	CUDA_DEVICE auto length(const vec<L>& v) {
+	inline auto length(const vec<L>& v) {
 		return std::sqrt(dot(v, v));
 	};
 
@@ -20,7 +20,7 @@ namespace glsl {
 	 * @return length(v0 - v1)
 	*/
 	template <int L>
-	CUDA_DEVICE auto distance(const vec<L>& v0, const vec<L>& v1) {
+	inline auto distance(const vec<L>& v0, const vec<L>& v1) {
 		return length(v0 - v1);
 	}
 
@@ -32,7 +32,7 @@ namespace glsl {
 	 * @return v0.x · v1.x + v0.y · v1.y + …
 	*/
 	template <int L>
-	CUDA_DEVICE auto dot(const vec<L>& v0, const vec<L>& v1) {
+	inline auto dot(const vec<L>& v0, const vec<L>& v1) {
 		if constexpr (L == 2 || L == 3) {
 			vec<L> tmp = v0 * v1;
 			if constexpr (L == 2) 
@@ -59,7 +59,7 @@ namespace glsl {
 	 * @param v1 is a vector vec3
 	 * @return v0.y · v1.z - v1.y · v0.z, v0.z · v1.x - v1.z · v0.x, v0.x · v1.y - v1.x · v0.y
 	*/
-	CUDA_DEVICE  vec3 cross(const vec3& v0, const vec3& v1) {	
+	inline vec3 cross(const vec3& v0, const vec3& v1) {	
 		return vec3{v0.y * v1.z - v1.y * v0.z, v0.z * v1.x - v1.z * v0.x, v0.x * v1.y - v1.x * v0.y};
 	};
 
@@ -70,7 +70,7 @@ namespace glsl {
 	 * @return sqrt( v.x² + v.y² + … )
 	*/
 	template <int L>
-	CUDA_DEVICE auto normalize(const vec<L>& v) {
+	inline auto normalize(const vec<L>& v) {
 		float len = length(v);
 		if (len < EPS_GEOM) {
 			return vec<L>(0.f);

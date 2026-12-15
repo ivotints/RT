@@ -7,7 +7,7 @@
 // 	 * @tparam degrees (float)
 // 	 * @return (π / 180) · degrees
 // 	*/
-// 	CUDA_DEVICE float radians(float degrees) {
+// 	inline float radians(float degrees) {
 // 		return (M_PIf / 180.f) * degrees;
 // 	};
 
@@ -19,7 +19,7 @@
 // 	 * @tparam radians (float)
 // 	 * @return (180 / π) · radians
 // 	*/
-// 	CUDA_DEVICE float degrees(float radians) {
+// 	inline float degrees(float radians) {
 // 		return (180.f / M_PIf) * radians;
 // 	};
 // }

@@ -5,15 +5,15 @@ namespace glsl {
 	struct alignas(16) quaternion{
 		float x, y, z, w;	
  
-		CUDA_DEVICE quaternion() : x(0), y(0), z(0), w(1) {}
-		CUDA_DEVICE quaternion(float _w, float _x, float _y, float _z) :
+		inline quaternion() : x(0), y(0), z(0), w(1) {}
+		inline quaternion(float _w, float _x, float _y, float _z) :
 			x(_x), y(_y), z(_z), w(_w) {}
 	
-		// CUDA_DEVICE void set(float _w, float _x, float _y, float _z) {
+		// inline void set(float _w, float _x, float _y, float _z) {
 		// 	this->quat = vec4(_x, _y, _z, _w);
 		// };
 
-		// CUDA_DEVICE quaternion operator*(const quaternion& q) const {
+		// inline quaternion operator*(const quaternion& q) const {
 		// 	#ifdef SSE4_1
 		// 		const __m128 a = _mm_set_ps(z, y, x, w);
 
@@ -37,13 +37,13 @@ namespace glsl {
 		// 	#endif
 		// };
 		
-		CUDA_DEVICE vec3 rotate(const vec3& v) const {
+		inline vec3 rotate(const vec3& v) const {
 			vec3 r(x, y, z);
 			vec3 t = cross(r, v) * 2.f;
 			return v + t * w + cross(r, t);
 		};
 		
-		CUDA_DEVICE vec4 rotate(const vec4& v) const {
+		inline vec4 rotate(const vec4& v) const {
 			// vec3 _v(v);
 			// vec3 r(x, y, z);
 			// vec3 t = cross(r, _v) * 2.f;
@@ -52,7 +52,7 @@ namespace glsl {
 			return vec4(_v, v.w);
 		};
 
-		CUDA_DEVICE quaternion  operator*(const quaternion& b) const {
+		inline quaternion  operator*(const quaternion& b) const {
 			return {
 				w*b.w - x*b.x - y*b.y - z*b.z,
 				w*b.x + x*b.w + y*b.z - z*b.y,
@@ -62,7 +62,7 @@ namespace glsl {
 		}
 	};
 
-	CUDA_DEVICE quaternion angleAxis(float angle, const vec3& axis)
+	inline quaternion angleAxis(float angle, const vec3& axis)
 	{
 		float half = angle * 0.5f;
 		float s = sin(half);
@@ -75,25 +75,25 @@ namespace glsl {
 		return q;
 	}
 
-	CUDA_DEVICE quaternion fromAxisAngle(const vec3& axis, float angleRad) {
+	inline quaternion fromAxisAngle(const vec3& axis, float angleRad) {
 		float halfAngle = angleRad * 0.5f;
 		float s = std::sin(halfAngle);
 		vec3 v = normalize(axis) * s;
 		return quaternion(std::cos(halfAngle), v.x, v.y, v.z);
 	};
 
-	CUDA_DEVICE quaternion fromAxisAngle(const vec4& axis, float angleRad) {
+	inline quaternion fromAxisAngle(const vec4& axis, float angleRad) {
 		return fromAxisAngle(vec3(axis), angleRad);
 	};
 
-	CUDA_DEVICE quaternion normalize(const quaternion& q) {
+	inline quaternion normalize(const quaternion& q) {
 		float len = sqrt(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z);
 		if (len < EPS_GEOM) return quaternion(1,0,0,0); // identity
 			float invLen = 1.0f / len;
 		return quaternion(q.w*invLen, q.x*invLen, q.y*invLen, q.z*invLen);
 	}
 
-	CUDA_DEVICE quaternion fromMatrix(const mat3& m) {
+	inline quaternion fromMatrix(const mat3& m) {
 		mat3 mm = m;
 
 		// Проверка на отражение
@@ -144,7 +144,7 @@ namespace glsl {
 		return normalize(quaternion(w, x, y, z));
 	}
 
-	// CUDA_DEVICE quaternion fromMatrix(const mat3& m) {
+	// inline quaternion fromMatrix(const mat3& m) {
 	// 	mat3 mm = m;
 
 	// 	// Проверка на отражение
