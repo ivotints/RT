@@ -5,30 +5,6 @@
 #include "world.hpp"
 #include "shape.hpp"
 
-// ------------------ only for debug
-inline glsl::vec4 lambertAmbient(
-	const glsl::vec4& normal,
-	const glsl::vec4& lightDir,
-	const glsl::vec4& lightColor,
-	const glsl::vec4& albedo,
-	const glsl::vec4& ambient
-)
-{
-	float NdotL = std::max(0.0f, dot(normal, lightDir));
-	glsl::vec4 diffuse = albedo * lightColor * NdotL;
-	glsl::vec4 color = diffuse + ambient * albedo;
-	return color;
-
-	// return Color::Colorf2Color(color);
-	// return Color{
-	//	 (Uint8)(std::clamp(color.x, 0.0f, 1.0f) * 255.0f),
-	//	 (Uint8)(std::clamp(color.y, 0.0f, 1.0f) * 255.0f),
-	//	 (Uint8)(std::clamp(color.z, 0.0f, 1.0f) * 255.0f),
-	// 	0xFF
-	// };
-}
-// ------------------
-
 // Функция трассировки одного луча
 
 glsl::vec4 sampleCosineHemisphere(
@@ -178,11 +154,8 @@ glsl::vec4 traceRay(
 		}
 		case DIFFUSE:
         {
-			// Матовый объект получает Ambient
-            // radiance += path.throughput * albedo * p_world->ambientColor * p_world->ambientStrength;
-            
-            // Матовый объект получает диффузный свет.
-            // (Некоторые матовые объекты, как пластик, тоже имеют блик - можно добавить и specular)
+            radiance += path.throughput * albedo *
+                        p_world->ambientColor * p_world->ambientStrength;
             radiance += path.throughput * albedo * directLight.diffuse;
 
             // 1. Получаем два случайных числа в диапазоне [0, 1).
