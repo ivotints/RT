@@ -38,11 +38,6 @@ bool AppWindow::init(World* _p_world) {
 		SDL_SetTextureBlendMode(p_background_texture, SDL_BLENDMODE_NONE);
 	}
 	// createTextures();
-	p_info = new Information;
-	if (!p_info || !p_info->init(p_renderer)) {
-		Logger::log(ERROR, "Information can't init");
-		return false;
-	}
 	return true;
 }
 
@@ -156,10 +151,6 @@ void AppWindow::quit() {
 	// 	SDL_DestroySurface(p_projection_surface);
 	// 	p_projection_surface = nullptr;
 	// }
-	if (p_info) {
-		delete p_info;
-		p_info = nullptr;
-	}
 	if (p_renderer)
 		SDL_DestroyRenderer(p_renderer);
 	if (p_rt_renderer) {
@@ -177,10 +168,6 @@ void AppWindow::quit() {
 // 	traverseTLAS(p_world->bvh.tlas, this);
 // 	p_rt_renderer->meshEndFrame();
 // }
-
-void AppWindow::drawInfo() {
-	(void)this;
-}
 
 void AppWindow::rtObjects() {
 	// p_rt_renderer->rtBeginFrame();

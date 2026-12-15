@@ -1,11 +1,9 @@
 #pragma once
 #include "graphics.hpp"
 #include "world.hpp"
-#include "information.hpp"
 #include "rt_renderer.hpp"
 
 #define AW_SHOW_BG 0x0001
-#define AW_SHOW_INFO 0x0002
 #define AW_SHOW_FSAVE 0x0004
 #define AW_SHOW_DIALOG 0x0008
 #define DRAW_TLAS 0x0010
@@ -26,7 +24,6 @@ private:
 	// std::size_t active_camera = 0;
 	// std::size_t active_shape = 0;
 	// std::size_t active_light = 0;
-	Information* p_info = nullptr;
 public:
 	static bool running;
 	static int width;
@@ -69,7 +66,6 @@ public:
 	Light* getActiveLight();
 
 	// void drawObjects();
-	void drawInfo();
 	void rtObjects();
 
 	void quit();

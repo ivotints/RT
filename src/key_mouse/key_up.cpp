@@ -63,11 +63,6 @@ void key_b(AppWindow& appWin, SDL_Event& e) {
 		appWin.toggleFlag(AW_SHOW_BG);
 }
 
-// void key_i(AppWindow& appWin, SDL_Event& e) {
-// 	if (e.key.mod & SDL_KMOD_CTRL)	// object info
-// 		appWin.toggleFlag(AW_SHOW_INFO);
-// }
-
 void key_t_(AppWindow& appWin, SDL_Event& e) { // "key_t" is a type {aka ‘int’} so name is key_t_
 	if (e.key.mod & SDL_KMOD_CTRL)	// draw active object - verteces or triangles
 		appWin.getActiveShape()->toggleFlag(DRAW_TRIANGLE);

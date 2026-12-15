@@ -178,7 +178,6 @@ int main(int argc, char* argv[])
 
 			// if (appWin.isFlagSet(AW_SHOW_MESH)) {
 			// 	appWin.drawObjects();
-			// 	appWin.drawInfo();
 			// }
 
 			// if (appWin.p_projection_texture)
