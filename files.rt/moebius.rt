@@ -1,0 +1,10 @@
+RT 32 128 12 6
+C	0.25,0.6,-6	0,0,1	30
+C	0,0,-20	0,0,1	35
+L	20,20,-20	1	500	70 255,255,255
+# S	-20,-20,20	0.85 255,255,255
+
+# pl 0,0,0 1,1,-1 - mirror
+obj	2,1,0	1,1,1	150,70,0 	0.04	./files.rt/obj/moebius_thick.obj gold
+obj	0,1,0	1,1,1	0,70,0 	0.04	./files.rt/obj/menger_sponge_L3.obj glass
+obj	-2,1,0	1,1,1	-150,70,0 	0.04	./files.rt/obj/sierpinski_pyramid_L6.obj marble1
