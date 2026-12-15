@@ -162,7 +162,6 @@ int main(int argc, char* argv[])
 		last = now;
 		// accumulator += appWin.dt;
 
-		appWin.p_world->bvh.build(appWin.p_world->shapes, appWin.p_world->shapesIndices);
 		// while (accumulator >= appWin.fixedStep)
 		{
 			SDL_RenderClear(appWin.p_renderer);

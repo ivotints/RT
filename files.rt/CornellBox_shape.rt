@@ -14,8 +14,9 @@
 # CornellBox_shape_RT_32_4096_12_6.png
 
 # RT threads samples max_depth russian_roulette
-RT 32 32 12 6
+RT 32 512 20 10
 
+A	0.01 255,255,255
 C	0,0,-800	0,0,1	40
 C	-150,150,-275	1,-1,1	40
 L	0,227,0	15	75000	5000 255,255,255

@@ -20,6 +20,7 @@ RT_Renderer::RT_Renderer(AppWindow& appWin_,SDL_Renderer* renderer_) : appWin(ap
 
 RT_Renderer::~RT_Renderer()
 {
+	stopRender();
 	if (meshFrameTexture)
 		SDL_DestroyTexture(meshFrameTexture);
 	if (rtFrameTexture)
@@ -612,9 +613,7 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 				// pixelColorAcc += traceRay(ray, appWin.p_world, pathState, MAX_DEPTH);
 				glsl::vec4 rayColor = traceRay(ray, appWin.p_world, pathState);
 
-				// УБИЙЦА СВЕТЛЯЧКОВ (Radiance Clamping)
-				// Не даем одному случайному лучу принести неадекватное количество энергии
-				float maxRadiance = 10.0f; // Порог яркости (можно настроить от 5.0 до 20.0)
+				float maxRadiance = 4.0f;
 				rayColor.x = std::min(rayColor.x, maxRadiance);
 				rayColor.y = std::min(rayColor.y, maxRadiance);
 				rayColor.z = std::min(rayColor.z, maxRadiance);
@@ -661,64 +660,176 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 
 void RT_Renderer::renderScene(int numThreads)
 {
-    beginFrame(rtFrameBuffer);
-    Logger::log(INFO, "Begin - rt render scene");
-    flags.resetFlag(FB_CHANGED);
-    const int tileSize = 16;
-    
-    if (camera)
-        delete camera;
-    size_t fake_idx = 0;
-    camera = new Camera(fake_idx);
-    *camera = *appWin.getActiveCamera();
+	startRender(numThreads);
+}
 
-    // 1. Считаем общее количество тайлов по сетке
-    int numTilesX = (rtFrameBuffer.width + tileSize - 1) / tileSize;
-    int numTilesY = (rtFrameBuffer.height + tileSize - 1) / tileSize;
-    int totalTiles = numTilesX * numTilesY;
+void RT_Renderer::renderProgressiveTile(int x0, int y0, int w, int h,
+	int newSamples, int totalSamples)
+{
+	for (int y = y0; y < y0 + h; ++y)
+	{
+		for (int x = x0; x < x0 + w; ++x)
+		{
+			if (renderStop.load())
+				return;
 
-    // 2. Атомарный счетчик для безопасной выдачи тайлов потокам
-    std::atomic<int> nextTileIndex{0};
+			PathState pathState;
+			glsl::vec4 pixelSum(0.f);
 
-    // 3. Лямбда-функция работника. Потоки будут выполнять этот цикл.
-    auto worker = [&]() {
-        while (true) {
-            // Атомарно получаем индекс текущего тайла и увеличиваем счетчик для следующего потока
-            int tileIndex = nextTileIndex.fetch_add(1);
-            
-            if (tileIndex >= totalTiles) {
-                break; // Все тайлы распределены, поток завершает работу
-            }
+			for (int s = 0; s < newSamples; ++s)
+			{
+				pathState.seed = initPixelSeed(
+					x,
+					y + (totalSamples - newSamples + s) * 1337,
+					appWin.width
+				);
 
-            // Вычисляем координаты тайла из линейного индекса
-            int tileX = tileIndex % numTilesX;
-            int tileY = tileIndex / numTilesX;
+				float jitterX = randomFloat(pathState.seed) - 0.5f;
+				float jitterY = randomFloat(pathState.seed) - 0.5f;
+				Ray ray = camera->generateRay(
+					x + jitterX,
+					y + jitterY,
+					appWin.width,
+					appWin.height
+				);
 
-            int tx = tileX * tileSize;
-            int ty = tileY * tileSize;
+				pathState.throughput = glsl::vec4(1.0f);
+				glsl::vec4 rayColor = traceRay(ray, appWin.p_world, pathState);
 
-            int w = std::min(tileSize, rtFrameBuffer.width - tx);
-            int h = std::min(tileSize, rtFrameBuffer.height - ty);
+				rayColor.x = std::min(rayColor.x, 4.0f);
+				rayColor.y = std::min(rayColor.y, 4.0f);
+				rayColor.z = std::min(rayColor.z, 4.0f);
 
-            // Рендерим тайл
-			Logger::log(DEBUG, "Render tile #" + tileIndex);
-            this->renderTile(tx, ty, w, h);
-        }
-    };
+				pixelSum += rayColor;
+			}
 
-    // 4. Запускаем ровно numThreads потоков
-    std::vector<std::thread> threads;
-    for (int i = 1; i <= numThreads; ++i) {
-        threads.emplace_back(worker);
-    }
+			const int index = y * rtFrameBuffer.width + x;
+			accumulatedRadiance[index] =
+				accumulatedRadiance[index] + pixelSum;
 
-    // 5. Ждем завершения всех потоков (они завершатся, когда nextTileIndex >= totalTiles)
-    for (auto& t : threads) {
-        t.join();
-    }
+			Colorf average =
+				accumulatedRadiance[index] * (1.0f / totalSamples);
+			Color pixelColor = Color::Colorf2Color(average);
+			{
+				std::lock_guard<std::mutex> lock(frameMutex);
+				rtFrameBuffer.setPixel(x, y, pixelColor);
+			}
+		}
+	}
+}
 
-    Logger::log(INFO, "End - rt render scene");
-    endFrame(rtFrameTexture, rtFrameBuffer);
+void RT_Renderer::runProgressiveRender(int numThreads)
+{
+	const int tileSize = 16;
+	const int targetSamples =
+		std::max(1, appWin.p_world->samples);
+	int previousSamples = 0;
+
+	while (!renderStop.load())
+	{
+		int totalSamples = previousSamples == 0 ? 1 : previousSamples * 2;
+		totalSamples = std::min(totalSamples, targetSamples);
+
+		if (totalSamples <= previousSamples)
+			break;
+
+		const int newSamples = totalSamples - previousSamples;
+		updateLineY.store(0);
+
+		for (int y = 0;
+			y < rtFrameBuffer.height && !renderStop.load();
+			++y)
+		{
+			std::atomic<int> nextX{0};
+			const int numTilesX =
+				(rtFrameBuffer.width + tileSize - 1) / tileSize;
+			const int threadsCount = std::max(1, numThreads);
+			std::vector<std::thread> threads;
+
+			auto worker = [&]() {
+				while (!renderStop.load())
+				{
+					const int tileIndex = nextX.fetch_add(1);
+					if (tileIndex >= numTilesX)
+						break;
+
+					const int tx = tileIndex * tileSize;
+					const int w =
+						std::min(tileSize, rtFrameBuffer.width - tx);
+					renderProgressiveTile(
+						tx, y, w, 1, newSamples, totalSamples
+					);
+				}
+			};
+
+			for (int i = 0; i < threadsCount; ++i)
+				threads.emplace_back(worker);
+			for (std::thread& thread : threads)
+				thread.join();
+
+			updateLineY.store(y);
+			completedSamples.store(totalSamples);
+			passReady.store(true);
+
+			while (passReady.load() && !renderStop.load())
+				std::this_thread::yield();
+		}
+
+		if (renderStop.load())
+			break;
+
+		previousSamples = totalSamples;
+		if (previousSamples >= targetSamples)
+			break;
+	}
+
+	renderRunning.store(false);
+}
+
+void RT_Renderer::startRender(int numThreads)
+{
+	stopRender();
+	renderStop.store(false);
+	passReady.store(false);
+	completedSamples.store(0);
+	updateLineY.store(0);
+	appWin.p_world->bvh.build(
+		appWin.p_world->shapes,
+		appWin.p_world->shapesIndices
+	);
+	beginFrame(rtFrameBuffer);
+
+	accumulatedRadiance.assign(
+		rtFrameBuffer.width * rtFrameBuffer.height,
+		glsl::vec4(0.f)
+	);
+
+	if (camera)
+		delete camera;
+	size_t cameraIndex = 0;
+	camera = new Camera(cameraIndex);
+	*camera = *appWin.getActiveCamera();
+
+	renderRunning.store(true);
+	renderThread = std::thread(
+		&RT_Renderer::runProgressiveRender,
+		this,
+		std::max(1, numThreads)
+	);
+}
+
+void RT_Renderer::stopRender()
+{
+	renderStop.store(true);
+	passReady.store(false);
+	if (renderThread.joinable())
+		renderThread.join();
+	renderRunning.store(false);
+}
+
+bool RT_Renderer::isRendering() const
+{
+	return renderRunning.load();
 }
 
 // void RT_Renderer::renderScene(int numThreads)
@@ -787,14 +898,22 @@ bool RT_Renderer::blendFrame(FrameBuffer& dst, FrameBuffer& src) {
 bool RT_Renderer::renderFinal() {
 	beginFrame(finalFrameBuffer);
 	if (appWin.isFlagSet(AW_SHOW_RT)) {
-		renderScene(this->appWin.p_world->threads_N);
+		startRender(this->appWin.p_world->threads_N);
 		appWin.resetFlag(AW_SHOW_RT);
 	}
-	memcpy(
-		finalFrameBuffer.pixels,
-		rtFrameBuffer.pixels,
-		rtFrameBuffer.width * rtFrameBuffer.height * sizeof(Uint32)
-	);
+	{
+		std::lock_guard<std::mutex> lock(frameMutex);
+		if (passReady.load())
+		{
+			endFrame(rtFrameTexture, rtFrameBuffer);
+			passReady.store(false);
+		}
+		memcpy(
+			finalFrameBuffer.pixels,
+			rtFrameBuffer.pixels,
+			rtFrameBuffer.width * rtFrameBuffer.height * sizeof(Uint32)
+		);
+	}
 
 	if (appWin.isFlagSet(AW_SHOW_MESH)) {
 		beginFrame(meshFrameBuffer);
@@ -803,6 +922,19 @@ bool RT_Renderer::renderFinal() {
 		traverseTLAS(appWin.p_world->bvh.tlas, &appWin);
 		endFrame(meshFrameTexture, meshFrameBuffer);
 		blendFrame(finalFrameBuffer, meshFrameBuffer);
+	}
+
+	if (isRendering())
+	{
+		Color black(0, 0, 0, 255);
+		const int lineHeight = 1;
+		const int currentY =
+			std::clamp(updateLineY.load(), 0, finalFrameBuffer.height - 1);
+		const int firstY =
+			std::clamp(currentY - lineHeight / 2, 0, finalFrameBuffer.height - lineHeight);
+		for (int y = firstY; y < firstY + lineHeight; ++y)
+			for (int x = 0; x < finalFrameBuffer.width; ++x)
+				finalFrameBuffer.setPixel(x, y, black);
 	}
 
 	endFrame(finalFrameTexture, finalFrameBuffer);

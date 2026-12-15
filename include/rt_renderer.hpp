@@ -1,5 +1,9 @@
 #pragma once
 
+#include <atomic>
+#include <mutex>
+#include <thread>
+#include <vector>
 #include "GLSL/glsl.hpp"
 #include "SDL3/SDL.h"
 #include "flags.hpp"
@@ -28,6 +32,16 @@ private:
 	FrameBuffer meshFrameBuffer;
 	FrameBuffer rtFrameBuffer;
 	Camera* camera = nullptr;
+	std::thread renderThread;
+	std::vector<glsl::vec4> accumulatedRadiance;
+	std::atomic<bool> renderRunning{false};
+	std::atomic<bool> renderStop{false};
+	std::atomic<bool> passReady{false};
+	std::atomic<int> completedSamples{0};
+	std::atomic<int> updateLineY{0};
+	std::mutex frameMutex;
+	void runProgressiveRender(int);
+	void renderProgressiveTile(int, int, int, int, int, int);
 public:
 	RT_Renderer(AppWindow&, SDL_Renderer*);
 	virtual ~RT_Renderer();
@@ -49,6 +63,9 @@ public:
 
 	void renderTile(int, int, int, int);
 	void renderScene(int);
+	void startRender(int);
+	void stopRender();
+	bool isRendering() const;
 
 	bool blendFrame(FrameBuffer&, FrameBuffer&);
 

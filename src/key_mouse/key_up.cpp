@@ -20,7 +20,7 @@ void key_f2(AppWindow& appWin, SDL_Event& e) {
 	else if (e.key.mod & SDL_KMOD_SHIFT)
 		;
 	else
-		appWin.toggleFlag(AW_SHOW_RT);
+		appWin.p_rt_renderer->startRender(appWin.p_world->threads_N);
 }
 
 void key_f3(AppWindow& appWin, SDL_Event& e) {

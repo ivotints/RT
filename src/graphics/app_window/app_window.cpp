@@ -27,6 +27,7 @@ bool AppWindow::init(World* _p_world) {
 		Logger::log(ERROR, "Failed to create RT_Renderer");
 		return false;
 	}
+	p_world->bvh.build(p_world->shapes, p_world->shapesIndices);
 
 	SDL_Surface* p_surface = IMG_Load(BACKGROUND_IMG);
 	if (!p_surface) {
@@ -139,6 +140,7 @@ Light* AppWindow::getActiveLight() {
 }
 
 void AppWindow::quit() {
+	p_rt_renderer->stopRender();
 	if (p_background_texture) {
 		SDL_DestroyTexture(p_background_texture);
 		p_background_texture = nullptr;
