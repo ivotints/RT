@@ -1,5 +1,7 @@
 #include "key_mouse.hpp"
 #include "app_window.hpp"
+#include "files.hpp"
+#include <string>
 
 // void key_f1(AppWindow& appWin, SDL_Event& e) {
 // 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
@@ -11,6 +13,21 @@
 // 	else
 // 		appWin.toggleFlag(AW_SHOW_RT);
 // }
+
+void key_f1(AppWindow& appWin, SDL_Event& e) {
+	if (e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))
+		return;
+
+	const char* basePath = SDL_GetBasePath();
+	if (!basePath) {
+		Logger::log(ERROR, "Failed to get executable directory", SDL_GetError());
+		return;
+	}
+
+	const std::string filename = std::string(basePath) + "render.png";
+	if (saveFramebufferPNG(appWin, filename.c_str()))
+		Logger::log(INFO, "Saved render to", filename.c_str());
+}
 
 void key_f2(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
@@ -118,6 +135,9 @@ void esc(AppWindow& appWin, SDL_Event& e) {
 void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 	switch (e.key.scancode)
 	{
+	case SDL_SCANCODE_F1:
+			key_f1(appWin, e);
+		break;
 	case SDL_SCANCODE_F2:
 			key_f2(appWin, e);
 		break;

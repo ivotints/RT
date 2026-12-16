@@ -75,6 +75,7 @@ Keyboard and mouse controls are handled in the application at runtime.
 - `Ctrl + W/A/S/D` - rotate the active camera.
 - `1` - toggle TLAS visualization.
 - `2` - toggle BLAS visualization for the active object.
+- `F1` - save the current frame as `render.png` beside the executable.
 - `F2` - toggle the ray-traced view.
 - `F3` - toggle mesh visualization.
 - `F4` - toggle the sepia filter.
