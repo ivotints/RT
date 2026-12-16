@@ -36,6 +36,7 @@ private:
 	bool renderEnabled = false;
 	bool sepiaEnabled = false;
 	bool supersamplingEnabled = false;
+	bool celShadingEnabled = false;
 	std::atomic<bool> renderRunning{false};
 	std::atomic<bool> renderStop{false};
 	std::atomic<bool> passReady{false};
@@ -72,6 +73,7 @@ public:
 	bool isRendering() const;
 	void toggleSepia();
 	void toggleSupersampling(int);
+	void toggleCelShading();
 
 	bool blendFrame(FrameBuffer&, FrameBuffer&);
 

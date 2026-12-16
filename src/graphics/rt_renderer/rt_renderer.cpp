@@ -869,6 +869,11 @@ void RT_Renderer::toggleSupersampling(int numThreads)
 		startRender(numThreads);
 }
 
+void RT_Renderer::toggleCelShading()
+{
+	celShadingEnabled = !celShadingEnabled;
+}
+
 // void RT_Renderer::renderScene(int numThreads)
 // {
 // 	beginFrame(rtFrameBuffer);
@@ -997,6 +1002,81 @@ bool RT_Renderer::renderFinal() {
 				}
 				finalFrameBuffer.pixels[y * finalFrameBuffer.width + x] =
 					color.rgba.abgr;
+			}
+		}
+	}
+
+	if (celShadingEnabled)
+	{
+		const int pixelCount =
+			finalFrameBuffer.width * finalFrameBuffer.height;
+		const std::vector<Uint32> sourcePixels(
+			finalFrameBuffer.pixels,
+			finalFrameBuffer.pixels + pixelCount
+		);
+		auto luminance = [](Uint32 pixel) {
+			const Color color(pixel);
+			return 0.299f * color.rgba.r
+				+ 0.587f * color.rgba.g
+				+ 0.114f * color.rgba.b;
+		};
+
+		for (int y = 0; y < finalFrameBuffer.height; ++y)
+		{
+			for (int x = 0; x < finalFrameBuffer.width; ++x)
+			{
+				const int index = y * finalFrameBuffer.width + x;
+				const float centerLuminance = luminance(sourcePixels[index]);
+				float edgeStrength = 0.0f;
+				if (x > 0)
+					edgeStrength = std::max(edgeStrength, std::abs(
+						centerLuminance - luminance(sourcePixels[index - 1])
+					));
+				if (x + 1 < finalFrameBuffer.width)
+					edgeStrength = std::max(edgeStrength, std::abs(
+						centerLuminance - luminance(sourcePixels[index + 1])
+					));
+				if (y > 0)
+					edgeStrength = std::max(edgeStrength, std::abs(
+						centerLuminance - luminance(
+							sourcePixels[index - finalFrameBuffer.width]
+						)
+					));
+				if (y + 1 < finalFrameBuffer.height)
+					edgeStrength = std::max(edgeStrength, std::abs(
+						centerLuminance - luminance(
+							sourcePixels[index + finalFrameBuffer.width]
+						)
+					));
+
+				if (edgeStrength > 45.0f)
+				{
+					finalFrameBuffer.pixels[index] = Color(0, 0, 0, 255).rgba.abgr;
+					continue;
+				}
+
+				Color color(sourcePixels[index]);
+				const float quantizedLuminance =
+					std::round(centerLuminance / 85.0f) * 85.0f;
+				const float scale = centerLuminance > 0.0f
+					? quantizedLuminance / centerLuminance
+					: 0.0f;
+				color.rgba.r = static_cast<Uint8>(std::clamp(
+					color.rgba.r * scale,
+					0.0f,
+					255.0f
+				));
+				color.rgba.g = static_cast<Uint8>(std::clamp(
+					color.rgba.g * scale,
+					0.0f,
+					255.0f
+				));
+				color.rgba.b = static_cast<Uint8>(std::clamp(
+					color.rgba.b * scale,
+					0.0f,
+					255.0f
+				));
+				finalFrameBuffer.pixels[index] = color.rgba.abgr;
 			}
 		}
 	}
