@@ -32,6 +32,7 @@ public:
 	const double fixedStep = 1.0 / 120.0;
 
 	size_t blas_index = 6;
+	bool controlPanelVisible = false;
 
 	SDL_Window* p_window = nullptr;
 	SDL_Renderer* p_renderer = nullptr;

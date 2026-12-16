@@ -86,6 +86,7 @@ Keyboard and mouse controls are handled in the application at runtime.
 - `F9` - toggle checker pattern.
 - `F10` - toggle marble pattern.
 - `F11` - toggle Perlin noise.
+- `F12` - show or hide the render controls panel.
 - `Ctrl + M` - toggle the main menu.
 - `Ctrl + B` - toggle the background.
 - `Ctrl + I` - toggle object information.

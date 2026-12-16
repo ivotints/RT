@@ -43,6 +43,7 @@ private:
 	std::atomic<bool> renderStop{false};
 	std::atomic<bool> passReady{false};
 	std::atomic<int> completedSamples{0};
+	std::atomic<float> renderProgress{0.0f};
 	std::atomic<int> updateLineY{0};
 	std::mutex frameMutex;
 	void runProgressiveRender(int);
@@ -74,6 +75,15 @@ public:
 	void toggleRender(int);
 	bool isRenderEnabled() const;
 	bool isRendering() const;
+	float getRenderProgress() const;
+	bool isSepiaEnabled() const;
+	bool isSupersamplingEnabled() const;
+	bool isCelShadingEnabled() const;
+	bool isStereoscopyEnabled() const;
+	bool isWaveNormalsEnabled() const;
+	bool isCheckerPatternEnabled() const;
+	bool isMarblePatternEnabled() const;
+	bool isPerlinNoiseEnabled() const;
 	void toggleSepia();
 	void toggleSupersampling(int);
 	void toggleCelShading();

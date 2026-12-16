@@ -91,6 +91,11 @@ void key_f11(AppWindow& appWin, SDL_Event& e) {
 		appWin.p_rt_renderer->togglePerlinNoise(appWin.p_world->threads_N);
 }
 
+void key_f12(AppWindow& appWin, SDL_Event& e) {
+	if (!(e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)))
+		appWin.controlPanelVisible = !appWin.controlPanelVisible;
+}
+
 void key_1(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		;
@@ -187,6 +192,9 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_F11:
 			key_f11(appWin, e);
+		break;
+	case SDL_SCANCODE_F12:
+			key_f12(appWin, e);
 		break;
 	case SDL_SCANCODE_1:
 			key_1(appWin, e);

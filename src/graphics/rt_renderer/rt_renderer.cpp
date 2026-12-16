@@ -817,6 +817,13 @@ void RT_Renderer::runProgressiveRender(int numThreads)
 
 			updateLineY.store(y);
 			completedSamples.store(totalSamples);
+			const float completedWork =
+				static_cast<float>(previousSamples) * rtFrameBuffer.height
+				+ static_cast<float>(newSamples) * (y + 1);
+			renderProgress.store(
+				completedWork
+				/ (static_cast<float>(targetSamples) * rtFrameBuffer.height)
+			);
 			passReady.store(true);
 
 			while (passReady.load() && !renderStop.load())
@@ -831,6 +838,8 @@ void RT_Renderer::runProgressiveRender(int numThreads)
 			break;
 	}
 
+	if (!renderStop.load())
+		renderProgress.store(1.0f);
 	renderRunning.store(false);
 }
 
@@ -843,6 +852,7 @@ void RT_Renderer::startRender(int numThreads)
 	renderStop.store(false);
 	passReady.store(false);
 	completedSamples.store(0);
+	renderProgress.store(0.0f);
 	updateLineY.store(0);
 	appWin.p_world->bvh.build(
 		appWin.p_world->shapes,
@@ -904,6 +914,51 @@ bool RT_Renderer::isRenderEnabled() const
 bool RT_Renderer::isRendering() const
 {
 	return renderRunning.load();
+}
+
+float RT_Renderer::getRenderProgress() const
+{
+	return renderProgress.load();
+}
+
+bool RT_Renderer::isSepiaEnabled() const
+{
+	return sepiaEnabled;
+}
+
+bool RT_Renderer::isSupersamplingEnabled() const
+{
+	return supersamplingEnabled;
+}
+
+bool RT_Renderer::isCelShadingEnabled() const
+{
+	return celShadingEnabled;
+}
+
+bool RT_Renderer::isStereoscopyEnabled() const
+{
+	return stereoscopyEnabled;
+}
+
+bool RT_Renderer::isWaveNormalsEnabled() const
+{
+	return appWin.p_world->waveNormalsEnabled;
+}
+
+bool RT_Renderer::isCheckerPatternEnabled() const
+{
+	return appWin.p_world->checkerPatternEnabled;
+}
+
+bool RT_Renderer::isMarblePatternEnabled() const
+{
+	return appWin.p_world->marblePatternEnabled;
+}
+
+bool RT_Renderer::isPerlinNoiseEnabled() const
+{
+	return appWin.p_world->perlinNoiseEnabled;
 }
 
 void RT_Renderer::toggleSepia()
