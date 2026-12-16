@@ -943,6 +943,38 @@ void RT_Renderer::toggleStereoscopy(int numThreads)
 		startRender(numThreads);
 }
 
+void RT_Renderer::toggleWorldEffect(bool& enabled, int numThreads)
+{
+	const bool restartRender = renderEnabled;
+	if (restartRender)
+		stopRender();
+
+	enabled = !enabled;
+
+	if (restartRender)
+		startRender(numThreads);
+}
+
+void RT_Renderer::toggleWaveNormals(int numThreads)
+{
+	toggleWorldEffect(appWin.p_world->waveNormalsEnabled, numThreads);
+}
+
+void RT_Renderer::toggleCheckerPattern(int numThreads)
+{
+	toggleWorldEffect(appWin.p_world->checkerPatternEnabled, numThreads);
+}
+
+void RT_Renderer::toggleMarblePattern(int numThreads)
+{
+	toggleWorldEffect(appWin.p_world->marblePatternEnabled, numThreads);
+}
+
+void RT_Renderer::togglePerlinNoise(int numThreads)
+{
+	toggleWorldEffect(appWin.p_world->perlinNoiseEnabled, numThreads);
+}
+
 // void RT_Renderer::renderScene(int numThreads)
 // {
 // 	beginFrame(rtFrameBuffer);

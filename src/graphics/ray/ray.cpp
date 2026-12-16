@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <vector>
 #include "ray.hpp"
 #include "material.hpp"
@@ -158,6 +159,131 @@ inline bool isBad(const glsl::vec4& v)
 	return !std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z);
 }
 
+float gradientNoise(const glsl::vec3& point)
+{
+	static constexpr int gradients[12][3] = {
+		{1, 1, 0}, {-1, 1, 0}, {1, -1, 0}, {-1, -1, 0},
+		{1, 0, 1}, {-1, 0, 1}, {1, 0, -1}, {-1, 0, -1},
+		{0, 1, 1}, {0, -1, 1}, {0, 1, -1}, {0, -1, -1}
+	};
+	auto hash = [](int x, int y, int z) {
+		uint32_t value = static_cast<uint32_t>(x) * 0x8da6b343u
+			^ static_cast<uint32_t>(y) * 0xd8163841u
+			^ static_cast<uint32_t>(z) * 0xcb1ab31fu;
+		value ^= value >> 13;
+		value *= 0x85ebca6bu;
+		value ^= value >> 16;
+		return value;
+	};
+	auto fade = [](float t) {
+		return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f);
+	};
+	auto lerp = [](float a, float b, float t) {
+		return a + (b - a) * t;
+	};
+	auto corner = [&](int x, int y, int z, float dx, float dy, float dz) {
+		const int* gradient = gradients[hash(x, y, z) % 12u];
+		return gradient[0] * dx + gradient[1] * dy + gradient[2] * dz;
+	};
+
+	const int x0 = static_cast<int>(std::floor(point.x));
+	const int y0 = static_cast<int>(std::floor(point.y));
+	const int z0 = static_cast<int>(std::floor(point.z));
+	const float x = point.x - x0;
+	const float y = point.y - y0;
+	const float z = point.z - z0;
+
+	const float x00 = lerp(
+		corner(x0, y0, z0, x, y, z),
+		corner(x0 + 1, y0, z0, x - 1.0f, y, z),
+		fade(x)
+	);
+	const float x10 = lerp(
+		corner(x0, y0 + 1, z0, x, y - 1.0f, z),
+		corner(x0 + 1, y0 + 1, z0, x - 1.0f, y - 1.0f, z),
+		fade(x)
+	);
+	const float x01 = lerp(
+		corner(x0, y0, z0 + 1, x, y, z - 1.0f),
+		corner(x0 + 1, y0, z0 + 1, x - 1.0f, y, z - 1.0f),
+		fade(x)
+	);
+	const float x11 = lerp(
+		corner(x0, y0 + 1, z0 + 1, x, y - 1.0f, z - 1.0f),
+		corner(x0 + 1, y0 + 1, z0 + 1, x - 1.0f, y - 1.0f, z - 1.0f),
+		fade(x)
+	);
+	return lerp(lerp(x00, x10, fade(y)), lerp(x01, x11, fade(y)), fade(z));
+}
+
+float fractalNoise(const glsl::vec3& point)
+{
+	float value = 0.0f;
+	float amplitude = 0.5f;
+	float frequency = 1.0f;
+	for (int octave = 0; octave < 4; ++octave)
+	{
+		value += gradientNoise(point * frequency) * amplitude;
+		frequency *= 2.0f;
+		amplitude *= 0.5f;
+	}
+	return value / 0.9375f;
+}
+
+glsl::vec4 proceduralAlbedo(
+	glsl::vec4 albedo,
+	const glsl::vec3& position,
+	const World* world)
+{
+	if (world->checkerPatternEnabled)
+	{
+		const int cellX = static_cast<int>(std::floor(position.x * 0.04f));
+		const int cellY = static_cast<int>(std::floor(position.y * 0.04f));
+		const int cellZ = static_cast<int>(std::floor(position.z * 0.04f));
+		const bool lightCell = ((cellX + cellY + cellZ) & 1) == 0;
+		albedo *= lightCell ? 1.0f : 0.12f;
+	}
+
+	if (world->marblePatternEnabled)
+	{
+		const glsl::vec3 scaled = position * 0.035f;
+		const float turbulence = fractalNoise(position * 0.025f);
+		const float marble =
+			0.5f + 0.5f * std::sin((scaled.x + scaled.z) + 5.0f * turbulence);
+		albedo *= 0.2f + 0.8f * marble;
+	}
+
+	if (world->perlinNoiseEnabled)
+	{
+		const float noise = fractalNoise(position * 0.04f);
+		albedo *= 0.2f + 0.8f * (0.5f + 0.5f * noise);
+	}
+	return albedo;
+}
+
+glsl::vec3 perturbNormal(
+	const glsl::vec3& normal,
+	const glsl::vec3& position)
+{
+	const glsl::vec3 helper = std::abs(normal.y) < 0.99f
+		? glsl::vec3(0.0f, 1.0f, 0.0f)
+		: glsl::vec3(1.0f, 0.0f, 0.0f);
+	const glsl::vec3 tangent =
+		glsl::normalize(glsl::cross(helper, normal));
+	const glsl::vec3 bitangent = glsl::cross(normal, tangent);
+	const float frequency = 0.08f;
+	const float amplitude = 8.0f;
+	const float u = glsl::dot(position, tangent);
+	const float v = glsl::dot(position, bitangent);
+	const float derivativeU =
+		amplitude * frequency * std::cos(frequency * u) * std::sin(frequency * v);
+	const float derivativeV =
+		amplitude * frequency * std::sin(frequency * u) * std::cos(frequency * v);
+	return glsl::normalize(
+		normal - tangent * derivativeU - bitangent * derivativeV
+	);
+}
+
 }
 
 glsl::vec4 traceRay(
@@ -210,14 +336,23 @@ glsl::vec4 traceRay(
 		glsl::vec4 albedo = material->albedo;
 		if (material->albedoMap)
 			albedo = material->albedoMap->sampleF(hit.uv);
+		albedo = proceduralAlbedo(
+			albedo,
+			glsl::vec3(hit.position),
+			p_world
+		);
 
 		const glsl::vec3 incident =
 			glsl::normalize(glsl::vec3(currentRay.direction));
 		const glsl::vec3 geomNormal =
 			glsl::normalize(glsl::vec3(hit.normal));
 		// Normal facing against the incoming ray (for opaque materials).
-		const glsl::vec3 faceNormal =
+		const glsl::vec3 geometricFaceNormal =
 			(glsl::dot(geomNormal, incident) > 0.0f) ? -geomNormal : geomNormal;
+		glsl::vec3 faceNormal = geometricFaceNormal;
+		if (p_world->waveNormalsEnabled)
+			faceNormal = perturbNormal(faceNormal, glsl::vec3(hit.position));
+		hit.normal = glsl::vec4(faceNormal, 0.0f);
 
 		// Direct lighting is not used by emissive / mirror materials: skip it.
 		DirectLightResult directLight;
@@ -232,7 +367,7 @@ glsl::vec4 traceRay(
 
 		bool terminate = false;
 		glsl::vec3 newDirection;
-		glsl::vec3 originNormal = faceNormal;
+		glsl::vec3 originNormal = geometricFaceNormal;
 
 		switch (material->materialType)
 		{

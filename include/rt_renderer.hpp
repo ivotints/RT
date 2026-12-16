@@ -47,6 +47,7 @@ private:
 	std::mutex frameMutex;
 	void runProgressiveRender(int);
 	void renderProgressiveTile(int, int, int, int, int, int);
+	void toggleWorldEffect(bool&, int);
 public:
 	RT_Renderer(AppWindow&, SDL_Renderer*);
 	virtual ~RT_Renderer();
@@ -77,6 +78,10 @@ public:
 	void toggleSupersampling(int);
 	void toggleCelShading();
 	void toggleStereoscopy(int);
+	void toggleWaveNormals(int);
+	void toggleCheckerPattern(int);
+	void toggleMarblePattern(int);
+	void togglePerlinNoise(int);
 
 	bool blendFrame(FrameBuffer&, FrameBuffer&);
 

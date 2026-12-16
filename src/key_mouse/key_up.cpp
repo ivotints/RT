@@ -71,6 +71,26 @@ void key_f7(AppWindow& appWin, SDL_Event& e) {
 		appWin.p_rt_renderer->toggleStereoscopy(appWin.p_world->threads_N);
 }
 
+void key_f8(AppWindow& appWin, SDL_Event& e) {
+	if (!(e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)))
+		appWin.p_rt_renderer->toggleWaveNormals(appWin.p_world->threads_N);
+}
+
+void key_f9(AppWindow& appWin, SDL_Event& e) {
+	if (!(e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)))
+		appWin.p_rt_renderer->toggleCheckerPattern(appWin.p_world->threads_N);
+}
+
+void key_f10(AppWindow& appWin, SDL_Event& e) {
+	if (!(e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)))
+		appWin.p_rt_renderer->toggleMarblePattern(appWin.p_world->threads_N);
+}
+
+void key_f11(AppWindow& appWin, SDL_Event& e) {
+	if (!(e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)))
+		appWin.p_rt_renderer->togglePerlinNoise(appWin.p_world->threads_N);
+}
+
 void key_1(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		;
@@ -155,6 +175,18 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_F7:
 			key_f7(appWin, e);
+		break;
+	case SDL_SCANCODE_F8:
+			key_f8(appWin, e);
+		break;
+	case SDL_SCANCODE_F9:
+			key_f9(appWin, e);
+		break;
+	case SDL_SCANCODE_F10:
+			key_f10(appWin, e);
+		break;
+	case SDL_SCANCODE_F11:
+			key_f11(appWin, e);
 		break;
 	case SDL_SCANCODE_1:
 			key_1(appWin, e);

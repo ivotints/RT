@@ -35,6 +35,10 @@ public:
 	std::size_t active_light = 0;
 	glsl::vec4 ambientColor = glsl::vec4(0.f);
 	float ambientStrength = 0.f;
+	bool waveNormalsEnabled = false;
+	bool checkerPatternEnabled = false;
+	bool marblePatternEnabled = false;
+	bool perlinNoiseEnabled = false;
 
 	int threads_N = 32;
 	int samples = 16;

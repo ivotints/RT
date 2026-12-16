@@ -82,6 +82,10 @@ Keyboard and mouse controls are handled in the application at runtime.
 - `F5` - toggle 2x supersampling (four times as many render pixels).
 - `F6` - toggle cel shading with outlines.
 - `F7` - toggle red-cyan stereoscopic rendering.
+- `F8` - toggle wave normal perturbation.
+- `F9` - toggle checker pattern.
+- `F10` - toggle marble pattern.
+- `F11` - toggle Perlin noise.
 - `Ctrl + M` - toggle the main menu.
 - `Ctrl + B` - toggle the background.
 - `Ctrl + I` - toggle object information.
