@@ -349,6 +349,33 @@ void key_i(AppWindow& appWin, SDL_Event& e) {
 }
 
 void key_down_handler(AppWindow& appWin, SDL_Event& e) {
+	bool restartRender = false;
+	switch (e.key.scancode)
+	{
+	case SDL_SCANCODE_RIGHT:
+	case SDL_SCANCODE_LEFT:
+	case SDL_SCANCODE_UP:
+	case SDL_SCANCODE_DOWN:
+	case SDL_SCANCODE_D:
+	case SDL_SCANCODE_A:
+	case SDL_SCANCODE_W:
+	case SDL_SCANCODE_S:
+	case SDL_SCANCODE_C:
+	case SDL_SCANCODE_KP_6:
+	case SDL_SCANCODE_KP_4:
+	case SDL_SCANCODE_KP_8:
+	case SDL_SCANCODE_KP_2:
+	case SDL_SCANCODE_KP_9:
+	case SDL_SCANCODE_KP_1:
+		restartRender = true;
+		break;
+	default:
+		break;
+	}
+
+	if (restartRender)
+		appWin.p_rt_renderer->stopRender();
+
 	switch (e.key.scancode)
 	{
 	case SDL_SCANCODE_KP_PLUS:
@@ -418,4 +445,7 @@ void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 	default:
 		break;
 	}
+
+	if (restartRender)
+		appWin.p_rt_renderer->startRender(appWin.p_world->threads_N);
 }
