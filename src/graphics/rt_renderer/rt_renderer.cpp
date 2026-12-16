@@ -850,6 +850,11 @@ bool RT_Renderer::isRendering() const
 	return renderRunning.load();
 }
 
+void RT_Renderer::toggleSepia()
+{
+	sepiaEnabled = !sepiaEnabled;
+}
+
 // void RT_Renderer::renderScene(int numThreads)
 // {
 // 	beginFrame(rtFrameBuffer);
@@ -926,11 +931,32 @@ bool RT_Renderer::renderFinal() {
 			endFrame(rtFrameTexture, rtFrameBuffer);
 			passReady.store(false);
 		}
-		memcpy(
-			finalFrameBuffer.pixels,
-			rtFrameBuffer.pixels,
-			rtFrameBuffer.width * rtFrameBuffer.height * sizeof(Uint32)
-		);
+		for (int i = 0; i < rtFrameBuffer.width * rtFrameBuffer.height; ++i)
+		{
+			Color color(rtFrameBuffer.pixels[i]);
+			if (sepiaEnabled)
+			{
+				const float red = color.rgba.r;
+				const float green = color.rgba.g;
+				const float blue = color.rgba.b;
+				color.rgba.r = static_cast<Uint8>(std::clamp(
+					0.393f * red + 0.769f * green + 0.189f * blue,
+					0.0f,
+					255.0f
+				));
+				color.rgba.g = static_cast<Uint8>(std::clamp(
+					0.349f * red + 0.686f * green + 0.168f * blue,
+					0.0f,
+					255.0f
+				));
+				color.rgba.b = static_cast<Uint8>(std::clamp(
+					0.272f * red + 0.534f * green + 0.131f * blue,
+					0.0f,
+					255.0f
+				));
+			}
+			finalFrameBuffer.pixels[i] = color.rgba.abgr;
+		}
 	}
 
 	if (appWin.isFlagSet(AW_SHOW_MESH)) {

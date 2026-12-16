@@ -35,6 +35,7 @@ private:
 	std::thread renderThread;
 	std::vector<glsl::vec4> accumulatedRadiance;
 	bool renderEnabled = false;
+	bool sepiaEnabled = false;
 	std::atomic<bool> renderRunning{false};
 	std::atomic<bool> renderStop{false};
 	std::atomic<bool> passReady{false};
@@ -69,6 +70,7 @@ public:
 	void toggleRender(int);
 	bool isRenderEnabled() const;
 	bool isRendering() const;
+	void toggleSepia();
 
 	bool blendFrame(FrameBuffer&, FrameBuffer&);
 
