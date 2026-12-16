@@ -373,6 +373,8 @@ void key_down_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	}
 
+	restartRender = restartRender && appWin.p_rt_renderer->isRenderEnabled();
+
 	if (restartRender)
 		appWin.p_rt_renderer->stopRender();
 

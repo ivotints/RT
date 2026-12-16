@@ -660,7 +660,8 @@ void RT_Renderer::renderTile(int x0, int y0, int w, int h)
 
 void RT_Renderer::renderScene(int numThreads)
 {
-	startRender(numThreads);
+	if (renderEnabled)
+		startRender(numThreads);
 }
 
 void RT_Renderer::renderProgressiveTile(int x0, int y0, int w, int h,
@@ -788,6 +789,9 @@ void RT_Renderer::runProgressiveRender(int numThreads)
 
 void RT_Renderer::startRender(int numThreads)
 {
+	if (!renderEnabled)
+		return;
+
 	stopRender();
 	renderStop.store(false);
 	passReady.store(false);
@@ -818,6 +822,15 @@ void RT_Renderer::startRender(int numThreads)
 	);
 }
 
+void RT_Renderer::toggleRender(int numThreads)
+{
+	renderEnabled = !renderEnabled;
+	if (renderEnabled)
+		startRender(numThreads);
+	else
+		stopRender();
+}
+
 void RT_Renderer::stopRender()
 {
 	renderStop.store(true);
@@ -825,6 +838,11 @@ void RT_Renderer::stopRender()
 	if (renderThread.joinable())
 		renderThread.join();
 	renderRunning.store(false);
+}
+
+bool RT_Renderer::isRenderEnabled() const
+{
+	return renderEnabled;
 }
 
 bool RT_Renderer::isRendering() const

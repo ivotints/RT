@@ -34,6 +34,7 @@ private:
 	Camera* camera = nullptr;
 	std::thread renderThread;
 	std::vector<glsl::vec4> accumulatedRadiance;
+	bool renderEnabled = false;
 	std::atomic<bool> renderRunning{false};
 	std::atomic<bool> renderStop{false};
 	std::atomic<bool> passReady{false};
@@ -65,6 +66,8 @@ public:
 	void renderScene(int);
 	void startRender(int);
 	void stopRender();
+	void toggleRender(int);
+	bool isRenderEnabled() const;
 	bool isRendering() const;
 
 	bool blendFrame(FrameBuffer&, FrameBuffer&);
