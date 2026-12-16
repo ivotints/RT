@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cmath>
 #include <vector>
 #include "ray.hpp"
 #include "material.hpp"
@@ -5,44 +7,157 @@
 #include "world.hpp"
 #include "shape.hpp"
 
-// Функция трассировки одного луча
+namespace {
 
-glsl::vec4 sampleCosineHemisphere(
-    const glsl::vec4& normal,
-    RNG& rng)
+// ---------------------------------------------------------------------------
+// Glare tuning
+// ---------------------------------------------------------------------------
+constexpr float SUN_ANGULAR_RADIUS = 0.0093f;  // rad
+constexpr float MIN_HALO_SIGMA     = 0.006f;   // rad, keeps far lights visible
+constexpr float HALO_SIGMA_SCALE   = 2.5f;     // halo width relative to light size
+constexpr float CORE_SIGMA_SCALE   = 0.2f;     // core width relative to halo
+constexpr float HALO_WEIGHT        = 4.0f;
+constexpr float CORE_WEIGHT        = 12.0f;
+// exp(-18) ~ 1.5e-8: beyond 6 sigma the glare is invisible, skip the exp() calls
+constexpr float GLARE_CUTOFF_SIGMAS_SQ = 36.0f;
+
+// Glare for lights seen directly by the camera ray.
+// hitAny   - the primary ray hit a shape or a plane (hit.t is valid only then)
+glsl::vec4 visibleLightGlare(
+	const Ray& ray,
+	bool hitAny,
+	const Hit& hit,
+	const World* world)
 {
-    float u1 = rng.nextFloat();
-    float u2 = rng.nextFloat();
+	glsl::vec4 glare(0.0f);
+	const glsl::vec3 rayDirection =
+		glsl::normalize(glsl::vec3(ray.direction));
 
-    float r = std::sqrt(u1);
-    float phi = 2.0f * M_PIf * u2;
+	for (const Light* light : world->lights)
+	{
+		if (!light)
+			continue;
 
-    float x = r * std::cos(phi);
-    float y = r * std::sin(phi);
-    float z = std::sqrt(std::max(0.0f, 1.0f - u1));
+		glsl::vec3 sourceDirection;
+		float angularRadius;
+		float sourceIntensity;
 
-    glsl::vec4 helper;
+		if (light->type == ObjectType::DIRECT)
+		{
+			const glsl::vec3 toLight =
+				glsl::vec3(light->basis.coord - ray.origin);
+			const float distance = glsl::length(toLight);
+			if (distance <= light->radius)
+				continue;
 
-    if (std::fabs(normal.z) < 0.999f)
-        helper = glsl::vec4(0.f, 0.f, 1.f, 0.f);
-    else
-        helper = glsl::vec4(0.f, 1.f, 0.f, 0.f);
+			// Cheap rejection of the cone before doing any other work.
+			sourceDirection = toLight / distance;
+			const float alignment = glsl::dot(rayDirection, sourceDirection);
+			if (alignment <= 0.0f)
+				continue; // light is behind the camera
 
-    glsl::vec3 tangent = glsl::normalize(
-        glsl::cross(helper, normal)
-    );
+			// Occlusion: something closer than the light's near surface.
+			if (hitAny && hit.t < distance - light->radius)
+			{
+				bool hitThisLight = false;
+				if (hit.plane && hit.plane->type == ObjectType::SPHERE_PLANE)
+				{
+					const glsl::vec3 d = glsl::vec3(
+						hit.plane->basis.coord - light->basis.coord);
+					hitThisLight = glsl::dot(d, d) <= 0.01f * 0.01f;
+				}
+				if (!hitThisLight)
+					continue;
+			}
 
-    glsl::vec3 bitangent =
-        glsl::cross(normal, tangent);
+			angularRadius = std::atan(light->radius / distance);
 
-    glsl::vec3 result =
-        tangent * x +
-        bitangent * y +
-        normal * z;
+			// Windowed inverse-square falloff, reaches 0 at influenceRadius.
+			const float ratio = distance / light->influenceRadius;
+			const float ratio2 = ratio * ratio;
+			const float window = std::max(1.0f - ratio2 * ratio2, 0.0f);
+			if (window <= 0.0f)
+				continue;
+			// NOTE: influenceRadius is used as a lower clamp on d^2 on purpose
+			// (keeps near lights from blowing out). Tune via this expression.
+			const float denom = std::max(distance * distance, light->influenceRadius);
+			sourceIntensity = light->ratio * window * window / denom;
+		}
+		else if (light->type == ObjectType::PARALLEL)
+		{
+			if (hitAny)
+				continue; // sun is only visible in the sky
 
-	result = glsl::normalize(result);
+			sourceDirection = -glsl::normalize(light->basis.forward);
+			angularRadius   = SUN_ANGULAR_RADIUS;
+			sourceIntensity = light->ratio;
+		}
+		else
+			continue;
 
-    return glsl::vec4(result, 0.0f);
+		// 2(1 - cos t) ~= t^2 for small t; avoids acos.
+		const float alignment = std::clamp(
+			glsl::dot(rayDirection, sourceDirection), -1.0f, 1.0f);
+		const float angleSquared = 2.0f * (1.0f - alignment);
+
+		const float haloSigma = std::max(angularRadius * HALO_SIGMA_SCALE, MIN_HALO_SIGMA);
+		const float haloVar2  = 2.0f * haloSigma * haloSigma;
+
+		if (angleSquared > GLARE_CUTOFF_SIGMAS_SQ * haloSigma * haloSigma)
+			continue;
+
+		const float coreSigma = haloSigma * CORE_SIGMA_SCALE;
+		const float halo = std::exp(-angleSquared / haloVar2);
+		const float core = std::exp(-angleSquared / (2.0f * coreSigma * coreSigma));
+
+		const glsl::vec4 lightColor =
+			Color::Color2Colorf(light->color) * sourceIntensity;
+		glare += lightColor * (halo * HALO_WEIGHT + core * CORE_WEIGHT);
+	}
+
+	return glare;
+}
+
+// Cosine-weighted hemisphere sample around n (pdf = cos/pi).
+template <class Seed>
+glsl::vec3 cosineSampleHemisphere(const glsl::vec3& n, Seed& seed)
+{
+	const float r1 = randomFloat(seed);
+	const float r2 = randomFloat(seed);
+
+	const float sr  = std::sqrt(r2);
+	const float phi = 2.0f * M_PIf * r1;
+	const float x = std::cos(phi) * sr;
+	const float y = std::sin(phi) * sr;
+	const float z = std::sqrt(std::max(0.0f, 1.0f - r2));
+
+	const glsl::vec3 up = (std::abs(n.x) > 0.1f)
+		? glsl::vec3(0.0f, 1.0f, 0.0f)
+		: glsl::vec3(1.0f, 0.0f, 0.0f);
+	const glsl::vec3 tangent   = glsl::normalize(glsl::cross(up, n));
+	const glsl::vec3 bitangent = glsl::cross(n, tangent);
+
+	return glsl::normalize(tangent * x + bitangent * y + n * z);
+}
+
+// Offset the origin along the surface normal, towards the side the new ray
+// goes to. Much safer than pushing along the ray direction, which at grazing
+// angles barely leaves the surface and at 0.2 units leaks through thin walls.
+glsl::vec4 offsetRayOrigin(
+	const glsl::vec4& position,
+	const glsl::vec3& normal,
+	const glsl::vec3& newDirection,
+	float eps)
+{
+	const float side = (glsl::dot(normal, newDirection) >= 0.0f) ? 1.0f : -1.0f;
+	return glsl::vec4(glsl::vec3(position) + normal * (side * eps), 1.0f);
+}
+
+inline bool isBad(const glsl::vec4& v)
+{
+	return !std::isfinite(v.x) || !std::isfinite(v.y) || !std::isfinite(v.z);
+}
+
 }
 
 glsl::vec4 traceRay(
@@ -50,7 +165,11 @@ glsl::vec4 traceRay(
 	World* p_world,
 	PathState path)
 {
-	constexpr float RAY_EPSILON = 1e-1f;
+	// Distance the new ray origin is pushed off the surface along the normal.
+	// Tune to your scene scale.
+	constexpr float RAY_EPSILON = 5e-2f;
+	const glsl::vec4 MAGENTA(1.0f, 0.0f, 1.0f, 1.0f);
+
 	Ray currentRay = ray;
 	glsl::vec4 radiance(0.f);
 
@@ -58,340 +177,186 @@ glsl::vec4 traceRay(
 	{
 		Hit hit;
 
-		bool hit_shape = p_world->bvh.intersectTLAS(currentRay, hit);
-		bool hit_plane = intersectPlanes(currentRay, hit, p_world->planes);
+		const bool hit_shape = p_world->bvh.intersectTLAS(currentRay, hit);
+		const bool hit_plane = intersectPlanes(currentRay, hit, p_world->planes);
+		const bool hit_any   = hit_shape || hit_plane;
 
-		Material* material = nullptr;
+		if (bounce == 0)
+			radiance += visibleLightGlare(currentRay, hit_any, hit, p_world);
 
-		if ( !hit_shape && !hit_plane )
-        {
-            // ЛУЧ УЛЕТЕЛ В НЕБО
-            // Создаем простой градиент или сплошной цвет неба
-            glsl::vec3 unit_direction = glsl::normalize(glsl::vec3(currentRay.direction));
-            
-            // t будет от 0.0 до 1.0 в зависимости от высоты (Y)
-            float t = 0.5f * (unit_direction.y + 1.0f); 
-            
-            // Смешиваем белый цвет (горизонт) и светло-синий (зенит)
-            glsl::vec4 skyColor = glsl::vec4(1.0f) * (1.0f - t);
+		if (!hit_any)
+		{
+			// Ray escaped: simple sky gradient (white horizon -> light blue zenith)
+			const glsl::vec3 unit_direction =
+				glsl::normalize(glsl::vec3(currentRay.direction));
+			const float t = 0.5f * (unit_direction.y + 1.0f);
+
+			glsl::vec4 skyColor = glsl::vec4(1.0f) * (1.0f - t);
 			skyColor += glsl::vec4(0.25f, 0.37f, 0.5f, 1.0f) * t;
-            
-            // Умножаем на throughput, чтобы металл окрасил небо в цвет золота!
-            radiance += path.throughput * skyColor;
-            
-            break; 
-        } else {
-			if (hit.shape)
-				material = p_world->materials[hit.shape->materialIndices[hit.triIdx]];
-			else if (hit.plane)
-				material = p_world->materials[hit.plane->materialIdx];
+
+			radiance += path.throughput * skyColor;
+			break;
 		}
 
-		// if (hit.shape && hit.shape->ho == HIT_LIGHT)
-		// {
-		// 	glsl::vec3 outgoingDirection =
-		// 		-glsl::vec3(currentRay.direction);
+		Material* material = nullptr;
+		if (hit.shape)
+			material = p_world->materials[hit.shape->materialIndices[hit.triIdx]];
+		else if (hit.plane)
+			material = p_world->materials[hit.plane->materialIdx];
 
-		// 	float cosTheta = glsl::dot(
-		// 		glsl::vec3(hit.normal),
-		// 		outgoingDirection
-		// 	);
+		if (!material)
+			return MAGENTA; // missing material: make it obvious
 
-		// 	// Попали в тыльную сторону излучателя
-		// 	if (cosTheta <= 0.0f)
-		// 		break;
+		glsl::vec4 albedo = material->albedo;
+		if (material->albedoMap)
+			albedo = material->albedoMap->sampleF(hit.uv);
 
-		// 	if (bounce == 0)
-		// 	{
-		// 		// Источник виден камерой только с лицевой стороны
-		// 		radiance +=
-		// 			material->visibleEmission *
-		// 			material->emissionIntensity;
-		// 	}
-		// 	else
-		// 	{
-		// 		float emissionFalloff = std::pow(
-		// 			cosTheta,
-		// 			material->emissionExponent
-		// 		);
+		const glsl::vec3 incident =
+			glsl::normalize(glsl::vec3(currentRay.direction));
+		const glsl::vec3 geomNormal =
+			glsl::normalize(glsl::vec3(hit.normal));
+		// Normal facing against the incoming ray (for opaque materials).
+		const glsl::vec3 faceNormal =
+			(glsl::dot(geomNormal, incident) > 0.0f) ? -geomNormal : geomNormal;
 
-		// 		radiance +=
-		// 			path.throughput *
-		// 			material->lightingEmission *
-		// 			material->emissionIntensity *
-		// 			emissionFalloff;
-		// 	}
-
-		// 	break;
-		// }
-
-		glsl::vec4 albedo;
-
-		// if (hit.plane) {
-		// 	albedo *= planeHorizonFade(-currentRay.direction, hit.normal);
-		// }
-
+		// Direct lighting is not used by emissive / mirror materials: skip it.
 		DirectLightResult directLight;
-		// if (material->materialType != EMISSIVE)
-		// {
-			albedo = material->albedo;
-			if (material->albedoMap)
-				albedo = material->albedoMap->sampleF(hit.uv);
-			glsl::vec3 viewDir = glsl::normalize(-glsl::vec3(currentRay.direction));
+		const bool needsDirect =
+			material->materialType != EMISSIVE &&
+			material->materialType != MIRROR;
+		if (needsDirect)
+		{
+			const glsl::vec3 viewDir = -incident;
 			directLight = calculateDirectLighting(hit, viewDir, p_world, material);
-		// } else {
-		// 	albedo = material->lightingEmission;
-		// 	// albedo = material->albedo;
-		// }
-		
+		}
+
+		bool terminate = false;
+		glsl::vec3 newDirection;
+		glsl::vec3 originNormal = faceNormal;
+
 		switch (material->materialType)
 		{
 		case EMISSIVE:
 		{
 			radiance += path.throughput * albedo * material->emissionIntensity;
-    		bounce = p_world->max_depth;
-    		break;
+			terminate = true;
+			break;
 		}
 		case DIFFUSE:
-        {
-            radiance += path.throughput * albedo *
-                        p_world->ambientColor * p_world->ambientStrength;
-            radiance += path.throughput * albedo * directLight.diffuse;
+		{
+			radiance += path.throughput * albedo *
+				p_world->ambientColor * p_world->ambientStrength;
+			radiance += path.throughput * albedo * directLight.diffuse;
 
-            // 1. Получаем два случайных числа в диапазоне [0, 1).
-            // Замените randomFloat() на вашу функцию генерации случайных чисел 
-            // (желательно использовать seed из структуры path)
-            float r1 = randomFloat(path.seed); 
-            float r2 = randomFloat(path.seed); 
+			newDirection = cosineSampleHemisphere(faceNormal, path.seed);
 
-            // 2. Генерируем локальное направление (сэмплинг по косинусу)
-            float z = std::sqrt(1.0f - r2);
-            float phi = 2.0f * M_PIf * r1;
-            float x = std::cos(phi) * std::sqrt(r2);
-            float y = std::sin(phi) * std::sqrt(r2);
-
-            // 3. Строим ортонормированный базис (TBN) вокруг нормали
-            glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));
-
-            // Выбираем вектор "вверх", который не коллинеарен нормали
-            glsl::vec3 up = (std::abs(normal.x) > 0.1f) 
-                ? glsl::vec3(0.0f, 1.0f, 0.0f) 
-                : glsl::vec3(1.0f, 0.0f, 0.0f);
-
-            glsl::vec3 tangent = glsl::normalize(glsl::cross(up, normal));
-            glsl::vec3 bitangent = glsl::cross(normal, tangent);
-
-            // 4. Переводим локальный вектор направления в мировые координаты
-            glsl::vec3 newDirection = glsl::normalize(
-                tangent * x + bitangent * y + normal * z
-            );
-
-            // 5. Задаем начало и направление для следующего отскока луча
-            // Сдвигаем точку старта прямо по направлению нового полета
-            currentRay.origin = glsl::vec4(glsl::vec3(hit.position) + newDirection * (RAY_EPSILON * 2.0f), 1.0f); 
-            currentRay.direction = glsl::vec4(newDirection, 0.0f);
-
-            // 6. Обновляем пропускную способность (throughput) пути
-            // Уравнение: BRDF = albedo / PI, PDF = cos(theta) / PI.
-            // При вычислении: (L_i * BRDF * cos(theta)) / PDF -> PI и cos(theta) сокращаются.
-            // Остается только умножить текущий throughput на albedo.
-            path.throughput *= albedo;
-            break;
-        }
+			// BRDF = albedo/pi, pdf = cos/pi  ->  throughput *= albedo
+			path.throughput *= albedo;
+			break;
+		}
 		case MIRROR:
-        {
-            glsl::vec3 incident = glsl::normalize(glsl::vec3(currentRay.direction));
-            glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));
-
-            // Идеальное отражение
-            glsl::vec3 reflected = reflect(incident, normal);
-
-            // ИДЕАЛЬНЫЙ ОТСТУП
-            currentRay.origin = glsl::vec4(glsl::vec3(hit.position) + reflected * (RAY_EPSILON * 2.0f), 1.0f);
-            currentRay.direction = glsl::vec4(reflected, 0.0f);
-
-            path.throughput *= albedo; 
-            break;
-        }
-        case METAL:
-        {
+		{
+			newDirection = glsl::normalize(reflect(incident, faceNormal));
+			path.throughput *= albedo;
+			break;
+		}
+		case METAL:
+		{
 			radiance += path.throughput * albedo * directLight.specular;
 
-            glsl::vec3 incident = glsl::normalize(glsl::vec3(currentRay.direction));
-            glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));
+			const glsl::vec3 reflected = reflect(incident, faceNormal);
 
-            glsl::vec3 reflected = reflect(incident, normal);
+			float roughness = material->roughness;
+			if (material->roughnessMap)
+				roughness = material->roughnessMap->sampleF(hit.uv).x;
 
-            float currentRoughness = material->roughness;
-            if (material->roughnessMap) {
-                currentRoughness = material->roughnessMap->sampleF(hit.uv).x; 
-            }
+			const glsl::vec3 scatter = randomInUnitSphere(path.seed) * roughness;
+			newDirection = glsl::normalize(reflected + scatter);
 
-            glsl::vec3 scatter = randomInUnitSphere(path.seed) * currentRoughness;
-            glsl::vec3 newDirection = glsl::normalize(reflected + scatter);
+			// Scattered direction went under the surface: mirror it back up
+			// instead of losing the energy.
+			if (glsl::dot(newDirection, faceNormal) <= 0.0f)
+				newDirection = reflect(newDirection, faceNormal);
 
-            // Хак сохранения энергии, который мы обсуждали (чтобы края не темнели)
-            if (glsl::dot(newDirection, normal) <= 0.0f) {
-                newDirection = reflect(newDirection, normal);
-            }
-
-            // ИДЕАЛЬНЫЙ ОТСТУП ПО ВЕКТОРУ
-            // Теперь мы точно знаем, что луч смотрит наружу, и безопасно сдвигаем его
-            currentRay.origin = glsl::vec4(glsl::vec3(hit.position) + newDirection * (RAY_EPSILON * 2.0f), 1.0f);
-            currentRay.direction = glsl::vec4(newDirection, 0.0f);
-
-            path.throughput *= albedo;
-            break;
-        }
+			path.throughput *= albedo;
+			break;
+		}
 		case GLASS:
-        {
-            radiance += path.throughput * directLight.specular;
+		{
+			radiance += path.throughput * directLight.specular;
 
-            glsl::vec3 incident = glsl::normalize(glsl::vec3(currentRay.direction));
-            glsl::vec3 normal = glsl::normalize(glsl::vec3(hit.normal));
+			float currentIOR = material->indexOfRefraction;
+			if (material->indexOfRefractionMap)
+				currentIOR = material->indexOfRefractionMap->sampleF(hit.uv).x;
 
-            // Получаем IOR
-            float currentIOR = material->indexOfRefraction;
-            if (material->indexOfRefractionMap) {
-                currentIOR = material->indexOfRefractionMap->sampleF(hit.uv).x;
-            }
+			glsl::vec3 outward_normal;
+			float refraction_ratio;
+			float cos_theta = glsl::dot(-incident, geomNormal);
 
-            glsl::vec3 outward_normal;
-            float refraction_ratio;
-            float cos_theta = glsl::dot(-incident, normal);
+			if (cos_theta > 0.0f)
+			{
+				// entering
+				refraction_ratio = 1.0f / currentIOR;
+				outward_normal = geomNormal;
+			}
+			else
+			{
+				// leaving
+				refraction_ratio = currentIOR;
+				outward_normal = -geomNormal;
+				cos_theta = -cos_theta;
+			}
 
-            if (cos_theta > 0.0f) {
-                refraction_ratio = 1.0f / currentIOR;
-                outward_normal = normal;
-            } else {
-                refraction_ratio = currentIOR;
-                outward_normal = -normal;
-                cos_theta = -cos_theta;
-            }
+			const float safe_cos = std::min(cos_theta, 1.0f);
+			const float sin_theta = std::sqrt(std::max(0.0f, 1.0f - safe_cos * safe_cos));
+			const bool cannot_refract = (refraction_ratio * sin_theta > 1.0f);
 
-            // Защита косинуса от погрешностей float
-            float safe_cos = std::min(cos_theta, 1.0f);
-            
-            // Математически безопасная проверка TIR
-            float sin_theta = std::sqrt(std::max(0.0f, 1.0f - safe_cos * safe_cos));
-            bool cannot_refract = (refraction_ratio * sin_theta > 1.0f);
-            
-            glsl::vec3 newDirection;
+			if (cannot_refract ||
+				schlick_fresnel(safe_cos, currentIOR) > randomFloat(path.seed))
+				newDirection = reflect(incident, outward_normal);
+			else
+				newDirection = refract(incident, outward_normal, refraction_ratio);
 
-            if (cannot_refract || schlick_fresnel(safe_cos, currentIOR) > randomFloat(path.seed)) {
-                newDirection = reflect(incident, outward_normal);
-            } else {
-                newDirection = refract(incident, outward_normal, refraction_ratio);
-            }
+			newDirection = glsl::normalize(newDirection);
+			originNormal = geomNormal; // side is chosen by the new direction
 
-            // ТОТ САМЫЙ ОТСТУП, КОТОРЫЙ СПАСАЕТ СИЛУЭТЫ
-            currentRay.origin = glsl::vec4(glsl::vec3(hit.position) + newDirection * (RAY_EPSILON * 2.0f), 1.0f);
-            currentRay.direction = glsl::vec4(newDirection, 0.0f);
-
-            path.throughput *= albedo;
-            break;
-        }
+			path.throughput *= albedo;
+			break;
+		}
 		default:
-			path.throughput = glsl::vec4(0.0f);
-            return glsl::vec4(1.0f, 0.0f, 1.0f, 1.0f); // R=1, G=0, B=1
-			// return radiance;
+			return MAGENTA; // unknown material type
 		}
 
-		// --- РУССКАЯ РУЛЕТКА ---
-		// Начинаем применять только после n-го отскока. 
-		// Первые отскоки слишком важны для качества картинки, их убивать нельзя.
-		if (bounce >= p_world->rr) 
+		if (terminate)
+			break;
+
+		currentRay.origin = offsetRayOrigin(
+			hit.position, originNormal, newDirection, RAY_EPSILON);
+		currentRay.direction = glsl::vec4(newDirection, 0.0f);
+
+		// --- Russian roulette (unbiased) ---
+		// Only after p_world->rr bounces: early bounces matter too much.
+		if (bounce >= p_world->rr)
 		{
-			// 1. Считаем вероятность выживания луча (от 0.0 до 1.0)
-			// Берем самый яркий канал цвета. Чем ярче луч, тем выше шанс выжить.
-			float survivalProbability = std::max({path.throughput.x, path.throughput.y, path.throughput.z});
-			
-			// Ограничиваем максимальную вероятность 95%, чтобы избежать бесконечных циклов
-			// в идеально белых или зеркальных комнатах
-			survivalProbability = std::min(survivalProbability, 0.95f);
+			const float maxComp = std::max({
+				path.throughput.x, path.throughput.y, path.throughput.z});
+			const float survivalProbability = std::min(maxComp, 0.95f);
 
-			// Защита от нулевой вероятности
-			if (survivalProbability < 0.01f) {
-				break; // Луч слишком темный, убиваем без сожалений
-			}
+			if (survivalProbability < 0.01f)
+				break; // too dark to matter
 
-			// 2. Вращаем барабан!
-			if (randomFloat(path.seed) > survivalProbability) 
-			{
-				break; // БАМ! Луч убит, выходим из цикла, процессор свободен.
-			}
+			if (randomFloat(path.seed) > survivalProbability)
+				break;
 
-			// 3. МАТЕМАТИЧЕСКАЯ МАГИЯ (Unbiased)
-			// Если луч выжил, мы обязаны искусственно сделать его ярче!
-			// Это компенсирует потерю энергии от тех лучей, которые мы только что убили,
-			// чтобы общая яркость сцены осталась физически правильной.
+			// Compensate for the paths we killed.
 			path.throughput /= survivalProbability;
 		}
-
 	}
 
-	// --- ДЕТЕКТОР ОШИБОК (NaN / Infinity) ---
-    // Если где-то в цикле произошло деление на 0 или корень из отрицательного числа
-    if (std::isnan(radiance.x) || std::isnan(radiance.y) || std::isnan(radiance.z) ||
-        std::isinf(radiance.x) || std::isinf(radiance.y) || std::isinf(radiance.z)) 
-    {
-        // Возвращаем ЯРКО-РОЗОВЫЙ цвет (Маджента), чтобы сразу увидеть ошибку
-        return glsl::vec4(1.0f, 0.0f, 1.0f, 1.0f); 
-    }
+	// --- NaN / Inf detector: bright magenta makes bad samples obvious ---
+	if (isBad(radiance))
+		return MAGENTA;
 
 	radiance.w = 1;
 	return radiance;
 }
-
-		// // Эмиссия (с текстурой)
-		// glsl::vec4 emission = material->emissive;
-		// // if (material->emissiveMap)
-		// // 	emission *= material->emissiveMap->sample(hit.uv);
-		// radiance += path.throughput * emission;
-
-		// // Цвет поверхности (с текстурой)
-		// glsl::vec4 albedo = material->albedo;
-		// // if (material->albedoMap)
-		// // 	albedo *= material->albedoMap->sample(hit.uv);
-
-		// glsl::vec4 newDir;
-
-		// // Тип материала
-		// if (material->metalness > 0.99f) // MIRROR
-		// {
-		// 	newDir = reflect(currentRay.direction, hit.normal);
-		// 	path.throughput *= albedo;
-		// }
-		// else if (material->opacity < 1.0f) // DIELECTRIC
-		// {
-		// 	bool tir = false;
-		// 	glsl::vec4 refrDir = refract(currentRay.direction, hit.normal, material->ior, tir);
-
-		// 	float R0 = powf((1.0f - material->ior)/(1.0f + material->ior), 2.0f);
-		// 	float cosi = glsl::clamp(glsl::dot(currentRay.direction, hit.normal), -1.f, 1.f);
-		// 	float R = R0 + (1-R0)*powf(1-cosi,5.f);
-
-		// 	if (tir || random01() < R)
-		// 		newDir = reflect(currentRay.direction, hit.normal);
-		// 	else
-		// 		newDir = refrDir;
-
-		// 	path.throughput *= albedo;
-		// }
-		// else // DIFFUSE
-		// {
-		// 	newDir = cosineSampleHemisphere(hit.normal);
-		// 	path.throughput *= albedo;
-		// }
-
-		// // Обновляем луч для следующего bounce
-		// currentRay = Ray(hit.position, newDir);
-		// path.depth++;
-
-		// // Russian roulette
-		// if (path.depth > 3)
-		// {
-		// 	float q = glsl::maxComponent(path.throughput);
-		// 	if (random01() > q) break;
-		// 	path.throughput /= q;
-		// }
