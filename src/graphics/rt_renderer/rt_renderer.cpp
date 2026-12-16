@@ -673,11 +673,12 @@ void RT_Renderer::renderProgressiveTile(int x0, int y0, int w, int h,
 			if (renderStop.load())
 				return;
 
-			PathState pathState;
 			glsl::vec4 pixelSum(0.f);
+			glsl::vec4 rightPixelSum(0.f);
 
 			for (int s = 0; s < newSamples; ++s)
 			{
+				PathState pathState;
 				pathState.seed = initPixelSeed(
 					x,
 					y + (totalSamples - newSamples + s) * 1337,
@@ -693,14 +694,47 @@ void RT_Renderer::renderProgressiveTile(int x0, int y0, int w, int h,
 					rtFrameBuffer.height
 				);
 
-				pathState.throughput = glsl::vec4(1.0f);
-				glsl::vec4 rayColor = traceRay(ray, appWin.p_world, pathState);
+				if (stereoscopyEnabled)
+				{
+					const glsl::vec4 eyeOffset(
+						camera->basis.right * 4.0f,
+						0.0f
+					);
+					Ray leftRay = ray;
+					Ray rightRay = ray;
+					leftRay.origin = leftRay.origin - eyeOffset;
+					rightRay.origin = rightRay.origin + eyeOffset;
 
-				rayColor.x = std::min(rayColor.x, 4.0f);
-				rayColor.y = std::min(rayColor.y, 4.0f);
-				rayColor.z = std::min(rayColor.z, 4.0f);
+					PathState leftState;
+					PathState rightState;
+					leftState.seed = pathState.seed;
+					rightState.seed = pathState.seed;
+					leftState.throughput = glsl::vec4(1.0f);
+					rightState.throughput = glsl::vec4(1.0f);
 
-				pixelSum += rayColor;
+					glsl::vec4 leftColor =
+						traceRay(leftRay, appWin.p_world, leftState);
+					glsl::vec4 rightColor =
+						traceRay(rightRay, appWin.p_world, rightState);
+					leftColor.x = std::min(leftColor.x, 4.0f);
+					leftColor.y = std::min(leftColor.y, 4.0f);
+					leftColor.z = std::min(leftColor.z, 4.0f);
+					rightColor.x = std::min(rightColor.x, 4.0f);
+					rightColor.y = std::min(rightColor.y, 4.0f);
+					rightColor.z = std::min(rightColor.z, 4.0f);
+					pixelSum += leftColor;
+					rightPixelSum += rightColor;
+				}
+				else
+				{
+					pathState.throughput = glsl::vec4(1.0f);
+					glsl::vec4 rayColor =
+						traceRay(ray, appWin.p_world, pathState);
+					rayColor.x = std::min(rayColor.x, 4.0f);
+					rayColor.y = std::min(rayColor.y, 4.0f);
+					rayColor.z = std::min(rayColor.z, 4.0f);
+					pixelSum += rayColor;
+				}
 			}
 
 			const int index = y * rtFrameBuffer.width + x;
@@ -710,6 +744,20 @@ void RT_Renderer::renderProgressiveTile(int x0, int y0, int w, int h,
 			Colorf average =
 				accumulatedRadiance[index] * (1.0f / totalSamples);
 			Color pixelColor = Color::Colorf2Color(average);
+			if (stereoscopyEnabled)
+			{
+				accumulatedRightRadiance[index] =
+					accumulatedRightRadiance[index] + rightPixelSum;
+				Colorf rightAverage =
+					accumulatedRightRadiance[index] * (1.0f / totalSamples);
+				Color rightPixelColor = Color::Colorf2Color(rightAverage);
+				pixelColor = Color(
+					pixelColor.rgba.r,
+					rightPixelColor.rgba.g,
+					rightPixelColor.rgba.b,
+					255
+				);
+			}
 			{
 				std::lock_guard<std::mutex> lock(frameMutex);
 				rtFrameBuffer.setPixel(x, y, pixelColor);
@@ -806,6 +854,15 @@ void RT_Renderer::startRender(int numThreads)
 		rtFrameBuffer.width * rtFrameBuffer.height,
 		glsl::vec4(0.f)
 	);
+	if (stereoscopyEnabled)
+	{
+		accumulatedRightRadiance.assign(
+			rtFrameBuffer.width * rtFrameBuffer.height,
+			glsl::vec4(0.f)
+		);
+	}
+	else
+		accumulatedRightRadiance.clear();
 
 	if (camera)
 		delete camera;
@@ -872,6 +929,18 @@ void RT_Renderer::toggleSupersampling(int numThreads)
 void RT_Renderer::toggleCelShading()
 {
 	celShadingEnabled = !celShadingEnabled;
+}
+
+void RT_Renderer::toggleStereoscopy(int numThreads)
+{
+	const bool restartRender = renderEnabled;
+	if (restartRender)
+		stopRender();
+
+	stereoscopyEnabled = !stereoscopyEnabled;
+
+	if (restartRender)
+		startRender(numThreads);
 }
 
 // void RT_Renderer::renderScene(int numThreads)

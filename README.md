@@ -77,6 +77,10 @@ Keyboard and mouse controls are handled in the application at runtime.
 - `2` - toggle BLAS visualization for the active object.
 - `F2` - toggle the ray-traced view.
 - `F3` - toggle mesh visualization.
+- `F4` - toggle the sepia filter.
+- `F5` - toggle 2x supersampling (four times as many render pixels).
+- `F6` - toggle cel shading with outlines.
+- `F7` - toggle red-cyan stereoscopic rendering.
 - `Ctrl + M` - toggle the main menu.
 - `Ctrl + B` - toggle the background.
 - `Ctrl + I` - toggle object information.

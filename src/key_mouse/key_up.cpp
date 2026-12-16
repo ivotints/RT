@@ -49,6 +49,11 @@ void key_f6(AppWindow& appWin, SDL_Event& e) {
 		appWin.p_rt_renderer->toggleCelShading();
 }
 
+void key_f7(AppWindow& appWin, SDL_Event& e) {
+	if (!(e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)))
+		appWin.p_rt_renderer->toggleStereoscopy(appWin.p_world->threads_N);
+}
+
 void key_1(AppWindow& appWin, SDL_Event& e) {
 	if (e.key.mod & SDL_KMOD_CTRL && e.key.mod & SDL_KMOD_SHIFT)
 		;
@@ -127,6 +132,9 @@ void key_up_handler(AppWindow& appWin, SDL_Event& e) {
 		break;
 	case SDL_SCANCODE_F6:
 			key_f6(appWin, e);
+		break;
+	case SDL_SCANCODE_F7:
+			key_f7(appWin, e);
 		break;
 	case SDL_SCANCODE_1:
 			key_1(appWin, e);

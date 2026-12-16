@@ -33,10 +33,12 @@ private:
 	Camera* camera = nullptr;
 	std::thread renderThread;
 	std::vector<glsl::vec4> accumulatedRadiance;
+	std::vector<glsl::vec4> accumulatedRightRadiance;
 	bool renderEnabled = false;
 	bool sepiaEnabled = false;
 	bool supersamplingEnabled = false;
 	bool celShadingEnabled = false;
+	bool stereoscopyEnabled = false;
 	std::atomic<bool> renderRunning{false};
 	std::atomic<bool> renderStop{false};
 	std::atomic<bool> passReady{false};
@@ -74,6 +76,7 @@ public:
 	void toggleSepia();
 	void toggleSupersampling(int);
 	void toggleCelShading();
+	void toggleStereoscopy(int);
 
 	bool blendFrame(FrameBuffer&, FrameBuffer&);
 
