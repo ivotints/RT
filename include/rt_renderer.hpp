@@ -25,7 +25,6 @@ private:
 	SDL_Renderer* renderer;
 	SDL_Texture* finalFrameTexture = nullptr;
 	SDL_Texture* meshFrameTexture = nullptr;
-	SDL_Texture* rtFrameTexture = nullptr;
 	void* pixels = nullptr;
 	int	pitch = 0;
 	FrameBuffer finalFrameBuffer;
@@ -36,6 +35,7 @@ private:
 	std::vector<glsl::vec4> accumulatedRadiance;
 	bool renderEnabled = false;
 	bool sepiaEnabled = false;
+	bool supersamplingEnabled = false;
 	std::atomic<bool> renderRunning{false};
 	std::atomic<bool> renderStop{false};
 	std::atomic<bool> passReady{false};
@@ -71,6 +71,7 @@ public:
 	bool isRenderEnabled() const;
 	bool isRendering() const;
 	void toggleSepia();
+	void toggleSupersampling(int);
 
 	bool blendFrame(FrameBuffer&, FrameBuffer&);
 

@@ -23,8 +23,6 @@ RT_Renderer::~RT_Renderer()
 	stopRender();
 	if (meshFrameTexture)
 		SDL_DestroyTexture(meshFrameTexture);
-	if (rtFrameTexture)
-		SDL_DestroyTexture(rtFrameTexture);
 	if (finalFrameTexture)
 		SDL_DestroyTexture(finalFrameTexture);
 	if (camera)
@@ -44,13 +42,12 @@ FrameBuffer* RT_Renderer::getFinalFrameBuffer() {
 }
 
 SDL_Texture* RT_Renderer::getFrameTexture() {
-	// return rtFrameTexture;
 	return finalFrameTexture;
 }
 
 bool RT_Renderer::isValid() {
 
-	return meshFrameTexture && rtFrameTexture && finalFrameTexture;
+	return meshFrameTexture && finalFrameTexture;
 }
 
 inline void resize_(SDL_Renderer* renderer, SDL_Texture** texture, FrameBuffer* buffer = nullptr) {
@@ -72,8 +69,10 @@ inline void resize_(SDL_Renderer* renderer, SDL_Texture** texture, FrameBuffer* 
 
 bool RT_Renderer::resize() {
 	resize_(renderer, &meshFrameTexture, &meshFrameBuffer);
-	resize_(renderer, &rtFrameTexture, &rtFrameBuffer);
 	resize_(renderer, &finalFrameTexture, &finalFrameBuffer);
+	const int scale = supersamplingEnabled ? 2 : 1;
+	rtFrameBuffer.create(AppWindow::width * scale, AppWindow::height * scale);
+	beginFrame(rtFrameBuffer);
 	return true;
 }
 
@@ -682,7 +681,7 @@ void RT_Renderer::renderProgressiveTile(int x0, int y0, int w, int h,
 				pathState.seed = initPixelSeed(
 					x,
 					y + (totalSamples - newSamples + s) * 1337,
-					appWin.width
+					rtFrameBuffer.width
 				);
 
 				float jitterX = randomFloat(pathState.seed) - 0.5f;
@@ -690,8 +689,8 @@ void RT_Renderer::renderProgressiveTile(int x0, int y0, int w, int h,
 				Ray ray = camera->generateRay(
 					x + jitterX,
 					y + jitterY,
-					appWin.width,
-					appWin.height
+					rtFrameBuffer.width,
+					rtFrameBuffer.height
 				);
 
 				pathState.throughput = glsl::vec4(1.0f);
@@ -855,6 +854,21 @@ void RT_Renderer::toggleSepia()
 	sepiaEnabled = !sepiaEnabled;
 }
 
+void RT_Renderer::toggleSupersampling(int numThreads)
+{
+	const bool restartRender = renderEnabled;
+	if (restartRender)
+		stopRender();
+
+	supersamplingEnabled = !supersamplingEnabled;
+	const int scale = supersamplingEnabled ? 2 : 1;
+	rtFrameBuffer.create(AppWindow::width * scale, AppWindow::height * scale);
+	beginFrame(rtFrameBuffer);
+
+	if (restartRender)
+		startRender(numThreads);
+}
+
 // void RT_Renderer::renderScene(int numThreads)
 // {
 // 	beginFrame(rtFrameBuffer);
@@ -928,34 +942,62 @@ bool RT_Renderer::renderFinal() {
 		std::lock_guard<std::mutex> lock(frameMutex);
 		if (passReady.load())
 		{
-			endFrame(rtFrameTexture, rtFrameBuffer);
 			passReady.store(false);
 		}
-		for (int i = 0; i < rtFrameBuffer.width * rtFrameBuffer.height; ++i)
+		const int scale = supersamplingEnabled ? 2 : 1;
+		for (int y = 0; y < finalFrameBuffer.height; ++y)
 		{
-			Color color(rtFrameBuffer.pixels[i]);
-			if (sepiaEnabled)
+			for (int x = 0; x < finalFrameBuffer.width; ++x)
 			{
-				const float red = color.rgba.r;
-				const float green = color.rgba.g;
-				const float blue = color.rgba.b;
-				color.rgba.r = static_cast<Uint8>(std::clamp(
-					0.393f * red + 0.769f * green + 0.189f * blue,
-					0.0f,
-					255.0f
-				));
-				color.rgba.g = static_cast<Uint8>(std::clamp(
-					0.349f * red + 0.686f * green + 0.168f * blue,
-					0.0f,
-					255.0f
-				));
-				color.rgba.b = static_cast<Uint8>(std::clamp(
-					0.272f * red + 0.534f * green + 0.131f * blue,
-					0.0f,
-					255.0f
-				));
+				unsigned red = 0;
+				unsigned green = 0;
+				unsigned blue = 0;
+				for (int sampleY = 0; sampleY < scale; ++sampleY)
+				{
+					for (int sampleX = 0; sampleX < scale; ++sampleX)
+					{
+						const int sourceX = x * scale + sampleX;
+						const int sourceY = y * scale + sampleY;
+						Color sample(rtFrameBuffer.pixels[
+							sourceY * rtFrameBuffer.width + sourceX
+						]);
+						red += sample.rgba.r;
+						green += sample.rgba.g;
+						blue += sample.rgba.b;
+					}
+				}
+
+				const unsigned sampleCount = scale * scale;
+				Color color(
+					static_cast<Uint8>(red / sampleCount),
+					static_cast<Uint8>(green / sampleCount),
+					static_cast<Uint8>(blue / sampleCount),
+					255
+				);
+				if (sepiaEnabled)
+				{
+					const float sourceRed = color.rgba.r;
+					const float sourceGreen = color.rgba.g;
+					const float sourceBlue = color.rgba.b;
+					color.rgba.r = static_cast<Uint8>(std::clamp(
+						0.393f * sourceRed + 0.769f * sourceGreen + 0.189f * sourceBlue,
+						0.0f,
+						255.0f
+					));
+					color.rgba.g = static_cast<Uint8>(std::clamp(
+						0.349f * sourceRed + 0.686f * sourceGreen + 0.168f * sourceBlue,
+						0.0f,
+						255.0f
+					));
+					color.rgba.b = static_cast<Uint8>(std::clamp(
+						0.272f * sourceRed + 0.534f * sourceGreen + 0.131f * sourceBlue,
+						0.0f,
+						255.0f
+					));
+				}
+				finalFrameBuffer.pixels[y * finalFrameBuffer.width + x] =
+					color.rgba.abgr;
 			}
-			finalFrameBuffer.pixels[i] = color.rgba.abgr;
 		}
 	}
 
@@ -973,7 +1015,11 @@ bool RT_Renderer::renderFinal() {
 		Color black(0, 0, 0, 255);
 		const int lineHeight = 1;
 		const int currentY =
-			std::clamp(updateLineY.load(), 0, finalFrameBuffer.height - 1);
+			std::clamp(
+				updateLineY.load() / (supersamplingEnabled ? 2 : 1),
+				0,
+				finalFrameBuffer.height - 1
+			);
 		const int firstY =
 			std::clamp(currentY - lineHeight / 2, 0, finalFrameBuffer.height - lineHeight);
 		for (int y = firstY; y < firstY + lineHeight; ++y)
