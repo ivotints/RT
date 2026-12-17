@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cctype>
+#include <cmath>
 #include <sstream>
 #include <unordered_map>
 
@@ -446,11 +447,31 @@ bool createDirectLight(const Args& line, World& world)
 	world.lights.push_back(light);
 	Logger::log(DEBUG, "Create direct light - OK");
 
+	Material* lightMaterial = new Material();
+	lightMaterial->materialType = EMISSIVE;
+	lightMaterial->albedo = Color::Color2Colorf(light->color);
+	const float maxColorChannel = std::max({
+		lightMaterial->albedo.r,
+		lightMaterial->albedo.g,
+		lightMaterial->albedo.b
+	});
+	if (maxColorChannel > 0.0f)
+		lightMaterial->albedo /= maxColorChannel;
+	lightMaterial->visibleEmission = lightMaterial->albedo;
+	lightMaterial->lightingEmission = lightMaterial->albedo;
+	lightMaterial->emissionIntensity =
+		1.0f - std::exp(-light->ratio / 1000.0f);
+
+	const std::string materialName =
+		"direct_light_" + std::to_string(world.materials.size());
+	world.materialName2Idx[materialName] = world.materials.size();
+	world.materials.push_back(lightMaterial);
+
 	Args args;
 	args.push_back("spl");
 	args.push_back(line[1]);
 	args.push_back(line[2]);
-	args.push_back("white_light");
+	args.push_back(materialName);
 
 	Logger::log(DEBUG, "Create sphere plane for direct light", line[0]);
 	return createSpherePlane(args, world);
