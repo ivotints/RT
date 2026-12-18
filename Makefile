@@ -24,20 +24,28 @@ build/%.o: src/%.cpp
 	$(CXX) $(INCLUDES) -c $< -o $@
 
 libs:
+	@mkdir -p build
 	@if test -f lib/include/SDL3/SDL.h -a -f lib/include/SDL3_image/SDL_image.h \
 		-a -n "$$(find lib -maxdepth 1 -name 'libSDL3.so*' -print -quit)" \
-		-a -n "$$(find lib -maxdepth 1 -name 'libSDL3_image.so*' -print -quit)"; then exit 0; else $(MAKE) rebuild-libs; fi
+		-a -n "$$(find lib -maxdepth 1 -name 'libSDL3_image.so*' -print -quit)" \
+		-a "$$(printf 'int main() { return 0; }\n' | $(CXX) -x c++ - -Llib -Wl,--no-as-needed -lSDL3 -lSDL3_image -lm -ldl -o build/.sdl-link-test >/dev/null 2>&1; echo $$?)" = 0; then \
+		rm -f build/.sdl-link-test; \
+	else \
+		rm -f build/.sdl-link-test; \
+		$(MAKE) rebuild-libs; \
+	fi
 
 rebuild-libs:
 	@command -v git >/dev/null
 	@command -v cmake >/dev/null
 	@if test ! -f $(SDL_SRC)/CMakeLists.txt; then git clone --depth 1 https://github.com/libsdl-org/SDL.git $(SDL_SRC); fi
 	@if test ! -f $(SDL_IMAGE_SRC)/CMakeLists.txt; then git clone --depth 1 https://github.com/libsdl-org/SDL_image.git $(SDL_IMAGE_SRC); fi
+	git -C $(SDL_IMAGE_SRC) submodule update --init --recursive
 	mkdir -p lib $(SDL_BUILD) $(SDL_IMAGE_BUILD) $(SDL_PREFIX)
 	cmake -S $(SDL_SRC) -B $(SDL_BUILD) -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DSDL_TESTS=OFF -DSDL_TESTS_LIBRARY=OFF -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON
 	cmake --build $(SDL_BUILD) --parallel
 	cmake --install $(SDL_BUILD) --prefix $(SDL_PREFIX)
-	cmake -S $(SDL_IMAGE_SRC) -B $(SDL_IMAGE_BUILD) -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DSDLIMAGE_VENDORED=ON -DSDLIMAGE_TESTS=OFF -DSDLIMAGE_DEPS_SHARED=OFF -DSDL3_DIR=$(SDL_PREFIX)/lib/cmake/SDL3 -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+	cmake -S $(SDL_IMAGE_SRC) -B $(SDL_IMAGE_BUILD) -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DSDLIMAGE_VENDORED=ON -DSDLIMAGE_TESTS=OFF -DSDLIMAGE_DEPS_SHARED=OFF -DSDL3_DIR=$(CURDIR)/$(SDL_PREFIX)/lib/cmake/SDL3 -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON
 	cmake --build $(SDL_IMAGE_BUILD) --parallel
 	cmake --install $(SDL_IMAGE_BUILD) --prefix $(SDL_PREFIX)
 	cp -a $(SDL_PREFIX)/lib/libSDL3.so* lib/
