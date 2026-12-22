@@ -1,5 +1,7 @@
 # RT
 
+![Demo](assets/demo.png)
+
 Real-time ray tracing renderer written in C++17 with SDL3. The project parses custom `.rt` scene files, builds acceleration structures, and renders the scene in an interactive window with camera and object controls.
 
 ## Features
